@@ -52,7 +52,8 @@ function makeBackup(string $root, string $password = 'backup-secret', ?string $e
 
     File::ensureDirectoryExists("{$root}/courtwatch");
     $zip = new ZipArchive;
-    $zip->open("{$root}/courtwatch/2026-11-27-02-00-00.zip", ZipArchive::CREATE);
+    // Named like the backup package names archives; it reads the backup's date from the name.
+    $zip->open("{$root}/courtwatch/".now()->format('Y-m-d-H-i-s').'.zip', ZipArchive::CREATE);
     $zip->addFromString('db-dumps/postgresql-courtwatch.sql.gz', (string) gzencode($sql));
     $zip->setEncryptionName('db-dumps/postgresql-courtwatch.sql.gz', ZipArchive::EM_AES_256, $password);
     $zip->close();
