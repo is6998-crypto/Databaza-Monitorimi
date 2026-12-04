@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Reference\Judges;
 
 use App\Filament\Admin\Resources\Reference\Judges\Pages\ManageJudges;
+use App\Filament\Admin\Resources\Reference\Judges\Pages\ViewJudge;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
 use App\Models\Reference\Court;
 use App\Models\Reference\Judge;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Database\Eloquent\Model;
 
 class JudgeResource extends ReferenceResource
 {
@@ -56,10 +58,16 @@ class JudgeResource extends ReferenceResource
         ];
     }
 
+    public static function profileUrl(Model $record): ?string
+    {
+        return static::canView($record) ? static::getUrl('view', ['record' => $record]) : null;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ManageJudges::route('/'),
+            'view' => ViewJudge::route('/{record}'),
         ];
     }
 }

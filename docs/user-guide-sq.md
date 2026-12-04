@@ -297,6 +297,27 @@ sigurisë).
 - **Importo CSV**: shkarkoni shabllonin, plotësojeni dhe importojeni; një përmbledhje tregon çfarë
   u krijua, u përditësua ose u anashkalua.
 
+### Profilet e gjyqtarëve, prokurorëve dhe monitoruesve
+
+Klikoni një gjyqtar, prokuror ose monitorues në listë (ose emrin e tij në faqen e një lënde a
+seance) dhe hapet profili.
+
+- **Gjyqtari:** lëndët që i kryeson dhe seancat që mbajti; aktgjykimet (dënime, lirime), vendimet për
+  aktakuzat, ankesat ndaj aktgjykimeve, dënimet e shqiptuara, si rrodhën seancat (shtyrje, vonesa,
+  publicitet, incizim), afatet ligjore, lëndët sipas llojit, dhe shkalla e dënimit sipas gjinisë,
+  kombësisë, statusit të punësimit, gjendjes ekonomike, pozitës dhe mbrojtjes së të akuzuarve.
+- **Prokurori:** po ashtu, me aktakuzat e ngritura, dënimet e kërkuara krahasuar me ato të
+  shqiptuara, dhe shtyrjet e vonesat për shkak të prokurorit.
+- **Monitoruesi:** gjykatat, lëndët, seancat e monitoruara sipas muajve, raportet e shkruara dhe ato
+  që mungojnë, çka u kthye për plotësim dhe seancat e 30 ditëve të ardhshme. Monitoruesi e gjen te
+  **Profili im** në menynë lart djathtas.
+
+Statistikat e gjyqtarëve dhe prokurorëve i shohin redaktorët, analistët dhe administratorët;
+monitoruesit shohin vetëm lëndët. Një monitorues sheh vetëm profilin e vet. Shifrat përfshijnë
+vetëm lëndët e monitoruara dhe të aprovuara, nuk janë vlerësim i punës, dhe një përqindje që
+mbështetet në më pak se 5 raste shfaqet si "<5". Profilet nuk shfaqen kurrë në portalin publik,
+te hulumtuesit apo në API.
+
 ## 10. Përmbajtja e portalit publik (redaktorët)
 
 **Portali publik → Raporte dhe publikime**: ngarkoni raportet e organizatës (PDF) me titull dhe

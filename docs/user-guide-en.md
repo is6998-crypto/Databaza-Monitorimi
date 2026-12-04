@@ -291,6 +291,27 @@ categories, nationalities, positions, economic statuses, security measure types)
 - **Import CSV**: download the template, fill it in, import it; a summary shows what was
   created, updated or skipped.
 
+### Profiles of judges, prosecutors and monitors
+
+Click a judge, prosecutor or monitor in the list (or their name on a case or hearing page) and
+their profile opens.
+
+- **Judge:** the cases they preside over and the hearings they held; judgments (convictions,
+  acquittals), decisions on indictments, appeals against their judgments, sentences imposed, how
+  the hearings went (postponements, delays, openness, recording), legal time limits, cases by type,
+  and the conviction rate by the accused's gender, nationality, employment status, economic
+  condition, position and defence.
+- **Prosecutor:** the same, with indictments filed, sentences requested compared with those
+  imposed, and postponements and delays caused by the prosecutor.
+- **Monitor:** courts, cases, hearings monitored per month, reports written and missing, what came
+  back to complete and the hearings of the next 30 days. Monitors find it under **My profile** in
+  the menu top right.
+
+Editors, analysts and administrators see the statistics of judges and prosecutors; monitors see
+only the cases. A monitor sees only their own profile. The figures cover only monitored, approved
+cases, are not a performance rating, and a share based on fewer than 5 cases shows as "<5".
+Profiles never appear on the public portal, to researchers or in the API.
+
 ## 10. Public portal content (editors)
 
 **Public portal → Reports & publications**: upload the organization's reports (PDF) with a

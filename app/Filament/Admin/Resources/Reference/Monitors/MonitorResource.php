@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\Reference\Monitors;
 
 use App\Enums\Role;
 use App\Filament\Admin\Resources\Reference\Monitors\Pages\ManageMonitors;
+use App\Filament\Admin\Resources\Reference\Monitors\Pages\ViewMonitor;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
 use App\Models\Reference\Monitor;
 use App\Models\Reference\ReferenceModel;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Model;
 
 class MonitorResource extends ReferenceResource
 {
@@ -87,10 +89,16 @@ class MonitorResource extends ReferenceResource
         return static::extraCsvColumns();
     }
 
+    public static function profileUrl(Model $record): ?string
+    {
+        return static::canView($record) ? static::getUrl('view', ['record' => $record]) : null;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ManageMonitors::route('/'),
+            'view' => ViewMonitor::route('/{record}'),
         ];
     }
 }

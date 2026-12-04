@@ -9,6 +9,7 @@ use App\Enums\PostponementReason;
 use App\Enums\WorkflowStatus;
 use App\Filament\Admin\Resources\Cases\CourtCaseResource;
 use App\Filament\Admin\Resources\ScheduledHearings\ScheduledHearingResource;
+use App\Filament\Admin\Support\ProfileLink;
 use App\Models\CaseParty;
 use App\Models\Hearing;
 use Filament\Infolists\Components\TextEntry;
@@ -74,9 +75,12 @@ class HearingInfolist
                         TextEntry::make('hearing_type')->label(__('hearings.fields.hearing_type'))->badge()->placeholder('—'),
                         TextEntry::make('status')->label(__('cases.fields.status'))->badge(),
                         TextEntry::make('court')->label(__('hearings.fields.court'))->state(fn (Hearing $record): ?string => $record->court?->label())->placeholder('—'),
-                        TextEntry::make('judge.name')->label(__('hearings.fields.judge'))->placeholder('—'),
-                        TextEntry::make('prosecutor.name')->label(__('hearings.fields.prosecutor'))->placeholder('—'),
-                        TextEntry::make('monitor.user.name')->label(__('hearings.fields.monitor'))->placeholder('—'),
+                        TextEntry::make('judge.name')->label(__('hearings.fields.judge'))->placeholder('—')
+                            ->url(fn (Hearing $record): ?string => ProfileLink::to($record->judge)),
+                        TextEntry::make('prosecutor.name')->label(__('hearings.fields.prosecutor'))->placeholder('—')
+                            ->url(fn (Hearing $record): ?string => ProfileLink::to($record->prosecutor)),
+                        TextEntry::make('monitor.user.name')->label(__('hearings.fields.monitor'))->placeholder('—')
+                            ->url(fn (Hearing $record): ?string => ProfileLink::to($record->monitor)),
                     ]),
 
                 Section::make(__('hearings.sections.attendance'))
