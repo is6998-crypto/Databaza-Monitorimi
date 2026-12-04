@@ -6,6 +6,7 @@ use App\Enums\CasePriority;
 use App\Enums\CaseType;
 use App\Enums\WorkflowStatus;
 use App\Filament\Admin\Resources\ScheduledHearings\ScheduledHearingResource;
+use App\Filament\Admin\Support\ProfileLink;
 use App\Models\CaseStage;
 use App\Models\CourtCase;
 use App\Models\Hearing;
@@ -55,10 +56,12 @@ class CourtCaseInfolist
                             TextEntry::make('courtBranch')->label(__('cases.fields.court_branch'))->state(fn (CourtCase $record): ?string => $record->courtBranch?->label())->placeholder('—'),
                             TextEntry::make('department')->label(__('cases.fields.department'))->state(fn (CourtCase $record): ?string => $record->department?->label())->placeholder('—'),
                             TextEntry::make('division')->label(__('cases.fields.division'))->state(fn (CourtCase $record): ?string => $record->division?->label())->placeholder('—'),
-                            TextEntry::make('judge.name')->label(__('cases.fields.judge'))->placeholder('—'),
+                            TextEntry::make('judge.name')->label(__('cases.fields.judge'))->placeholder('—')
+                                ->url(fn (CourtCase $record): ?string => ProfileLink::to($record->judge)),
                             TextEntry::make('prosecutionOffice')->label(__('cases.fields.prosecution_office'))->state(fn (CourtCase $record): ?string => $record->prosecutionOffice?->label())->placeholder('—')
                                 ->visible(fn (CourtCase $record): bool => $record->type->isCriminal()),
                             TextEntry::make('prosecutor.name')->label(__('cases.fields.prosecutor'))->placeholder('—')
+                                ->url(fn (CourtCase $record): ?string => ProfileLink::to($record->prosecutor))
                                 ->visible(fn (CourtCase $record): bool => $record->type->isCriminal()),
                             IconEntry::make('in_detention')->label(__('cases.fields.in_detention'))->boolean()->placeholder('—')
                                 ->visible(fn (CourtCase $record): bool => $record->type->isCriminal()),
@@ -83,7 +86,8 @@ class CourtCaseInfolist
                             TextEntry::make('priority_note')->label(__('cases.fields.priority_note'))
                                 ->visible(fn (CourtCase $record): bool => filled($record->priority_note) && $record->priority !== CasePriority::Normal),
                             TextEntry::make('public_code')->label(__('cases.fields.public_code'))->helperText(__('cases.help.public_code')),
-                            TextEntry::make('assignedMonitor.user.name')->label(__('cases.fields.assigned_monitor'))->placeholder('—'),
+                            TextEntry::make('assignedMonitor.user.name')->label(__('cases.fields.assigned_monitor'))->placeholder('—')
+                                ->url(fn (CourtCase $record): ?string => ProfileLink::to($record->assignedMonitor)),
                             TextEntry::make('creator.name')->label(__('cases.fields.created_by'))->placeholder('—'),
                             TextEntry::make('created_at')->label(__('cases.fields.created_at'))->dateTime(),
                             TextEntry::make('updated_at')->label(__('cases.fields.updated_at'))->dateTime(),

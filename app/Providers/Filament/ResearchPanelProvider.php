@@ -8,6 +8,7 @@ use App\Filament\Research\Pages\Dashboard;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\SetLocale;
 use App\Support\Brand;
+use App\Support\LocaleMenu;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
@@ -62,16 +63,7 @@ class ResearchPanelProvider extends PanelProvider
             ])
             ->widgets([])
             ->userMenuItems([
-                Action::make('locale-sq')
-                    ->label('Shqip')
-                    ->icon(Heroicon::OutlinedLanguage)
-                    ->url(fn (): string => route('locale.switch', 'sq'))
-                    ->visible(fn (): bool => app()->getLocale() !== 'sq'),
-                Action::make('locale-en')
-                    ->label('English')
-                    ->icon(Heroicon::OutlinedLanguage)
-                    ->url(fn (): string => route('locale.switch', 'en'))
-                    ->visible(fn (): bool => app()->getLocale() !== 'en'),
+                ...LocaleMenu::items(),
                 Action::make('api-docs')
                     ->label(fn (): string => __('research.dashboard.api_docs'))
                     ->icon(Heroicon::OutlinedBookOpen)

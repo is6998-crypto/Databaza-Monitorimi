@@ -145,6 +145,8 @@ abstract class ReferenceResource extends Resource
                 TextColumn::make('updated_at')->label(__('reference.fields.updated_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort($model::labelColumn())
+            // People (judges, prosecutors, monitors) open their profile; other reference rows edit in place.
+            ->recordUrl(fn (Model $record): ?string => static::profileUrl($record))
             ->filters([
                 TernaryFilter::make('is_active')->label(__('reference.fields.is_active')),
                 ...static::extraFilters(),
@@ -179,6 +181,14 @@ abstract class ReferenceResource extends Resource
     }
 
     /**
+     * The profile page a row opens, for the reference records that are people.
+     */
+    public static function profileUrl(Model $record): ?string
+    {
+        return null;
+    }
+
+    /**
      * @return list<Column>
      */
     protected static function labelColumns(): array
@@ -195,7 +205,7 @@ abstract class ReferenceResource extends Resource
 
         // The name in the interface's language first (falling back to Albanian where no translation exists);
         // the other languages stay available as hidden, toggleable columns for the people who edit them.
-        $current = app()->getLocale() === 'en' ? 'en' : 'sq';
+        $current = in_array(app()->getLocale(), ['en', 'sr'], true) ? app()->getLocale() : 'sq';
         $others = array_values(array_diff(['sq', 'en', 'sr'], [$current]));
 
         return [

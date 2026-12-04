@@ -2,9 +2,12 @@
 
 namespace App\Models\Reference;
 
+use App\Models\CourtCase;
+use App\Models\Hearing;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A court monitor. Each monitor is linked to a users row; the display name is the user's name.
@@ -70,5 +73,23 @@ class Monitor extends ReferenceModel
     public function courts(): BelongsToMany
     {
         return $this->belongsToMany(Court::class);
+    }
+
+    /**
+     * Cases assigned to the monitor (its profile page lists them).
+     *
+     * @return HasMany<CourtCase, $this>
+     */
+    public function cases(): HasMany
+    {
+        return $this->hasMany(CourtCase::class, 'assigned_monitor_id');
+    }
+
+    /**
+     * @return HasMany<Hearing, $this>
+     */
+    public function hearings(): HasMany
+    {
+        return $this->hasMany(Hearing::class, 'monitor_id');
     }
 }

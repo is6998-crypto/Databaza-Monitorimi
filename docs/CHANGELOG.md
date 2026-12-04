@@ -1,5 +1,12 @@
 # Changelog
 
+### Profiles of judges, prosecutors and monitors
+
+- Clicking a judge, prosecutor or monitor in the reference data, or their name on a case or hearing page, opens a profile with their cases and hearings.
+- **Judges and prosecutors** (statistics for editors, analysts and admins): judgments, decisions on indictments, appeals, sentences (requested vs imposed for prosecutors), how the hearings went, legal time limits, cases by type, and conviction rates by the accused's gender, nationality, employment status, economic condition, position and defence. Only approved, monitored cases count; shares based on fewer than 5 cases show as "<5".
+- **Monitors**: courts, cases, hearings per month, reports written and missing, items sent back, coming hearings. Each monitor sees their own under **My profile**.
+- Fixed: the language menu of the staff panel and the researcher area now offers Srpski, and reference lists show Serbian names when the interface is in Serbian.
+
 ### Error alerts and backup restore check
 
 - When the platform runs into an error, the administrators get an e-mail (`ERROR_ALERT_EMAIL`) with the kind of error, where in the code and on which page — never personal data. The same error is sent at most once an hour. On by default in production.

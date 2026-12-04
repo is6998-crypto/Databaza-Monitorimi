@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Reference\Prosecutors;
 
 use App\Filament\Admin\Resources\Reference\Prosecutors\Pages\ManageProsecutors;
+use App\Filament\Admin\Resources\Reference\Prosecutors\Pages\ViewProsecutor;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
 use App\Models\Reference\ProsecutionOffice;
 use App\Models\Reference\Prosecutor;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Database\Eloquent\Model;
 
 class ProsecutorResource extends ReferenceResource
 {
@@ -56,10 +58,16 @@ class ProsecutorResource extends ReferenceResource
         ];
     }
 
+    public static function profileUrl(Model $record): ?string
+    {
+        return static::canView($record) ? static::getUrl('view', ['record' => $record]) : null;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ManageProsecutors::route('/'),
+            'view' => ViewProsecutor::route('/{record}'),
         ];
     }
 }

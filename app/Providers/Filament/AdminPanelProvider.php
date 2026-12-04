@@ -4,11 +4,13 @@ namespace App\Providers\Filament;
 
 use App\Enums\NavigationGroup;
 use App\Filament\Admin\Pages\Dashboard;
+use App\Filament\Admin\Resources\Reference\Monitors\MonitorResource;
 use App\Filament\Auth\Login;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\SetLocale;
 use App\Services\Anonymizer;
 use App\Support\Brand;
+use App\Support\LocaleMenu;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -95,16 +97,12 @@ class AdminPanelProvider extends PanelProvider
                     ->navigationSort(20),
             ])
             ->userMenuItems([
-                Action::make('locale-sq')
-                    ->label('Shqip')
-                    ->icon(Heroicon::OutlinedLanguage)
-                    ->url(fn (): string => route('locale.switch', 'sq'))
-                    ->visible(fn (): bool => app()->getLocale() !== 'sq'),
-                Action::make('locale-en')
-                    ->label('English')
-                    ->icon(Heroicon::OutlinedLanguage)
-                    ->url(fn (): string => route('locale.switch', 'en'))
-                    ->visible(fn (): bool => app()->getLocale() !== 'en'),
+                ...LocaleMenu::items(),
+                Action::make('my-profile')
+                    ->label(fn (): string => __('profiles.my_profile'))
+                    ->icon(Heroicon::OutlinedUserCircle)
+                    ->url(fn (): ?string => ($monitor = auth()->user()?->monitor) !== null ? MonitorResource::getUrl('view', ['record' => $monitor]) : null)
+                    ->visible(fn (): bool => auth()->user()?->monitor !== null),
                 Action::make('monitor-app')
                     ->label(fn (): string => __('app.monitor_app'))
                     ->icon(Heroicon::OutlinedDevicePhoneMobile)

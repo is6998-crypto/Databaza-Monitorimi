@@ -52,7 +52,7 @@ docker compose -f docker-compose.prod.yml up -d --build   # production stack (do
 - `app/Enums` — all enumerations (case type, workflow status, stage types, hearing options…). Labels come from `lang/*/enums.php`.
 - `app/Models` — `CourtCase` (table `cases`; `Case` is a PHP keyword), `CaseParty`, `Charge`, `CaseStage`, `Hearing`, `HearingReport` (+ comments), `CaseDeadline`, `Measure`, `Sentence`, details tables, reference models under `app/Models/Reference`.
 - `app/Policies` — server-side authorisation for every model. Never rely on hiding buttons.
-- `app/Services` — `Analytics`, `Search`, `Export`, `Workflow`, `Anonymizer`, `Merge`, `CsvImport`, `Deadlines` (legal time limits: calculator, tracker, notifier; numbers in `config/deadlines.php`), `HearingReportService`, `Reference/CourtStructure` (the courts, branches, chambers and their departments).
+- `app/Services` — `Analytics`, `Search`, `Export`, `Workflow`, `Anonymizer`, `Merge`, `CsvImport`, `Deadlines` (legal time limits: calculator, tracker, notifier; numbers in `config/deadlines.php`), `HearingReportService`, `Reference/CourtStructure` (the courts, branches, chambers and their departments), `Profiles/ProfileStatistics` (judge, prosecutor and monitor profiles).
 - `app/Filament/Admin` — staff panel resources/pages/widgets; `app/Filament/Research` — researcher panel.
 - `app/Http/Controllers/Api/V1` — researcher API (anonymized resources only).
 - `app/Livewire/Portal` + `resources/views/portal` — public portal.
