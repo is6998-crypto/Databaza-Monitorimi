@@ -1,7 +1,11 @@
 <?php
 
 use App\Enums\Role;
+use App\Filament\Auth\Login;
+use App\Support\TwoFactor;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 
 it('shows the staff login page', function () {
     $this->get('/admin/login')->assertOk()->assertSee('CourtWatch');
@@ -11,11 +15,34 @@ it('redirects guests to the login page', function () {
     $this->get('/admin')->assertRedirect('/admin/login');
 });
 
-it('forces staff without 2FA to set it up before using the panel', function (Role $role) {
+it('lets staff in without two-factor sign-in, which is off by default', function (Role $role) {
     $this->actingAs(userWithRole($role, mfa: false));
 
-    $this->get('/admin')->assertRedirectContains('multi-factor-authentication/set-up');
+    $this->get('/admin')->assertOk();
 })->with([Role::SuperAdmin, Role::Editor, Role::Monitor, Role::Analyst]);
+
+it('asks nobody for a code while two-factor sign-in is off, even someone who set it up earlier', function () {
+    $user = userWithRole(Role::Editor);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    expect(TwoFactor::enabled())->toBeFalse()
+        ->and(Filament::getPanel('admin')->hasMultiFactorAuthentication())->toBeFalse()
+        ->and(Filament::getPanel('research')->hasMultiFactorAuthentication())->toBeFalse();
+
+    Livewire::test(Login::class)
+        ->fillForm(['email' => $user->email, 'password' => 'password'])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('turns two-factor sign-in on with MFA_ENABLED', function () {
+    config(['courtwatch.security.mfa' => true]);
+
+    expect(TwoFactor::enabled())->toBeTrue()
+        ->and(TwoFactor::providers())->toHaveCount(1);
+});
 
 it('lets staff with 2FA into the panel', function (Role $role) {
     $this->actingAs(userWithRole($role));

@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Models\Reference\Court;
 use App\Models\User;
+use App\Support\TwoFactor;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
@@ -134,6 +135,7 @@ class UserResource extends Resource
                 IconColumn::make('app_authentication_secret')
                     ->label(__('users.fields.mfa'))
                     ->state(fn (User $record): bool => $record->hasMultiFactorAuthentication())
+                    ->visible(fn (): bool => TwoFactor::enabled())
                     ->boolean(),
                 IconColumn::make('is_active')->label(__('users.fields.is_active'))->boolean()->sortable(),
                 TextColumn::make('last_login_at')->label(__('users.fields.last_login_at'))->dateTime()->sortable()->toggleable(),
@@ -162,7 +164,7 @@ class UserResource extends Resource
             ->color('warning')
             ->requiresConfirmation()
             ->modalDescription(__('users.actions.reset_mfa_confirm'))
-            ->visible(fn (User $record): bool => $record->hasMultiFactorAuthentication() && Gate::allows('resetMultiFactor', $record))
+            ->visible(fn (User $record): bool => TwoFactor::enabled() && $record->hasMultiFactorAuthentication() && Gate::allows('resetMultiFactor', $record))
             ->action(function (User $record): void {
                 Gate::authorize('resetMultiFactor', $record);
 

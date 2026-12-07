@@ -1,5 +1,9 @@
 # Changelog
 
+### Two-factor sign-in switched off
+
+- Nobody is asked for a 6-digit code at sign-in any more, in the staff panel, the monitor app or the researcher area. It can be turned back on with `MFA_ENABLED=true` (mandatory for staff, optional for researchers, as before); codes set up earlier are kept for that.
+
 ### Four kinds of case
 
 - **New case** first asks which kind of case is being registered: **criminal**, **civil**, **administrative** or **commercial**. Each opens its own form: the criminal form is the one used until now (with its four types); the other three ask only for what belongs to them, and their type is set automatically.

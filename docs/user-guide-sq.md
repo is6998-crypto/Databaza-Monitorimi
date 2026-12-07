@@ -8,15 +8,11 @@ programit), **analistët** dhe **administratorët**. Versioni në anglisht ësht
 
 1. Hapni panelin e stafit në `/admin` (p.sh. `https://courtwatch.example.org/admin`).
 2. Shkruani email-in dhe fjalëkalimin.
-3. **Herën e parë** duhet të konfiguroni verifikimin me dy hapa (2FA):
-   - instaloni në telefon një aplikacion autentifikimi (Aegis, Google Authenticator,
-     Microsoft Authenticator, 1Password…);
-   - shtypni **Set up**, konfirmoni fjalëkalimin, skanoni kodin QR (ose shkruani kodin që shfaqet
-     poshtë tij);
-   - shkruani kodin me 6 shifra nga aplikacioni dhe shtypni **Enable authenticator app**;
-   - **ruani kodet e rikuperimit** në vend të sigurt (në një menaxher fjalëkalimesh ose në letër,
-     në sirtar të mbyllur): secili prej tyre zëvendëson aplikacionin një herë nëse humbni telefonin.
-4. Pas kësaj, çdo kyçje kërkon kodin me 6 shifra nga aplikacioni.
+3. Kaq: nuk kërkohet asnjë kod. *Vetëm nëse administratori e aktivizon verifikimin me dy hapa
+   (`MFA_ENABLED`)*, kyçja e parë ju kërkon ta konfiguroni: instaloni një aplikacion autentifikimi
+   (Aegis, Google Authenticator, Microsoft Authenticator, 1Password…), shtypni **Set up**, skanoni
+   kodin QR, shkruani kodin me 6 shifra dhe **ruani kodet e rikuperimit**; pas kësaj çdo kyçje
+   kërkon kodin nga aplikacioni.
 
 Mirë ta dini:
 
@@ -24,8 +20,9 @@ Mirë ta dini:
 - Pas **30 minutash pa aktivitet** çkyçeni automatikisht. Dy minuta para kësaj, një dritare ju
   pyet nëse doni të qëndroni të kyçur; aktiviteti në cilëndo skedë i mban të gjitha skedat aktive.
   Formularët ruhen si draft para çkyçjes, që të mos humbni punën.
-- Pas disa fjalëkalimeve ose kodeve të gabuara, kyçja bllokohet për disa minuta. Nëse keni humbur
-  telefonin dhe kodet e rikuperimit, kërkojini një administratori të rivendosë 2FA-në tuaj.
+- Pas disa fjalëkalimeve të gabuara, kyçja bllokohet për disa minuta. (Me verifikimin me dy hapa
+  aktiv: nëse keni humbur telefonin dhe kodet e rikuperimit, kërkojini një administratori të
+  rivendosë 2FA-në tuaj.)
 
 ## 2. Kush çfarë mund të bëjë
 
@@ -350,13 +347,13 @@ aktgjykimet, kohëzgjatjet) nuk publikohen në portal: ato mbeten në panel dhe 
   eksportet dhe ndryshimet e lejeve.
 - **Rishikimi i importit**: vlera nga baza e vjetër që importi nuk arriti t'i hartëzojë. Nëse
   duhet, korrigjoni lëndën e importuar, pastaj shënojeni elementin si të zgjidhur.
-- Paneli i radhëve të punës (`/horizon`) është për Super administratorët me 2FA.
+- Paneli i radhëve të punës (`/horizon`) është për Super administratorët (me 2FA kur verifikimi me dy hapa është aktiv).
 
 ## 12. Rregulla për të gjithë
 
 - Mos vendosni kurrë të dhëna personale reale në sisteme demo ose testimi, dhe mos dërgoni jashtë
   organizatës eksporte ose pamje ekrani me emra.
-- Mos e ndani llogarinë ose kodet 2FA; çkyçuni në kompjuterë të përbashkët.
+- Mos e ndani llogarinë ose fjalëkalimin; çkyçuni në kompjuterë të përbashkët.
 - Njoftoni menjëherë një administrator nëse humbni telefonin ose dyshoni për problem me llogarinë.
 
 ## 13. Ndihmë
@@ -364,7 +361,7 @@ aktgjykimet, kohëzgjatjet) nuk publikohen në portal: ato mbeten në panel dhe 
 | Problemi | Çfarë të bëni |
 | --- | --- |
 | "Shumë përpjekje" gjatë kyçjes | Prisni minutat që tregohen, pastaj provoni përsëri me kujdes. |
-| Humbët telefonin / nuk keni kode | Një administrator ua rivendos 2FA-në; e konfiguroni përsëri në kyçjen e radhës. |
+| Humbët telefonin / nuk keni kode (me verifikim me dy hapa) | Një administrator ua rivendos 2FA-në; e konfiguroni përsëri në kyçjen e radhës. |
 | Nuk e shoh një lëndë | Monitoruesit shohin vetëm lëndët e gjykatave që u janë caktuar; pyesni një administrator. |
 | Një datë refuzohet | Datat e fazave duhet të ndjekin radhën e procedurës; lexoni mesazhin. |
 | Seanca ka mbetur në telefon | Hapni `/m` me internet; dërgohet automatikisht. Mos i fshini të dhënat e shfletuesit. |

@@ -229,11 +229,15 @@ it('reports the database and cache in the health check', function () {
     $this->get('/up')->assertStatus(500);
 });
 
-it('opens the queue dashboard only to Super Admins with 2FA', function () {
+it('opens the queue dashboard only to Super Admins (with 2FA when it is on)', function () {
     $this->get('/horizon')->assertForbidden();
 
+    $withoutCode = userWithRole(Role::SuperAdmin, mfa: false);
     $this->actingAs(userWithRole(Role::Editor))->get('/horizon')->assertForbidden();
-    $this->actingAs(userWithRole(Role::SuperAdmin, mfa: false))->get('/horizon')->assertForbidden();
+    $this->actingAs($withoutCode)->get('/horizon')->assertOk();
+
+    config(['courtwatch.security.mfa' => true]);
+    $this->actingAs($withoutCode)->get('/horizon')->assertForbidden();
     $this->actingAs(userWithRole(Role::SuperAdmin))->get('/horizon')->assertOk();
 });
 

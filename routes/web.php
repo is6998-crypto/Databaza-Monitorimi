@@ -6,7 +6,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Monitor\MonitorAppController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\SessionController;
-use App\Http\Middleware\EnsureStaffWithMfa;
+use App\Http\Middleware\EnsureActiveStaff;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SetPortalLocale;
 use Illuminate\Support\Facades\Route;
@@ -70,7 +70,7 @@ Route::prefix('{locale}')
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', SetLocale::class, EnsureStaffWithMfa::class])->prefix('m')->name('monitor.')->group(function (): void {
+Route::middleware(['auth', SetLocale::class, EnsureActiveStaff::class])->prefix('m')->name('monitor.')->group(function (): void {
     Route::get('/', [MonitorAppController::class, 'index'])->name('app');
     Route::get('/api/bootstrap', [MonitorAppController::class, 'bootstrap'])->name('bootstrap');
     Route::post('/api/hearings', [MonitorAppController::class, 'storeHearing'])->middleware('throttle:monitor-sync')->name('hearings.store');

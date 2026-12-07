@@ -102,6 +102,9 @@ return [
         // Filament's limit of 5 attempts per minute per IP address).
         'login_max_attempts' => (int) env('LOGIN_MAX_ATTEMPTS', 10),
         'login_lock_minutes' => (int) env('LOGIN_LOCK_MINUTES', 15),
+        // Two-factor sign-in (authenticator app). Off: nobody is asked for a code. On: mandatory for staff in /admin
+        // and the monitor app, optional for researchers (App\Support\TwoFactor).
+        'mfa' => (bool) env('MFA_ENABLED', false),
     ],
 
     'api' => [

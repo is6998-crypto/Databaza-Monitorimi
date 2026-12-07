@@ -18,7 +18,7 @@ spec was silent. Read both before changing behaviour.
 | Files | S3-compatible (RustFS in dev — MinIO-compatible; MinIO no longer publishes images), private, signed URLs |
 | RBAC | spatie/laravel-permission + Filament Shield (role UI) + hand-written policies |
 | Audit | spatie/laravel-activitylog |
-| 2FA | Filament built-in app (TOTP) MFA, mandatory in `/admin` |
+| 2FA | Filament built-in app (TOTP) MFA, switched off by default; `MFA_ENABLED=true` makes it mandatory in `/admin` (`App\Support\TwoFactor`) |
 | API | Sanctum tokens, `/api/v1`, Scribe docs at `/docs/api` |
 | Documents | Word via PhpOffice PhpWord, PDF via dompdf (`App\Services\Documents`) |
 | Tests | Pest 4 (PostgreSQL), Playwright smoke tests in `e2e/` |

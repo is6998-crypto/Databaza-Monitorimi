@@ -8,14 +8,11 @@ This guide is for the organization's staff: **monitors**, **editors** (program m
 
 1. Open the staff panel at `/admin` (for example `https://courtwatch.example.org/admin`).
 2. Enter your e-mail and password.
-3. **The first time**, you must set up two-factor authentication (2FA):
-   - install an authenticator app on your phone (Aegis, Google Authenticator, Microsoft
-     Authenticator, 1Password…);
-   - press **Set up**, confirm your password, scan the QR code (or type the code shown under it);
-   - type the 6-digit code from the app and press **Enable authenticator app**;
-   - **save the recovery codes** somewhere safe (a password manager or on paper in a locked
-     drawer): each one replaces the app once if you lose your phone.
-4. From then on, every sign-in asks for the 6-digit code from the app.
+3. That is all: no code is asked for. *Only if the administrator turns two-factor sign-in on
+   (`MFA_ENABLED`)*, the first sign-in asks you to set it up: install an authenticator app
+   (Aegis, Google Authenticator, Microsoft Authenticator, 1Password…), press **Set up**, scan the
+   QR code, type the 6-digit code and **save the recovery codes**; from then on every sign-in asks
+   for the code from the app.
 
 Good to know:
 
@@ -23,8 +20,8 @@ Good to know:
 - After **30 minutes without activity** you are signed out. Two minutes before, a window asks
   whether you want to stay signed in; activity in any tab keeps all tabs alive. Forms are
   saved as drafts before the sign-out, so you do not lose your work.
-- After several wrong passwords or codes, sign-in is blocked for a few minutes. If you lost your
-  phone and your recovery codes, ask an administrator to reset your 2FA.
+- After several wrong passwords, sign-in is blocked for a few minutes. (With two-factor sign-in
+  on: if you lost your phone and your recovery codes, ask an administrator to reset your 2FA.)
 
 ## 2. Who can do what
 
@@ -344,13 +341,13 @@ researcher area.
   permission changes.
 - **Legacy review**: values from the old database that the import could not map. Correct the
   imported case if needed, then mark the item as resolved.
-- The queue dashboard (`/horizon`) is for Super Admins with 2FA.
+- The queue dashboard (`/horizon`) is for Super Admins (with 2FA when two-factor sign-in is on).
 
 ## 12. Rules for everyone
 
 - Never put real personal data in demo or test systems, and never send exports or screenshots with
   names outside the organization.
-- Do not share your account or your 2FA codes; sign out on shared computers.
+- Do not share your account or your password; sign out on shared computers.
 - Report a lost phone or a suspected account problem to an administrator immediately.
 
 ## 13. Help
@@ -358,7 +355,7 @@ researcher area.
 | Problem | What to do |
 | --- | --- |
 | "Too many attempts" at sign-in | Wait the minutes shown, then try again carefully. |
-| Lost phone / no codes | An administrator resets your 2FA; you set it up again at the next sign-in. |
+| Lost phone / no codes (two-factor sign-in on) | An administrator resets your 2FA; you set it up again at the next sign-in. |
 | I do not see a case | Monitors only see cases in their assigned courts; ask an administrator. |
 | A date is refused | The stage dates must follow the order of the proceedings; check the message. |
 | Hearing stuck on the phone | Open `/m` with internet; it is sent automatically. Do not clear the browser data. |

@@ -51,12 +51,17 @@ it('serves the installable app shell', function () {
         ->and(file_exists(public_path('icons/icon-512.png')))->toBeTrue();
 });
 
-it('requires login, staff role and 2FA', function () {
+it('requires login and a staff role, and 2FA only when two-factor sign-in is on', function () {
     $this->get('/m')->assertRedirect();
 
-    $this->actingAs(userWithRole(Role::Monitor, mfa: false))->get('/m')->assertRedirect('/admin');
+    $monitor = userWithRole(Role::Monitor, mfa: false);
+    $this->actingAs($monitor)->get('/m')->assertOk();
     $this->actingAs(userWithRole(Role::Researcher))->get('/m')->assertForbidden();
     $this->actingAs(userWithRole(Role::Analyst))->get('/m')->assertForbidden();
+
+    config(['courtwatch.security.mfa' => true]);
+    $this->actingAs($monitor)->get('/m')->assertRedirect('/admin');
+    $this->actingAs($monitor)->getJson('/m/api/bootstrap')->assertForbidden();
 });
 
 it('bootstraps only cases in scope, with party initials instead of names', function () {

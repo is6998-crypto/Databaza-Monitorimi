@@ -8,11 +8,11 @@ names) and an API for approved researchers.
 | Area | URL | Who |
 | --- | --- | --- |
 | Public portal (Albanian / English) | `/sq`, `/en` | Everyone |
-| Staff panel | `/admin` | Super Admin, Editor, Monitor, Analyst (2FA mandatory) |
+| Staff panel | `/admin` | Super Admin, Editor, Monitor, Analyst |
 | Monitor app (installable, works offline) | `/m` | Monitors, on a phone |
 | Researcher area | `/research` | Approved researchers |
 | Researcher API and its OpenAPI docs | `/api/v1`, `/docs/api` | Approved researchers (tokens) |
-| Queue dashboard | `/horizon` | Super Admins with 2FA |
+| Queue dashboard | `/horizon` | Super Admins |
 
 The full specification is in [`PROJECT_PROPOSAL.md`](PROJECT_PROPOSAL.md); every choice made
 where it was silent is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
@@ -57,7 +57,7 @@ _Screenshot placeholders — add images to `docs/screenshots/` and link them her
 - **Legacy migration toolkit**: `php artisan legacy:import` for the old MySQL database
   (idempotent, with a review queue and a reconciliation report) — see
   [`docs/MIGRATION.md`](docs/MIGRATION.md).
-- **Security**: policies on every action, mandatory TOTP 2FA for staff, audit log of every
+- **Security**: policies on every action, optional TOTP 2FA (`MFA_ENABLED`), audit log of every
   change, login, export and permission change, security headers, sign-in limits, private
   files behind signed expiring links, encrypted daily off-site backups.
 
@@ -111,10 +111,10 @@ All demo accounts use the password **`password`**. They are created only outside
 | Researcher (pending) | `researcher.pending@courtwatch.test` | Waiting for approval — approve it as the admin |
 
 > [!NOTE]
-> **Staff must set up two-factor authentication at the first sign-in.** Use any authenticator
-> app (Aegis, Google Authenticator, 1Password…): scan the QR code or type the code shown,
-> confirm with a 6-digit code and keep the recovery codes. Researchers may enable 2FA from
-> their profile. An administrator can reset a user's 2FA in **Administration → Users**.
+> **Two-factor sign-in is off by default.** With `MFA_ENABLED=true` staff must set it up at
+> their next sign-in with any authenticator app (Aegis, Google Authenticator, 1Password…) and
+> keep the recovery codes; researchers may enable it from their profile, and an administrator
+> can reset a user's 2FA in **Administration → Users**.
 
 ### Try the main flow
 
@@ -170,8 +170,8 @@ researcher page, download or API response contains a personal name, the API, the
 and the legacy importer (against a fake legacy database). CI (GitHub Actions) runs Pint,
 Larastan and Pest on PostgreSQL 16 for every push and pull request.
 
-The first `npm run e2e` run goes through the real 2FA set-up for the demo staff accounts and
-keeps their secrets in `e2e/.auth/` (git-ignored) for the next runs.
+With `MFA_ENABLED=true`, the first `npm run e2e` run goes through the real 2FA set-up for the
+demo staff accounts and keeps their secrets in `e2e/.auth/` (git-ignored) for the next runs.
 
 ## Project layout
 

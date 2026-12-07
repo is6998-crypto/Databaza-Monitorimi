@@ -14,7 +14,7 @@ added at the bottom of each section. Format: **decision** — reason.
 
 ## Authentication, roles and auditing
 
-- **Filament's built-in app (TOTP) MFA, `isRequired: true` on the staff panel, with recovery codes.** — Meets "2FA mandatory for all staff roles" without an extra plugin. Researchers use a separate panel where 2FA is optional.
+- **Filament's built-in app (TOTP) MFA, `isRequired: true` on the staff panel, with recovery codes.** — Meets "2FA mandatory for all staff roles" without an extra plugin. Researchers use a separate panel where 2FA is optional. *(Superseded: switched off by default, see below.)*
 - **Permission names follow Filament Shield's `Affix:Subject` convention; the matrix lives in `App\Support\Permissions` and is seeded by `RolesAndPermissionsSeeder`.** — One source of truth, and Shield's role editor shows the same permissions. Policies are hand-written (Shield policy generation is off) because monitors need record-level rules.
 - **Super Admin is granted everything through `Gate::before`.** — Matches "Everything" in B4; workflow state machine rules are still enforced by the workflow service.
 - **Users are deactivated, never deleted from the panel.** — Keeps the audit trail and authorship intact.
@@ -24,6 +24,8 @@ added at the bottom of each section. Format: **decision** — reason.
 - **Filament's default avatar provider (ui-avatars.com) is replaced by locally generated initials.** — The default would send staff names to a third party.
 - **Audit log = spatie/laravel-activitylog with log names per area (`auth`, `permissions`, `cases`, `exports`…). Party names are never written to the audit log; only a `name_changed` flag.** — Otherwise the log would hold personal names in clear text, defeating encryption at rest.
 - **Tests seed roles and the public reference structure once per run (`TestingSeeder`) and run each test in a transaction.** — Keeps the suite fast on PostgreSQL.
+
+- **Two-factor sign-in is switched off by default (`MFA_ENABLED=false`, `App\Support\TwoFactor`).** — The owner asked to remove it. This departs from the proposal ("2FA mandatory for all staff roles"), so it is a switch rather than a deletion: `MFA_ENABLED=true` restores the earlier behaviour (mandatory in `/admin` and the monitor app, optional for researchers, required for `/horizon`), and secrets already set up are kept. The switch is read at boot because the panels register their 2FA routes then.
 
 ## Reference data
 

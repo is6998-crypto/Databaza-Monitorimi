@@ -9,8 +9,8 @@ use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\SetLocale;
 use App\Support\Brand;
 use App\Support\LocaleMenu;
+use App\Support\TwoFactor;
 use Filament\Actions\Action;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -50,10 +50,8 @@ class ResearchPanelProvider extends PanelProvider
             ->registration(Register::class)
             ->passwordReset()
             ->profile(isSimple: false)
-            ->multiFactorAuthentication(
-                [AppAuthentication::make()->recoverable()->brandName('CourtWatch')],
-                isRequired: false,
-            )
+            // Two-factor sign-in only when MFA_ENABLED is on (App\Support\TwoFactor).
+            ->multiFactorAuthentication(TwoFactor::providers(), isRequired: false)
             ->colors(Brand::filamentColors())
             ->font(Brand::FONT, provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')

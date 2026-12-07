@@ -113,10 +113,12 @@ curl -fsS https://courtwatch.example.org/up
 docker compose -f docker-compose.prod.yml exec app php artisan app:create-admin admin@example.org --name="First Last"
 ```
 
-Sign in at `https://courtwatch.example.org/admin`: two-factor authentication must be set up
-at the first sign-in (an authenticator app such as Aegis, Google Authenticator or 1Password).
-Then create the staff accounts in **Administration → Users** (monitors with their courts,
-editors, analysts). Every staff member sets up 2FA at their first sign-in.
+Sign in at `https://courtwatch.example.org/admin`, then create the staff accounts in
+**Administration → Users** (monitors with their courts, editors, analysts).
+
+Two-factor sign-in is off by default. Set `MFA_ENABLED=true` in `.env` (and restart the stack) to
+make it mandatory for staff: everyone then sets it up at their next sign-in with an authenticator
+app such as Aegis, Google Authenticator or 1Password, and researchers may enable it.
 
 ## Files
 
@@ -233,7 +235,7 @@ pull requests after CI is green.
   logged is e-mailed to `ERROR_ALERT_EMAIL` (or `BACKUP_NOTIFICATION_EMAIL`): the kind of error,
   where in the code and which page — no personal data, no request data, no SQL values. The same
   error is sent at most once an hour, and at most 20 errors an hour in all.
-- Queues: `/horizon`, for Super Admins with 2FA only.
+- Queues: `/horizon`, for Super Admins only (with 2FA when `MFA_ENABLED=true`).
 - Audit: **Administration → Audit log** (logins, failed logins, changes, exports, permission
   changes) and **Analytics → Export log**.
 
@@ -246,7 +248,8 @@ pull requests after CI is green.
 - [ ] `.env` is readable by its owner only and is not in any backup outside the server.
 - [ ] The keys and the backup password are in a password manager.
 - [ ] A backup arrived in the off-site bucket, and a restore was tested.
-- [ ] Every staff account has 2FA (enforced at sign-in); former staff are deactivated, not deleted.
+- [ ] Decide on two-factor sign-in (`MFA_ENABLED`, off by default; recommended for production, since the
+      platform holds names of accused persons); former staff are deactivated, not deleted.
 - [ ] The Super Admin role is limited to the people who need it.
 - [ ] Researchers are approved one by one; their exports are visible in the export log.
 
