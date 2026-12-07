@@ -1,5 +1,10 @@
 # Changelog
 
+### Reference data for monitors
+
+- Monitors now see **Reference data** in the menu: courts, branches, departments, divisions, prosecution offices, judges, prosecutors, criminal codes and offences, institutions, dispute types and the other lists. They can search and filter them and open a judge's or prosecutor's profile (its cases limited to their courts, without the statistics), but cannot change them. The list of monitors stays with editors and administrators; each monitor keeps **My profile**.
+- The CSV template and the **Deactivate** action show only to the people who may import or edit a list.
+
 ### Translated headings on the case page
 
 - The windows for adding or editing a party, a charge, a stage, a measure, a sentence or a document now carry a heading in the user's language (*Shto palë*, *Add party*, *Dodaj stranku*…) instead of the internal name ("Krijo Case Party").

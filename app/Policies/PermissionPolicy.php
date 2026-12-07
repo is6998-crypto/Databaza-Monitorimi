@@ -38,6 +38,14 @@ abstract class PermissionPolicy
         return $this->allowed($user, 'Update');
     }
 
+    /**
+     * Whether the user may change records of this kind at all (bulk actions have no single record to ask about).
+     */
+    public function updateAny(User $user): bool
+    {
+        return $this->allowed($user, 'Update');
+    }
+
     public function delete(User $user, Model $model): bool
     {
         return $this->allowed($user, 'Delete');
