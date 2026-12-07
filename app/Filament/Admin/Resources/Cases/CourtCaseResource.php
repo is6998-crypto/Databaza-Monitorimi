@@ -127,7 +127,7 @@ class CourtCaseResource extends Resource
     {
         return [
             RelationGroup::make(__('cases.tabs.parties'), [PartiesRelationManager::class, ChargesRelationManager::class])->icon(Heroicon::OutlinedUsers),
-            // The stage dates and, for criminal cases, the legal time limits counted from them.
+            // The stage dates and the legal time limits counted from them.
             RelationGroup::make(__('cases.tabs.stages'), [StagesRelationManager::class, DeadlinesRelationManager::class])
                 ->icon(Heroicon::OutlinedQueueList)
                 ->badge(fn (Model $ownerRecord): ?string => $ownerRecord instanceof CourtCase && ($overdue = $ownerRecord->deadlines()->overdue()->count()) > 0 ? (string) $overdue : null)

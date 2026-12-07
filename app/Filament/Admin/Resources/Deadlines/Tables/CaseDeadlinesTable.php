@@ -69,7 +69,7 @@ class CaseDeadlinesTable
         return [
             TextColumn::make('rule')
                 ->label(__('deadlines.fields.phase'))
-                ->description(fn (CaseDeadline $record): string => __('deadlines.article', ['article' => $record->rule->article()]))
+                ->description(fn (CaseDeadline $record): string => $record->rule->citation())
                 ->weight('medium'),
             TextColumn::make('limit_amount')
                 ->label(__('deadlines.fields.limit'))

@@ -92,7 +92,7 @@ Kur hapni një lëndë shihni këto skeda:
 | --- | --- |
 | **Përmbledhje** | Të dhënat e lëndës dhe statusi i saj. Në krye qëndron **Rrjedha e lëndës**: hapat e llojit të lëndës (tetë te lëndët penale, nga kallëzimi penal deri te ekzekutimi; te lëndët civile dhe komerciale nga padia deri te zbatimi; te lëndët administrative nga padia deri te ekzekutimi), me hapin ku ndodhet lënda dhe me afatin e tejkaluar, nëse ka |
 | **Palët dhe akuzat** | Lëndët penale: të akuzuarit dhe personat juridikë dhe palët e dëmtuara, me gjininë, kombësinë, pozitën, statusin ekonomik, mbrojtjen, dhe akuzat (neni i kodit penal) në secilën fazë. Lëndët civile dhe komerciale: paditësit dhe të paditurit; lëndët administrative: paditësit dhe parashtruesit e kërkesës — secili me llojin (person fizik, person juridik, OJQ, institucion…), përfaqësimin dhe gjininë kur është person |
-| **Rrjedha e fazave** | Fazat e llojit të lëndës, me data dhe rezultate. Penale: kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme. Civile dhe komerciale: padia → seanca përgatitore → shqyrtimi kryesor → vendimi (aktgjykim ose aktvendim, dhe lloji i tij) → ankesa → revizioni ose mbrojtja e ligjshmërisë → zbatimi. Administrative: padia → aktgjykimi → ankesa → mjeti i jashtëzakonshëm juridik → ekzekutimi. Vendimi për ankesën shënon gjykatën e shkallës së dytë. Datat jashtë radhës refuzohen me shpjegim. Te lëndët penale, nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
+| **Rrjedha e fazave** | Fazat e llojit të lëndës, me data dhe rezultate. Penale: kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme. Civile dhe komerciale: padia → seanca përgatitore → shqyrtimi kryesor → vendimi (aktgjykim ose aktvendim, dhe lloji i tij) → ankesa → revizioni ose mbrojtja e ligjshmërisë → zbatimi. Administrative: padia → aktgjykimi → ankesa → mjeti i jashtëzakonshëm juridik → ekzekutimi. Vendimi për ankesën shënon gjykatën e shkallës së dytë. Datat jashtë radhës refuzohen me shpjegim. Nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
 | **Masat dhe dënimet** | Masat e sigurisë, sekuestrimi dhe konfiskimi (të kërkuara / të aprovuara), dënimet e kërkuara dhe të shqiptuara |
 | **Seancat** | Të gjitha seancat e monitoruara të lëndës; këtu shtoni një të re (**Krijo seancë**) |
 | **Dokumentet** | Shtojcat (PDF, JPG, PNG deri në 20 MB). Skedarët janë privatë: shkarkimi bëhet me lidhje që skadojnë pas pak minutash |
@@ -132,6 +132,29 @@ që shënoni te **Rrjedha e fazave** dhe nga përgjigjet te **Afatet procedurale
 | Procedura ankimore (nga pranimi i shkresave në Apel), vetëm me paraburgim | 3 muaj | 405 |
 
 Për kundërshtimin e provave dhe kërkesat për hedhjen e aktakuzës Kodi nuk cakton afat.
+
+Lëndët civile dhe komerciale ndjekin Ligjin për procedurën kontestimore (LPK), lëndët
+administrative Ligjin për konfliktet administrative (LKA):
+
+| Lloji | Faza | Afati | Neni |
+| --- | --- | --- | --- |
+| Civile, komerciale | Aktgjykimi (pas shqyrtimit kryesor, deri në përpilim ose dërgim) | 15 ditë | 153.1 LPK |
+| Civile, komerciale | Dërgimi i ankesës dhe i shkresave në shkallën e dytë (pas ankesës) | 7 ditë | 188.1 LPK |
+| Civile, komerciale | Ankesa e palës (pas dërgimit të aktgjykimit) | 15 ditë | 176.1 LPK |
+| Civile, komerciale | Revizioni (pas pranimit të vendimit të shkallës së dytë) | 30 ditë | 211.1 LPK |
+| Civile, komerciale | Mbrojtja e ligjshmërisë, Prokurori i Shtetit (pas pranimit të vendimit të formës së prerë) | 3 muaj | 245.1 LPK |
+| Administrative | Dorëzimi i aktgjykimit palëve (pas shpalljes) | 30 ditë | 62(3) LKA |
+| Administrative | Ankesa e palës (pas pranimit të aktgjykimit) | 15 ditë | 73(2) LKA |
+
+- Tre rreshtat e fundit civilë dhe ankesa administrative janë afate që duhet t'i mbajë **pala**.
+  Askush nuk është i detyruar të ankohet, prandaj ato shfaqen vetëm kur shënoni datën e
+  parashtrimit, si *Paraqitur në afat* ose *Paraqitur me vonesë*; nuk njoftohen dhe nuk i
+  numërohen gjyqtarit.
+- Lënda civile që mbyllet me aktvendim (pajtim, tërheqje) nuk ka afat për aktgjykimin.
+- Afatet administrative vlejnë vetëm për fazat nga 10 janari 2025, kur filloi të zbatohet Ligji për
+  konfliktet administrative.
+- Afati për ngritjen e padisë administrative nuk ndiqet: data e pranimit të aktit përfundimtar nuk
+  shënohet.
 
 - **Monitorimi → Afatet ligjore** i liston të gjitha: *Të tejkaluara*, *Skadojnë së shpejti*
   (brenda 7 ditësh), *Në afat* dhe *Përfunduara me vonesë*. Shenja në meny tregon sa afate janë

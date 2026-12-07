@@ -270,6 +270,8 @@ class PeriodReport
             ->when($filters->until, fn ($query, Carbon $until) => $query->where('d.due_on', '<=', $until->toDateString()))
             ->where('d.due_on', '<', $today)
             ->whereIn('d.state', [DeadlineState::Open->value, DeadlineState::Met->value, DeadlineState::Late->value])
+            // The court's limits; a party's filing is not the court's to keep.
+            ->whereIn('d.rule', DeadlineRule::courtValues())
             ->selectRaw('d.rule as rule, count(*) as total')
             ->selectRaw("count(*) filter (where d.state = 'late' or d.state = 'open') as exceeded")
             ->groupBy('rule')
@@ -279,7 +281,7 @@ class PeriodReport
         return collect(DeadlineRule::cases())
             ->filter(fn (DeadlineRule $rule): bool => $rows->has($rule->value))
             ->map(fn (DeadlineRule $rule): array => [
-                $rule->getLabel().' ('.__('deadlines.article', ['article' => $rule->article()]).')',
+                $rule->getLabel().' ('.$rule->citation().')',
                 $this->n((int) $rows[$rule->value]->total),
                 $this->n((int) $rows[$rule->value]->exceeded),
                 $this->rate((int) $rows[$rule->value]->exceeded, (int) $rows[$rule->value]->total),

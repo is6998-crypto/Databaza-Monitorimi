@@ -1,5 +1,13 @@
 # Changelog
 
+### Legal time limits for civil, commercial and administrative cases
+
+- Civil and commercial cases now have the time limits of the Law on Contested Procedure: the judgment within 15 days of the main hearing, the appeal sent to the second instance within 7 days, and — once a party files — whether the appeal (15 days), the revision (30 days) or the request for protection of legality (3 months) was filed in time.
+- Administrative cases have those of the Law on Administrative Conflicts, for phases from 10 January 2025: the judgment delivered within 30 days, and whether the appeal was filed within 15 days.
+- They show on the case under **Legal time limits**, on the **Path of the case**, in **Monitoring → Legal time limits** and on the dashboard, and the court's limits are notified and warned about like the criminal ones. A party's late filing is shown as *Filed late* and is never notified or counted against the judge.
+- Two new civil stages: **Appeal and file sent to the second instance** and **Second-instance decision received by the parties**.
+- Every limit now names its law: *Article 368 CPC*, *Article 153.1 LCP*, *Article 62(3) LAC*.
+
 ### Civil, commercial and administrative forms
 
 - Civil, commercial and administrative cases now work like criminal ones: a short case form, the parties with their roles, a **Stages** timeline with dates and outcomes, and the **Path of the case** at the top of the case page.

@@ -327,7 +327,9 @@ class ProfileStatistics
     {
         $today = Carbon::now((string) config('courtwatch.display_timezone'))->toDateString();
 
+        // The court's limits; a party's filing is not the judge's (or the prosecutor's) to keep.
         $rows = $cases->join('case_deadlines as d', 'd.case_id', '=', 'c.id')
+            ->whereIn('d.rule', DeadlineRule::courtValues())
             ->selectRaw('d.rule as rule')
             ->selectRaw("count(*) filter (where d.state = 'met') as met")
             ->selectRaw("count(*) filter (where d.state = 'late') as late")

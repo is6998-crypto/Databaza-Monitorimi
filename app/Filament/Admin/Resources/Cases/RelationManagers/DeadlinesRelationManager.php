@@ -2,7 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Cases\RelationManagers;
 
-use App\Enums\CaseType;
+use App\Enums\DeadlineRule;
 use App\Filament\Admin\Resources\Deadlines\Tables\CaseDeadlinesTable;
 use App\Models\CourtCase;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Legal time limits of the phases this case has reached (criminal cases only). Read-only: the rows follow the
- * stage dates and the facts recorded on the case.
+ * Legal time limits of the phases this case has reached. Read-only: the rows follow the stage dates and the facts
+ * recorded on the case.
  */
 class DeadlinesRelationManager extends RelationManager
 {
@@ -42,7 +42,7 @@ class DeadlinesRelationManager extends RelationManager
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
         return $ownerRecord instanceof CourtCase
-            && in_array($ownerRecord->type, CaseType::criminal(), true)
+            && DeadlineRule::forCategory($ownerRecord->type->category()) !== []
             && Gate::allows('view', $ownerRecord);
     }
 
@@ -57,7 +57,7 @@ class DeadlinesRelationManager extends RelationManager
             ->defaultSort('started_on')
             ->paginated(false)
             ->columns(CaseDeadlinesTable::columns())
-            ->description(__('deadlines.case_help'))
+            ->description(fn (): string => $this->getOwnerRecord() instanceof CourtCase && $this->getOwnerRecord()->type->isCriminal() ? __('deadlines.case_help') : __('deadlines.case_help_other'))
             ->emptyStateHeading(__('deadlines.empty.case_heading'))
             ->emptyStateDescription(__('deadlines.empty.case_description'))
             ->emptyStateIcon(Heroicon::OutlinedClock);

@@ -9,8 +9,9 @@ use Filament\Support\Contracts\HasLabel;
  * Case milestones. Each case has at most one row per stage type (except hearings,
  * which have their own table). Dates must respect the order defined in predecessors().
  *
- * The legal time limits between milestones are in App\Enums\DeadlineRule: the end of the main trial and the
- * day the Court of Appeals received the file exist as milestones because limits are counted from them.
+ * The legal time limits between milestones are in App\Enums\DeadlineRule: the end of the main trial, the
+ * day the Court of Appeals received the file, the day a civil appeal was sent to the second instance and the day
+ * the parties received the second-instance decision exist as milestones because limits are counted from them.
  */
 enum StageType: string implements HasLabel
 {
@@ -45,7 +46,11 @@ enum StageType: string implements HasLabel
     case CivilJudgmentDrafted = 'civil_judgment_drafted';
     case CivilJudgmentSent = 'civil_judgment_sent';
     case CivilAppealFiled = 'civil_appeal_filed';
+    // The first-instance court sends the appeal and the file to the second instance (a time limit is counted to it).
+    case CivilAppealForwarded = 'civil_appeal_forwarded';
     case CivilAppealDecision = 'civil_appeal_decision';
+    // The parties receive the second-instance decision (the time limits for revision and protection of legality run from it).
+    case CivilAppealDecisionDelivered = 'civil_appeal_decision_delivered';
     case CivilRevisionFiled = 'civil_revision_filed';
     case CivilRevisionDecision = 'civil_revision_decision';
     case CivilProtectionRequested = 'civil_protection_requested';
@@ -140,8 +145,10 @@ enum StageType: string implements HasLabel
             self::CivilJudgmentDrafted => [self::CivilDecisionAnnounced],
             self::CivilJudgmentSent => [self::CivilDecisionAnnounced, self::CivilJudgmentDrafted],
             self::CivilAppealFiled => [self::CivilDecisionAnnounced, self::CivilJudgmentSent],
-            self::CivilAppealDecision => [self::CivilAppealFiled],
-            self::CivilRevisionFiled => [self::CivilAppealDecision],
+            self::CivilAppealForwarded => [self::CivilAppealFiled],
+            self::CivilAppealDecision => [self::CivilAppealFiled, self::CivilAppealForwarded],
+            self::CivilAppealDecisionDelivered => [self::CivilAppealDecision],
+            self::CivilRevisionFiled => [self::CivilAppealDecision, self::CivilAppealDecisionDelivered],
             self::CivilRevisionDecision => [self::CivilRevisionFiled],
             self::CivilProtectionRequested => [self::CivilDecisionAnnounced, self::CivilAppealDecision],
             self::CivilProtectionDecision => [self::CivilProtectionRequested],

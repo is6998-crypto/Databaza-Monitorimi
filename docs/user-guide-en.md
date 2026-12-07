@@ -89,7 +89,7 @@ Opening a case shows tabs:
 | --- | --- |
 | **Overview** | The case data and its workflow status. It opens with the **Path of the case**: the steps of its kind of case (eight for criminal cases, from the criminal report to the execution; for civil and commercial cases from the lawsuit to enforcement; for administrative cases from the lawsuit to execution), the step the case stands on, and the exceeded time limit if there is one |
 | **Parties & charges** | Criminal cases: accused persons and legal entities and injured parties, with gender, nationality, position, economic status, counsel, and the charges (criminal code article) at each stage. Civil and commercial cases: plaintiffs and respondents; administrative cases: plaintiffs and requesters — each with a type (natural person, legal person, NGO, institution…), how they were represented, and gender for persons |
-| **Stages timeline** | The stages of the kind of case, with dates and outcomes. Criminal: criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court. Civil and commercial: lawsuit → preparatory hearing → main hearing → decision (judgment or ruling, and its kind) → appeal → revision or protection of legality → enforcement. Administrative: lawsuit → judgment → appeal → extraordinary remedy → execution. An appeal decision records the second-instance court. Dates out of order are refused with an explanation. On a criminal case the **Legal time limits** sub-tab shows the limit of each phase |
+| **Stages timeline** | The stages of the kind of case, with dates and outcomes. Criminal: criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court. Civil and commercial: lawsuit → preparatory hearing → main hearing → decision (judgment or ruling, and its kind) → appeal → revision or protection of legality → enforcement. Administrative: lawsuit → judgment → appeal → extraordinary remedy → execution. An appeal decision records the second-instance court. Dates out of order are refused with an explanation. The **Legal time limits** sub-tab shows the limit of each phase |
 | **Measures & sentences** | Security measures, seizure and confiscation (requested / granted), requested and imposed sentences |
 | **Hearings** | All monitored hearings of the case; add a new one here |
 | **Documents** | Attachments (PDF, JPG, PNG up to 20 MB). Files are private: downloads use links that expire after a few minutes |
@@ -128,6 +128,28 @@ limits**:
 | Appeal (from the day the Court of Appeals receives the file), detention only | 3 months | 405 |
 
 The Code sets no limit for objections to evidence and requests to dismiss the indictment.
+
+Civil and commercial cases follow the Law on Contested Procedure (LCP), administrative cases the
+Law on Administrative Conflicts (LAC):
+
+| Kind | Phase | Limit | Article |
+| --- | --- | --- | --- |
+| Civil, commercial | Judgment (after the main hearing, until it is drafted or sent) | 15 days | 153.1 LCP |
+| Civil, commercial | Appeal and file sent to the second instance (after the appeal) | 7 days | 188.1 LCP |
+| Civil, commercial | Appeal by a party (after the judgment is sent) | 15 days | 176.1 LCP |
+| Civil, commercial | Revision (after the second-instance decision is received) | 30 days | 211.1 LCP |
+| Civil, commercial | Protection of legality, State Prosecutor (after the final decision is received) | 3 months | 245.1 LCP |
+| Administrative | Judgment delivered to the parties (after it is announced) | 30 days | 62(3) LAC |
+| Administrative | Appeal by a party (after the judgment is received) | 15 days | 73(2) LAC |
+
+- The last three civil rows and the administrative appeal are limits **a party** must keep. Nobody
+  has to appeal, so they appear only once you enter the date of the filing, as *Filed in time* or
+  *Filed late*; they are never notified and do not count against the judge.
+- A civil case ended by a ruling (settlement, withdrawal) has no judgment limit.
+- Administrative limits count only for phases from 10 January 2025, when the Law on
+  Administrative Conflicts began to apply.
+- The deadline for filing an administrative lawsuit is not followed: the day the final act was
+  received is not recorded.
 
 - **Monitoring → Legal time limits** lists them all: *Exceeded*, *Ending soon* (within 7 days),
   *Within the limit* and *Finished late*. The badge in the menu counts the limits exceeded right

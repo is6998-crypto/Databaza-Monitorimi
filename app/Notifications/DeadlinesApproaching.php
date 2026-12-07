@@ -33,7 +33,7 @@ class DeadlinesApproaching extends DeadlineNotification
             'case' => $deadline->case->display_label,
             'days' => trans_choice('deadlines.units.days', $left, ['count' => $left], $locale),
             'limit' => $deadline->limitLabel($locale),
-            'article' => $deadline->rule->article(),
+            'citation' => $deadline->rule->citation(),
             'due' => $deadline->due_on->format((string) config('courtwatch.date_format')),
         ], $locale);
     }

@@ -323,7 +323,7 @@ class CourtCase extends Model
     }
 
     /**
-     * Legal time limits of the phases this case has reached (criminal cases).
+     * Legal time limits of the phases this case has reached.
      *
      * @return HasMany<CaseDeadline, $this>
      */
