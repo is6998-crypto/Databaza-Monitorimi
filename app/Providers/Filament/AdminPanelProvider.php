@@ -11,9 +11,9 @@ use App\Http\Middleware\SetLocale;
 use App\Services\Anonymizer;
 use App\Support\Brand;
 use App\Support\LocaleMenu;
+use App\Support\TwoFactor;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Actions\Action;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -69,10 +69,8 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->passwordReset()
             ->profile(isSimple: false)
-            ->multiFactorAuthentication(
-                [AppAuthentication::make()->recoverable()->brandName('CourtWatch')],
-                isRequired: true,
-            )
+            // Two-factor sign-in only when MFA_ENABLED is on (App\Support\TwoFactor).
+            ->multiFactorAuthentication(TwoFactor::providers(), isRequired: TwoFactor::enabled())
             ->colors(Brand::filamentColors())
             ->font(Brand::FONT, provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')

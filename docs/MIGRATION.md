@@ -212,6 +212,18 @@ Rules applied to the values:
 - **Criminal code**: from the `criminal_code` column (aliases such as "KPRK", "KPK", "KPPK"),
   otherwise by the date of the case (`criminal_codes_by_date`). Unknown article numbers create
   an inactive offence and a review item.
+- **Civil, commercial and administrative cases** follow the new forms: `claim_type` becomes a
+  dispute type (listed spellings in `values.dispute_type` give its code, an unknown one is added
+  inactive for review); `filed_date` and `decision_date` + `civil_outcome` become the stages
+  "Lawsuit filed" and "Decision announced" (an outcome such as "në proces" is no outcome);
+  `plaintiff_type`, `respondent_type` and `representation` go to the parties (the representation
+  to the plaintiff, and in civil cases to the respondent too). In administrative cases
+  `respondent_body` becomes an institution (unknown ones added inactive for review),
+  `first_instance_decision` is read from the usual wordings (anything else goes to review),
+  `legal_remedy_type` becomes appeal, objection or none (a remedy against silence also records
+  "no decision" in the first instance), and `conflict_filed_date` becomes the stage "Lawsuit
+  filed". `first_review_date` and `last_review_date` are read from the hearings, so they are
+  mapped but not imported.
 - **Legal entities**: an accused whose gender is "person juridik" or whose name contains
   "SH.P.K.", "L.L.C.", "SH.A." and similar is imported as a legal entity.
 

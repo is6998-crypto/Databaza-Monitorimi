@@ -2,12 +2,14 @@
 
 /*
 |--------------------------------------------------------------------------
-| Legal time limits of the criminal procedure (Criminal Procedure Code of Kosovo)
+| Legal time limits
 |--------------------------------------------------------------------------
 | One entry per App\Enums\DeadlineRule. Each limit is [amount, unit] with the unit
 | "days", "months" or "years"; which one applies to a case is decided in
 | App\Services\Deadlines\DeadlineCalculator from the facts recorded on the case
 | (detention, single judge or panel, complex case, extended investigation).
+| "law" names the law of the article (criminal_procedure when missing); a limit
+| with "in_force_from" only counts for phases that started on or after that day.
 | Change a number here if the law changes, then run `php artisan deadlines:check`.
 */
 
@@ -66,6 +68,66 @@ return [
         'appeal_decision' => [
             'article' => '405',
             'detention' => [3, 'months'],
+        ],
+
+        // Civil and commercial cases: Law 03/L-006 on Contested Procedure (as amended by Law 04/L-118). Article
+        // numbers follow the consolidated text; check them against the Official Gazette.
+
+        // Art. 153.1: the judgment is drawn up within 15 days of the end of the main hearing.
+        'civil_judgment' => [
+            'article' => '153.1',
+            'law' => 'contested_procedure',
+            'standard' => [15, 'days'],
+        ],
+
+        // Art. 176.1: an appeal within 15 days of the delivery of the judgment (7 days for bills of exchange and
+        // cheques, which are not recorded, so the general limit is used).
+        'civil_appeal' => [
+            'article' => '176.1',
+            'law' => 'contested_procedure',
+            'standard' => [15, 'days'],
+        ],
+
+        // Art. 188.1: the first-instance court sends the appeal and the file to the second instance within 7 days.
+        'civil_appeal_forwarding' => [
+            'article' => '188.1',
+            'law' => 'contested_procedure',
+            'standard' => [7, 'days'],
+        ],
+
+        // Art. 211.1: a revision within 30 days of the delivery of the second-instance judgment.
+        'civil_revision' => [
+            'article' => '211.1',
+            'law' => 'contested_procedure',
+            'standard' => [30, 'days'],
+        ],
+
+        // Art. 245.1: the State Prosecutor requests protection of legality within 3 months of the delivery of the decision.
+        'civil_protection' => [
+            'article' => '245.1',
+            'law' => 'contested_procedure',
+            'standard' => [3, 'months'],
+        ],
+
+        // Administrative cases: Law 08/L-182 on Administrative Conflicts, applied from 10 January 2025 (art. 112:
+        // one year after its publication on 10 January 2024). Phases that started earlier follow Law 03/L-202 and
+        // are not checked.
+
+        // Art. 62(3): the judgment is delivered to the parties within 30 days of the close of the hearing; counted
+        // from the announcement of the judgment.
+        'admin_judgment_delivery' => [
+            'article' => '62(3)',
+            'law' => 'administrative_conflicts',
+            'standard' => [30, 'days'],
+            'in_force_from' => '2025-01-10',
+        ],
+
+        // Art. 73(2): an appeal within 15 days of receiving the judgment.
+        'admin_appeal' => [
+            'article' => '73(2)',
+            'law' => 'administrative_conflicts',
+            'standard' => [15, 'days'],
+            'in_force_from' => '2025-01-10',
         ],
     ],
 

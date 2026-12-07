@@ -45,7 +45,7 @@ class OverdueDeadlinesWidget extends Widget
         $rows = $query->with('case.court')->orderBy('due_on')->limit(self::SHOWN)->get()
             ->map(fn (CaseDeadline $deadline): array => [
                 'phase' => $deadline->rule->getLabel(),
-                'article' => __('deadlines.article', ['article' => $deadline->rule->article()]),
+                'article' => $deadline->rule->citation(),
                 'case' => $deadline->case->court_case_number ?: '#'.$deadline->case->id,
                 'court' => $deadline->case->court?->label(),
                 'limit' => $deadline->limitLabel(),

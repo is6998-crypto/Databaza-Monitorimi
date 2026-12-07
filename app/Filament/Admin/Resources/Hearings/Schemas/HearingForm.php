@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Hearings\Schemas;
 
+use App\Enums\CaseCategory;
 use App\Enums\DelayCause;
 use App\Enums\HearingType;
 use App\Enums\Participant;
@@ -10,6 +11,7 @@ use App\Enums\PhoneUser;
 use App\Enums\PostponementReason;
 use App\Enums\Recording;
 use App\Enums\Venue;
+use App\Filament\Admin\Resources\Cases\Schemas\CourtCaseForm;
 use App\Filament\Admin\Support\RefSelect;
 use App\Models\CaseParty;
 use App\Models\CourtCase;
@@ -19,6 +21,7 @@ use App\Models\Reference\Monitor;
 use App\Models\Reference\Prosecutor;
 use App\Models\User;
 use App\Rules\NotInFuture;
+use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -30,6 +33,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
@@ -68,7 +72,7 @@ class HearingForm
             'prosecutor_id' => $case?->prosecutor_id,
             'hearing_date' => Carbon::now((string) config('courtwatch.display_timezone'))->toDateString(),
             'monitor_id' => $user?->monitor?->id,
-            'presentParties' => $case?->parties()->whereIn('role', [PartyRole::Accused->value, PartyRole::LegalEntity->value])->pluck('id')->map(fn ($id): string => (string) $id)->all() ?? [],
+            'presentParties' => $case !== null ? static::presentByDefault($case) : [],
             'venue' => Venue::Courtroom->value,
             'is_public' => true,
             'started_late' => false,
@@ -79,6 +83,44 @@ class HearingForm
             'recording' => null,
             'participants' => [],
         ];
+    }
+
+    /**
+     * Parties ticked as present when the form opens: the accused in a criminal case, every party in the others.
+     *
+     * @return list<string>
+     */
+    public static function presentByDefault(CourtCase $case): array
+    {
+        return $case->parties()
+            ->when($case->type->category() === CaseCategory::Criminal, fn (Builder $query) => $query->whereIn('role', [PartyRole::Accused->value, PartyRole::LegalEntity->value]))
+            ->pluck('id')
+            ->map(fn ($id): string => (string) $id)
+            ->values()
+            ->all();
+    }
+
+    /** @var array<int, CaseCategory|null> */
+    private static array $categories = [];
+
+    /**
+     * The kind of case the hearing belongs to (criminal, civil, administrative, commercial): it decides the answers
+     * offered (plaintiff and respondent instead of prosecutor and accused).
+     */
+    public static function caseCategory(Get $get): ?CaseCategory
+    {
+        $caseId = $get('case_id');
+
+        if (blank($caseId) || ! is_numeric($caseId)) {
+            return null;
+        }
+
+        return self::$categories[(int) $caseId] ??= CourtCase::query()->find($caseId)?->type?->category();
+    }
+
+    public static function isCriminal(Get $get): bool
+    {
+        return in_array(static::caseCategory($get), [null, CaseCategory::Criminal], true);
     }
 
     protected static function context(): Section
@@ -108,7 +150,7 @@ class HearingForm
                     ->live()
                     ->disabled(fn (string $operation, Get $get): bool => $operation === 'edit')
                     ->dehydrated()
-                    ->afterStateUpdated(function (?string $state, Set $set): void {
+                    ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
                         $case = $state ? CourtCase::query()->find($state) : null;
 
                         if ($case === null) {
@@ -118,7 +160,18 @@ class HearingForm
                         $set('court_id', $case->court_id);
                         $set('judge_id', $case->judge_id);
                         $set('prosecutor_id', $case->prosecutor_id);
-                        $set('presentParties', $case->parties()->whereIn('role', [PartyRole::Accused->value, PartyRole::LegalEntity->value])->pluck('id')->map(fn ($id): string => (string) $id)->all());
+                        $set('presentParties', static::presentByDefault($case));
+
+                        // Answers of another kind of case are dropped.
+                        $category = $case->type->category();
+
+                        if (filled($get('hearing_type')) && ! in_array($get('hearing_type'), HearingType::valuesFor($category), true)) {
+                            $set('hearing_type', null);
+                        }
+
+                        foreach (['participants' => Participant::class, 'delay_causes' => DelayCause::class, 'postponement_reasons' => PostponementReason::class, 'phone_users' => PhoneUser::class] as $field => $enum) {
+                            $set($field, array_values(array_intersect((array) $get($field), $enum::valuesFor($category))));
+                        }
                     })
                     ->columnSpanFull(),
                 DatePicker::make('hearing_date')
@@ -128,7 +181,7 @@ class HearingForm
                     ->maxDate(fn (): string => Carbon::now((string) config('courtwatch.display_timezone'))->toDateString()),
                 Select::make('hearing_type')
                     ->label(__('hearings.fields.hearing_type'))
-                    ->options(HearingType::options()),
+                    ->options(fn (Get $get): array => HearingType::optionsFor(static::caseCategory($get))),
                 Select::make('monitor_id')
                     ->label(__('hearings.fields.monitor'))
                     ->options(fn (): array => Monitor::selectOptions())
@@ -168,10 +221,28 @@ class HearingForm
             ->collapsed(fn (string $operation, Get $get): bool => $operation === 'create' && filled($get('court_id')))
             ->columns(['default' => 1, 'md' => 3])
             ->schema([
-                RefSelect::make('court_id', Court::class)->label(__('hearings.fields.court'))->live(),
+                // Only the courts that hear the case's kind (no Administrative Court for a criminal case).
+                RefSelect::make('court_id', Court::class, fn (Builder $query, Get $get) => CourtCaseForm::scopeCourts($query, static::caseCategory($get)))
+                    ->label(__('hearings.fields.court'))
+                    ->live()
+                    // The case's own court, and a court the hearing already had, are always accepted.
+                    ->rules([fn (Get $get, ?Model $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+                        $case = filled($get('case_id')) ? CourtCase::query()->find($get('case_id')) : null;
+                        $category = $case?->type?->category();
+
+                        if ($category === null || blank($value) || (string) $case->court_id === (string) $value || ($record !== null && (string) $record->getAttribute('court_id') === (string) $value)) {
+                            return;
+                        }
+
+                        if (! $category->hearsAt(Court::query()->where('is_active', true)->find($value)?->level)) {
+                            $fail(__('cases.classification.court_mismatch', ['category' => mb_strtolower($category->getLabel())]));
+                        }
+                    }]),
                 RefSelect::make('judge_id', Judge::class, fn (Builder $query, Get $get) => $query->when($get('court_id'), fn (Builder $query, $id) => $query->where('court_id', $id)))
                     ->label(__('hearings.fields.judge')),
-                RefSelect::make('prosecutor_id', Prosecutor::class)->label(__('hearings.fields.prosecutor')),
+                RefSelect::make('prosecutor_id', Prosecutor::class)
+                    ->label(__('hearings.fields.prosecutor'))
+                    ->visible(fn (Get $get): bool => static::isCriminal($get)),
             ]);
     }
 
@@ -191,7 +262,7 @@ class HearingForm
                     ->visible(fn (Get $get): bool => filled($get('case_id'))),
                 ToggleButtons::make('participants')
                     ->label(__('hearings.fields.participants'))
-                    ->options(Participant::options())
+                    ->options(fn (Get $get): array => Participant::optionsFor(static::caseCategory($get)))
                     ->multiple()
                     ->inline(),
             ]);
@@ -221,7 +292,7 @@ class HearingForm
                     ->required(),
                 ToggleButtons::make('delay_causes')
                     ->label(__('hearings.fields.delay_causes'))
-                    ->options(DelayCause::options())
+                    ->options(fn (Get $get): array => DelayCause::optionsFor(static::caseCategory($get)))
                     ->multiple()
                     ->inline()
                     ->visible(fn (Get $get): bool => $yes($get, 'started_late')),
@@ -242,7 +313,7 @@ class HearingForm
                     ->required(),
                 ToggleButtons::make('postponement_reasons')
                     ->label(__('hearings.fields.postponement_reasons'))
-                    ->options(PostponementReason::options())
+                    ->options(fn (Get $get): array => PostponementReason::optionsFor(static::caseCategory($get)))
                     ->multiple()
                     ->inline()
                     ->required(fn (Get $get): bool => $yes($get, 'was_postponed'))
@@ -253,7 +324,8 @@ class HearingForm
                     ->label(__('hearings.fields.plea_agreement'))
                     ->boolean(__('app.yes'), __('app.no'))
                     ->inline()
-                    ->grouped(),
+                    ->grouped()
+                    ->visible(fn (Get $get): bool => static::isCriminal($get)),
                 ToggleButtons::make('recording')->label(__('hearings.fields.recording'))->options(Recording::options())->inline()->columnSpanFull(),
 
                 ToggleButtons::make('interpretation_needed')
@@ -279,7 +351,7 @@ class HearingForm
                     ->required(),
                 ToggleButtons::make('phone_users')
                     ->label(__('hearings.fields.phone_users'))
-                    ->options(PhoneUser::options())
+                    ->options(fn (Get $get): array => PhoneUser::optionsFor(static::caseCategory($get)))
                     ->multiple()
                     ->inline()
                     ->visible(fn (Get $get): bool => $yes($get, 'phone_used'))

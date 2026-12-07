@@ -58,7 +58,7 @@ it('pre-fills court, judge, prosecutor and parties from the case', function () {
 it('records a hearing for the case', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
     $this->actingAs($user);
 
     Livewire::withQueryParams(['case' => $case->id])
@@ -77,7 +77,7 @@ it('records a hearing for the case', function () {
 
 it('refuses hearing dates in the future', function () {
     $this->actingAs(userWithRole(Role::Editor));
-    $case = CourtCase::factory()->create();
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create();
 
     Livewire::withQueryParams(['case' => $case->id])
         ->test(CreateHearing::class)
@@ -88,7 +88,7 @@ it('refuses hearing dates in the future', function () {
 
 it('asks for postponement reasons only when the hearing was postponed', function () {
     $this->actingAs(userWithRole(Role::Editor));
-    $case = CourtCase::factory()->create();
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create();
 
     Livewire::withQueryParams(['case' => $case->id])
         ->test(CreateHearing::class)
@@ -118,7 +118,7 @@ it('clears follow-up answers when the trigger question is answered no', function
 it('autosaves the form as an encrypted draft and restores it', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
     $this->actingAs($user);
 
     Livewire::withQueryParams(['case' => $case->id])
@@ -141,7 +141,7 @@ it('autosaves the form as an encrypted draft and restores it', function () {
 it('discards the draft once the hearing is saved', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
     $this->actingAs($user);
 
     Livewire::withQueryParams(['case' => $case->id])
@@ -156,7 +156,7 @@ it('discards the draft once the hearing is saved', function () {
 
 it('does not let monitors open the hearing form for a case outside their scope', function () {
     $user = monitorUser([basicCourt(0)->id]);
-    $case = CourtCase::factory()->create(['court_id' => basicCourt(1)->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => basicCourt(1)->id]);
     $this->actingAs($user);
 
     $this->get("/admin/hearings/create?case={$case->id}")->assertForbidden();

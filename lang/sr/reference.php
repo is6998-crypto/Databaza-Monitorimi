@@ -66,7 +66,17 @@ return [
         'singular' => 'Vrsta mere obezbeđenja',
         'plural' => 'Vrste mera obezbeđenja',
     ],
+    'institutions' => [
+        'singular' => 'Institucija',
+        'plural' => 'Institucije',
+    ],
+    'dispute_types' => [
+        'singular' => 'Vrsta spora',
+        'plural' => 'Vrste sporova',
+    ],
     'fields' => [
+        'case_categories' => 'Vrste predmeta',
+        'every_category' => 'Sve',
         'name' => 'Naziv',
         'name_sq' => 'Naziv (albanski)',
         'name_en' => 'Naziv (engleski)',
@@ -95,6 +105,7 @@ return [
         'departments' => 'Odeljenja',
     ],
     'help' => [
+        'case_categories' => 'Za koje vrste predmeta se nudi u obrascu predmeta. Ostavite prazno ako postupa u svim vrstama.',
         'serbian' => 'Prikazuje se kada je interfejs na srpskom; bez njega se prikazuje albanski naziv.',
         'departments' => 'U predmetu se nude samo ova odeljenja. Ostavite prazno da dozvolite bilo koje odeljenje.',
     ],

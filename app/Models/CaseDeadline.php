@@ -12,8 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * One phase of a criminal case that has a legal time limit: when it started, the limit that applies and the day
- * it ends. Rows are derived from the case and its stages by App\Services\Deadlines\DeadlineTracker (never edited
+ * One phase of a case that has a legal time limit: when it started, the limit that applies and the day it ends. Rows are derived from the case and its stages by App\Services\Deadlines\DeadlineTracker (never edited
  * by hand), so they are not audited themselves: the stages and the case are.
  *
  * @property int $id
@@ -285,7 +284,9 @@ class CaseDeadline extends Model
     public function statusLabel(?string $locale = null): string
     {
         $status = $this->status();
-        $label = (string) __("deadlines.status.{$status}", [], $locale);
+        // A party's filing: filed in time or filed late.
+        $key = $this->rule->isFilingLimit() && in_array($status, [DeadlineState::Met->value, DeadlineState::Late->value], true) ? "filed_{$status}" : $status;
+        $label = (string) __("deadlines.status.{$key}", [], $locale);
 
         $days = match ($status) {
             self::STATUS_OVERDUE, DeadlineState::Late->value => $this->daysOver(),

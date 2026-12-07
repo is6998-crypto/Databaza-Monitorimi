@@ -31,7 +31,7 @@ class DeadlinesExceeded extends DeadlineNotification
             'case' => $deadline->case->display_label,
             'days' => trans_choice('deadlines.units.days', $days, ['count' => $days], $locale),
             'limit' => $deadline->limitLabel($locale),
-            'article' => $deadline->rule->article(),
+            'citation' => $deadline->rule->citation(),
             'since' => $deadline->started_on->format((string) config('courtwatch.date_format')),
         ], $locale);
     }

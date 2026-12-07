@@ -29,7 +29,7 @@ return [
     ],
     'home' => [
         'kicker' => 'Court monitoring in Kosovo',
-        'title' => 'How do Kosovo courts handle criminal, civil, administrative and economic cases?',
+        'title' => 'How do Kosovo courts handle criminal, civil, administrative and commercial cases?',
         'intro' => 'Our monitors attend court hearings across Kosovo and record how they are run. Explore the verified results by year, court and type of case.',
         'cta_cases' => 'Search monitored cases',
         'cta_data' => 'Download open data',
@@ -142,7 +142,7 @@ return [
                 [
                     'heading' => 'What we do',
                     'paragraphs' => [
-                        'We observe criminal, civil, administrative and economic cases, with a focus on corruption and organised crime, and publish verified findings, reports and recommendations.',
+                        'We observe criminal, civil, administrative and commercial cases, with a focus on corruption and organised crime, and publish verified findings, reports and recommendations.',
                     ],
                 ],
                 [

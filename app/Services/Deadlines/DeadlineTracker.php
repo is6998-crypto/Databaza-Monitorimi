@@ -2,7 +2,6 @@
 
 namespace App\Services\Deadlines;
 
-use App\Enums\CaseType;
 use App\Models\CaseDeadline;
 use App\Models\CourtCase;
 use Illuminate\Database\Eloquent\Collection;
@@ -68,7 +67,8 @@ class DeadlineTracker
     }
 
     /**
-     * Recomputes every criminal case (a safety net for records written without model events, such as imports).
+     * Recomputes every case (a safety net for records written without model events, such as imports). Limits that
+     * no longer belong to a case (another kind, a stage removed) are deleted by refresh().
      *
      * @return int number of cases looked at
      */
@@ -77,7 +77,6 @@ class DeadlineTracker
         $count = 0;
 
         CourtCase::query()
-            ->whereIn('type', array_map(fn (CaseType $type): string => $type->value, CaseType::criminal()))
             ->with('stages')
             ->chunkById(200, function (Collection $cases) use (&$count): void {
                 foreach ($cases as $case) {
@@ -85,11 +84,6 @@ class DeadlineTracker
                     $count++;
                 }
             });
-
-        // Deadlines of cases that are no longer criminal cases.
-        CaseDeadline::query()
-            ->whereHas('case', fn ($case) => $case->withTrashed()->whereNotIn('type', array_map(fn (CaseType $type): string => $type->value, CaseType::criminal())))
-            ->delete();
 
         return $count;
     }

@@ -96,7 +96,7 @@ it('keeps the longest limit the law allows next to the regular one', function ()
         ->and(deadline($case, DeadlineRule::JudgmentDrafting)->extended_due_on)->toBeNull();
 });
 
-it('has no limit for the appeal unless the accused is detained, and none for civil cases', function () {
+it('has no limit for the appeal unless the accused is detained, and no criminal limit for civil cases', function () {
     $case = criminalCase();
     stage($case, StageType::AppealFiled, '2026-01-10');
 
@@ -369,7 +369,7 @@ it('shows the limits inside the case and nobody can edit them', function () {
         ->and($editor->can('delete', $row))->toBeFalse()
         ->and($editor->can('create', CaseDeadline::class))->toBeFalse()
         ->and(researcher()->can('viewAny', CaseDeadline::class))->toBeFalse()
-        ->and(DeadlinesRelationManager::canViewForRecord(CourtCase::factory()->type(CaseType::Civil)->create(), ViewCourtCase::class))->toBeFalse();
+        ->and(DeadlinesRelationManager::canViewForRecord(CourtCase::factory()->type(CaseType::Civil)->create(), ViewCourtCase::class))->toBeTrue();
 });
 
 it('reads the limits from the configuration', function () {

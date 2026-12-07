@@ -37,7 +37,7 @@ it('lets an editor set the priority and its reason when creating a case', functi
     $court = basicCourt();
     $this->actingAs(userWithRole(Role::Editor));
 
-    Livewire::test(CreateCourtCase::class)
+    Livewire::withQueryParams(['category' => 'criminal'])->test(CreateCourtCase::class)
         ->fillForm([
             'type' => CaseType::CriminalCorruption->value,
             'court_id' => $court->id,
@@ -59,7 +59,7 @@ it('does not let a monitor set the priority, in the form or anywhere else', func
     $user = monitorUser([$court->id]);
     $this->actingAs($user);
 
-    Livewire::test(CreateCourtCase::class)
+    Livewire::withQueryParams(['category' => 'criminal'])->test(CreateCourtCase::class)
         ->assertFormFieldDisabled('priority')
         ->fillForm([
             'type' => CaseType::CriminalGeneral->value,

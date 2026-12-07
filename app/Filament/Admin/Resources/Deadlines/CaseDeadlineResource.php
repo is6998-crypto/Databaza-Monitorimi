@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 /**
- * "Legal time limits": every phase of a criminal case that has a limit in the Criminal Procedure Code, with the
- * ones that were exceeded first. Read-only: the rows follow the stages recorded on the cases.
+ * "Legal time limits": every phase of a case that has a limit in law (App\Enums\DeadlineRule), with the ones that
+ * were exceeded first. Read-only: the rows follow the stages recorded on the cases.
  */
 class CaseDeadlineResource extends Resource
 {

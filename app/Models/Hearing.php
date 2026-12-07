@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CaseCategory;
 use App\Enums\HearingType;
 use App\Enums\Recording;
 use App\Enums\Venue;
@@ -138,6 +139,14 @@ class Hearing extends Model
 
             if ($hearing->next_hearing_on === null) {
                 $hearing->next_hearing_time = null;
+            }
+
+            // Only criminal cases have a prosecutor and a plea agreement.
+            if (($hearing->plea_agreement !== null || $hearing->prosecutor_id !== null)
+                && $hearing->isDirty(['case_id', 'plea_agreement', 'prosecutor_id'])
+                && CourtCase::query()->find($hearing->case_id)?->type?->category() !== CaseCategory::Criminal) {
+                $hearing->plea_agreement = null;
+                $hearing->prosecutor_id = null;
             }
         });
 

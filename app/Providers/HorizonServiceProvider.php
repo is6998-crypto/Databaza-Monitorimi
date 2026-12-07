@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\TwoFactor;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
@@ -41,6 +42,6 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
         return $user instanceof User
             && $user->is_active
             && $user->isSuperAdmin()
-            && $user->hasMultiFactorAuthentication();
+            && (! TwoFactor::enabled() || $user->hasMultiFactorAuthentication());
     }
 }

@@ -1,4 +1,4 @@
-{{-- The path of a criminal case as a rail of steps (App\Support\StageRail), at the top of the case overview. --}}
+{{-- The path of a case as a rail of steps (App\Support\StageRail), at the top of the case overview. --}}
 @php
     $steps = \App\Support\StageRail::for($getRecord());
 @endphp

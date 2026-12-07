@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\CaseCategory;
 use App\Enums\DeadlineRule;
 use App\Enums\StageType;
 use App\Models\CaseDeadline;
@@ -9,9 +10,10 @@ use App\Models\CaseStage;
 use App\Models\CourtCase;
 
 /**
- * The path of a criminal case as eight steps, from the criminal report to the execution of the judgment, for the
- * rail at the top of the case page: which steps are behind it, where it stands now, and where a legal time
- * limit is exceeded.
+ * The path of a case as a few steps, for the rail at the top of the case page: which steps are behind it, where it
+ * stands now, and where a legal time limit is exceeded. A criminal case goes from the criminal report to the
+ * execution of the judgment in eight steps; civil, commercial and administrative cases from the lawsuit to the
+ * enforcement of the judgment.
  */
 final class StageRail
 {
@@ -20,7 +22,33 @@ final class StageRail
      *
      * @return array<string, array{0: list<StageType>, 1: list<DeadlineRule>}>
      */
-    private static function steps(): array
+    private static function steps(CaseCategory $category): array
+    {
+        return match ($category) {
+            CaseCategory::Civil, CaseCategory::Commercial => [
+                'lawsuit' => [[StageType::CivilLawsuitFiled], []],
+                'preparation' => [[StageType::CivilPreparatoryHearing], []],
+                'main_hearing' => [[StageType::CivilMainHearing], []],
+                'decision' => [[StageType::CivilDecisionAnnounced, StageType::CivilJudgmentDrafted, StageType::CivilJudgmentSent], [DeadlineRule::CivilJudgment]],
+                'appeal' => [[StageType::CivilAppealFiled, StageType::CivilAppealForwarded, StageType::CivilAppealDecision, StageType::CivilAppealDecisionDelivered], [DeadlineRule::CivilAppealForwarding]],
+                'supreme' => [[StageType::CivilRevisionFiled, StageType::CivilRevisionDecision, StageType::CivilProtectionRequested, StageType::CivilProtectionDecision], []],
+                'execution' => [[StageType::CivilJudgmentEnforced], []],
+            ],
+            CaseCategory::Administrative => [
+                'lawsuit' => [[StageType::AdminLawsuitFiled, StageType::AdminLawsuitAdmitted], []],
+                'judgment' => [[StageType::AdminJudgmentAnnounced, StageType::AdminJudgmentDrafted, StageType::AdminJudgmentReceived], [DeadlineRule::AdminJudgmentDelivery]],
+                'appeal' => [[StageType::AdminAppealFiled, StageType::AdminAppealDecision], []],
+                'supreme' => [[StageType::AdminExtraordinaryRemedy, StageType::AdminSupremeDecision], []],
+                'execution' => [[StageType::AdminJudgmentExecuted], []],
+            ],
+            CaseCategory::Criminal => self::criminalSteps(),
+        };
+    }
+
+    /**
+     * @return array<string, array{0: list<StageType>, 1: list<DeadlineRule>}>
+     */
+    private static function criminalSteps(): array
     {
         return [
             'report' => [[StageType::CriminalReportFiled], []],
@@ -43,7 +71,7 @@ final class StageRail
         $rail = [];
         $current = null;
 
-        foreach (self::steps() as $key => [$stages, $rules]) {
+        foreach (self::steps($case->type->category()) as $key => [$stages, $rules]) {
             /** @var CaseStage|null $latest the latest dated stage of this step */
             $latest = $case->stages
                 ->filter(fn (CaseStage $stage): bool => $stage->date !== null && in_array($stage->stage, $stages, true))

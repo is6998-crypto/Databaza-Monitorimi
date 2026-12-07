@@ -10,7 +10,7 @@ class CheckDeadlines extends Command
 {
     protected $signature = 'deadlines:check {--no-notify : Recompute the time limits without sending notifications}';
 
-    protected $description = 'Recompute the legal time limits of every criminal case and notify staff about the ones running out or exceeded';
+    protected $description = 'Recompute the legal time limits of every case and notify staff about the ones running out or exceeded';
 
     public function handle(DeadlineTracker $tracker, DeadlineNotifier $notifier): int
     {

@@ -297,11 +297,21 @@ return [
             'prokurori' => 'prosecutor', 'prokuroria' => 'prosecutor', 'mbrojtja' => 'defence', 'mbrojtesi' => 'defence',
             'i akuzuari' => 'accused', 'i pandehuri' => 'accused', 'i demtuari' => 'injured_party', 'te dyja palet' => 'both_parties',
         ],
-        'claim_type' => ['prone' => 'property', 'pronesore' => 'property', 'pune' => 'labour', 'marredhenie pune' => 'labour', 'familjare' => 'family', 'kontrate' => 'contract', 'demshperblim' => 'damages', 'trashegimi' => 'inheritance'],
-        'plaintiff_type' => ['person fizik' => 'natural_person', 'fizik' => 'natural_person', 'person juridik' => 'legal_person', 'juridik' => 'legal_person', 'ojq' => 'ngo', 'avokati i popullit' => 'ombudsperson'],
-        'representation' => ['vete' => 'self', 'personalisht' => 'self', 'avokat' => 'lawyer', 'me avokat' => 'lawyer', 'ojq' => 'ngo', 'avokati i popullit' => 'ombudsperson', 'pa perfaqesim' => 'none'],
-        'civil_outcome' => ['aprovohet' => 'granted', 'miratohet' => 'granted', 'refuzohet' => 'rejected', 'pjeserisht' => 'partially_granted', 'pajtim' => 'settled', 'ujdi' => 'settled', 'terhiqet' => 'withdrawn', 'ne proces' => 'pending'],
-        'legal_remedy_type' => ['kunder vendimit' => 'against_decision', 'ankese' => 'against_decision', 'heshtja e administrates' => 'against_silence', 'heshtje' => 'against_silence', 'pa mjet' => 'none'],
-        'second_instance_outcome' => ['aprovohet' => 'approved', 'refuzohet' => 'rejected', 'pjeserisht' => 'partially_approved', 'anulohet' => 'annulled', 'pa vendim' => 'no_decision'],
+        // Civil and administrative forms. The claim type gives the code of a dispute type (unknown ones are added
+        // inactive for review); the plaintiff and respondent types are party types.
+        'dispute_type' => ['prone' => 'property', 'pronesore' => 'property', 'pune' => 'labour', 'marredhenie pune' => 'labour', 'familjare' => 'family', 'kontrate' => 'contract', 'kontraktuale' => 'contract', 'demshperblim' => 'damages', 'kompensim demi' => 'damages', 'trashegimi' => 'inheritance'],
+        'party_type' => ['person fizik' => 'natural_person', 'fizik' => 'natural_person', 'person juridik' => 'legal_person', 'juridik' => 'legal_person', 'ojq' => 'ngo', 'avokati i popullit' => 'ombudsperson', 'institucion' => 'institution', 'organ publik' => 'institution'],
+        'representation' => ['vete' => 'self', 'personalisht' => 'self', 'pa perfaqesim' => 'self', 'avokat' => 'lawyer', 'me avokat' => 'lawyer', 'i autorizuar' => 'authorised', 'me autorizim' => 'authorised', 'ojq' => 'other', 'avokati i popullit' => 'other'],
+        'stage_outcome.civil_decision_announced' => [
+            'aprovohet' => 'approved', 'miratohet' => 'approved', 'refuzohet' => 'rejected', 'pjeserisht' => 'partially_approved',
+            'pajtim' => 'settled', 'ujdi' => 'settled', 'terhiqet' => 'withdrawn', 'terheqje' => 'withdrawn',
+        ],
+        // Not an outcome yet: imported as no outcome rather than sent to review.
+        'pending' => ['ne proces', 'ne pritje', 'pending'],
+        'administrative_remedy' => ['kunder vendimit' => 'appeal', 'ankese' => 'appeal', 'heshtja e administrates' => 'appeal', 'heshtje' => 'appeal', 'kundershtim' => 'objection', 'pa mjet' => 'none'],
+        'administrative_decision' => [
+            'aprovohet' => 'approved', 'refuzohet' => 'rejected', 'refuzim i kerkeses' => 'rejected', 'pjeserisht' => 'partially_approved',
+            'anulohet' => 'annulled', 'pa vendim' => 'no_decision', 'heshtje' => 'no_decision', 'heshtja e administrates' => 'no_decision',
+        ],
     ],
 ];

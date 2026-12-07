@@ -5,13 +5,15 @@ namespace App\Enums;
 use App\Enums\Concerns\HasTranslatedLabel;
 use Filament\Support\Contracts\HasLabel;
 
+/**
+ * How a party of a civil, commercial or administrative case is represented (several answers per party).
+ */
 enum Representation: string implements HasLabel
 {
     use HasTranslatedLabel;
 
     case Self = 'self';
     case Lawyer = 'lawyer';
-    case Ngo = 'ngo';
-    case Ombudsperson = 'ombudsperson';
-    case None = 'none';
+    case Authorised = 'authorised';
+    case Other = 'other';
 }

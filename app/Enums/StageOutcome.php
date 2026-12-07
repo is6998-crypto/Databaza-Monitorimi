@@ -22,4 +22,9 @@ enum StageOutcome: string implements HasLabel
     case Annulled = 'annulled';
     case ReturnedForRetrial = 'returned_for_retrial';
     case PartiallyApproved = 'partially_approved';
+    case Settled = 'settled';
+    case Withdrawn = 'withdrawn';
+    case ApprovedAndModified = 'approved_and_modified';
+    case Reinstated = 'reinstated';
+    case Other = 'other';
 }

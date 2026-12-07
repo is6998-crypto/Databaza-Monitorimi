@@ -22,7 +22,7 @@ final class Permissions
         'Court', 'CourtBranch', 'Department', 'Division', 'ProsecutionOffice',
         'Judge', 'Prosecutor', 'Monitor', 'Applicant',
         'CriminalCode', 'CriminalOffence', 'Category', 'Nationality',
-        'DefendantPosition', 'EconomicStatus', 'SecurityMeasureType',
+        'DefendantPosition', 'EconomicStatus', 'SecurityMeasureType', 'Institution', 'DisputeType',
     ];
 
     public const CORE_SUBJECTS = ['CourtCase', 'Hearing', 'Attachment', 'HearingReport', 'ScheduledHearing'];
@@ -114,9 +114,10 @@ final class Permissions
             ])),
 
             // Monitor: create cases, hearings and hearing reports, edit own drafts and records under review, no delete;
-            // plan the hearings of the cases in their courts.
+            // plan the hearings of the cases in their courts; add a respondent institution missing from the list.
             Role::Monitor->value => array_values(array_unique([
                 ...self::for(['ViewAny', 'View', 'Create', 'Update'], ['CourtCase', 'Hearing', 'Attachment', 'HearingReport', 'ScheduledHearing']),
+                self::name('Create', 'Institution'),
             ])),
 
             // Analyst: read-only access to all internal data, dashboards and exports.

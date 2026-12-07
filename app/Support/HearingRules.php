@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\CaseCategory;
 use App\Enums\DelayCause;
 use App\Enums\HearingType;
 use App\Enums\Participant;
@@ -19,35 +20,36 @@ use Illuminate\Validation\Rule;
 final class HearingRules
 {
     /**
+     * @param  CaseCategory|null  $category  the kind of the hearing's case: only its answers are accepted
      * @return array<string, list<mixed>>
      */
-    public static function rules(): array
+    public static function rules(?CaseCategory $category = null): array
     {
         return [
             'client_uuid' => ['required', 'uuid'],
             'case_id' => ['required', 'integer', 'exists:cases,id'],
             'hearing_date' => ['required', 'date_format:Y-m-d', new NotInFuture],
-            'hearing_type' => ['nullable', Rule::enum(HearingType::class)],
+            'hearing_type' => ['nullable', Rule::in(HearingType::valuesFor($category))],
             'venue' => ['nullable', Rule::enum(Venue::class)],
             'is_public' => ['nullable', 'boolean'],
             'started_late' => ['required', 'boolean'],
             'delay_minutes' => ['nullable', 'integer', 'min:16', 'max:600'],
             'delay_causes' => ['nullable', 'array'],
-            'delay_causes.*' => [Rule::enum(DelayCause::class)],
+            'delay_causes.*' => [Rule::in(DelayCause::valuesFor($category))],
             'plea_agreement' => ['nullable', 'boolean'],
             'was_postponed' => ['required', 'boolean'],
             'postponement_reasons' => ['nullable', 'array', 'required_if_accepted:was_postponed'],
-            'postponement_reasons.*' => [Rule::enum(PostponementReason::class)],
+            'postponement_reasons.*' => [Rule::in(PostponementReason::valuesFor($category))],
             'recording' => ['nullable', Rule::enum(Recording::class)],
             'interpretation_needed' => ['required', 'boolean'],
             'interpretation_provided' => ['nullable', 'boolean'],
             'phone_used' => ['required', 'boolean'],
             'phone_users' => ['nullable', 'array'],
-            'phone_users.*' => [Rule::enum(PhoneUser::class)],
+            'phone_users.*' => [Rule::in(PhoneUser::valuesFor($category))],
             'security_adequate' => ['nullable', 'boolean'],
             'security_comment' => ['nullable', 'string', 'max:2000'],
             'participants' => ['nullable', 'array'],
-            'participants.*' => [Rule::enum(Participant::class)],
+            'participants.*' => [Rule::in(Participant::valuesFor($category))],
             'present_party_ids' => ['nullable', 'array'],
             'present_party_ids.*' => ['integer'],
             'notes' => ['nullable', 'string', 'max:10000'],

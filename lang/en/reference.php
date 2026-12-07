@@ -66,7 +66,17 @@ return [
         'singular' => 'Security measure type',
         'plural' => 'Security measure types',
     ],
+    'institutions' => [
+        'singular' => 'Institution',
+        'plural' => 'Institutions',
+    ],
+    'dispute_types' => [
+        'singular' => 'Dispute type',
+        'plural' => 'Dispute types',
+    ],
     'fields' => [
+        'case_categories' => 'Kinds of case',
+        'every_category' => 'All',
         'name' => 'Name',
         'name_sq' => 'Name (Albanian)',
         'name_en' => 'Name (English)',
@@ -95,6 +105,7 @@ return [
         'departments' => 'Departments',
     ],
     'help' => [
+        'case_categories' => 'The kinds of case it is offered for on the case form. Leave empty if it hears every kind.',
         'serbian' => 'Shown when the interface is in Serbian; without it the Albanian name is shown.',
         'departments' => 'Only these departments are offered on a case. Leave empty to allow any department.',
     ],

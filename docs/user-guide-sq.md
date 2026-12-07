@@ -8,15 +8,11 @@ programit), **analistët** dhe **administratorët**. Versioni në anglisht ësht
 
 1. Hapni panelin e stafit në `/admin` (p.sh. `https://courtwatch.example.org/admin`).
 2. Shkruani email-in dhe fjalëkalimin.
-3. **Herën e parë** duhet të konfiguroni verifikimin me dy hapa (2FA):
-   - instaloni në telefon një aplikacion autentifikimi (Aegis, Google Authenticator,
-     Microsoft Authenticator, 1Password…);
-   - shtypni **Set up**, konfirmoni fjalëkalimin, skanoni kodin QR (ose shkruani kodin që shfaqet
-     poshtë tij);
-   - shkruani kodin me 6 shifra nga aplikacioni dhe shtypni **Enable authenticator app**;
-   - **ruani kodet e rikuperimit** në vend të sigurt (në një menaxher fjalëkalimesh ose në letër,
-     në sirtar të mbyllur): secili prej tyre zëvendëson aplikacionin një herë nëse humbni telefonin.
-4. Pas kësaj, çdo kyçje kërkon kodin me 6 shifra nga aplikacioni.
+3. Kaq: nuk kërkohet asnjë kod. *Vetëm nëse administratori e aktivizon verifikimin me dy hapa
+   (`MFA_ENABLED`)*, kyçja e parë ju kërkon ta konfiguroni: instaloni një aplikacion autentifikimi
+   (Aegis, Google Authenticator, Microsoft Authenticator, 1Password…), shtypni **Set up**, skanoni
+   kodin QR, shkruani kodin me 6 shifra dhe **ruani kodet e rikuperimit**; pas kësaj çdo kyçje
+   kërkon kodin nga aplikacioni.
 
 Mirë ta dini:
 
@@ -24,8 +20,9 @@ Mirë ta dini:
 - Pas **30 minutash pa aktivitet** çkyçeni automatikisht. Dy minuta para kësaj, një dritare ju
   pyet nëse doni të qëndroni të kyçur; aktiviteti në cilëndo skedë i mban të gjitha skedat aktive.
   Formularët ruhen si draft para çkyçjes, që të mos humbni punën.
-- Pas disa fjalëkalimeve ose kodeve të gabuara, kyçja bllokohet për disa minuta. Nëse keni humbur
-  telefonin dhe kodet e rikuperimit, kërkojini një administratori të rivendosë 2FA-në tuaj.
+- Pas disa fjalëkalimeve të gabuara, kyçja bllokohet për disa minuta. (Me verifikimin me dy hapa
+  aktiv: nëse keni humbur telefonin dhe kodet e rikuperimit, kërkojini një administratori të
+  rivendosë 2FA-në tuaj.)
 
 ## 2. Kush çfarë mund të bëjë
 
@@ -61,19 +58,29 @@ shkruhen më kurrë përsëri.
 ### Krijimi i një lënde
 
 1. **Monitorimi → Lëndët → Krijo lëndë**.
-2. Zgjidhni llojin e lëndës (penale — korrupsion, krime të rënda, e përgjithshme, departamenti
-   special; administrative; civile; ekonomike), gjykatën, degën ose dhomën dhe departamentin,
-   gjyqtarin dhe prokurorin, si dhe numrat e lëndës. Te departamenti ofrohen vetëm ata që i ka
-   gjykata e zgjedhur: Departamenti Special vetëm në Prishtinë, kurse degët kanë vetëm
-   Departamentin e Përgjithshëm.
-3. Te lëndët penale, përgjigjuni katër pyetjeve te **Afatet procedurale**: a është i akuzuari në
+2. Zgjidhni llojin e lëndës: **Penale**, **Civile**, **Administrative** ose **Komerciale**. Secili
+   lloj hap formularin e vet; **Ndrysho llojin** ju kthen te zgjedhja. Lloji me një draft të
+   papërfunduar shënohet te zgjedhja.
+3. Plotësoni gjykatën, degën ose dhomën dhe departamentin, gjyqtarin dhe numrin e lëndës. Te
+   lëndët penale zgjidhni edhe llojin (korrupsion, krime të rënda, departamenti i përgjithshëm
+   ose special), prokurorinë dhe prokurorin, numrin e aktakuzës dhe të policisë. Ofrohet vetëm
+   ajo që e shqyrton atë lloj lënde: lëndët penale dhe civile shkojnë te gjykatat themelore,
+   Gjykata e Apelit dhe Gjykata Supreme; lëndët administrative te Gjykata Administrative dhe ato
+   komerciale te Gjykata Komerciale (ose te Gjykata Supreme). Departamentet dhe divizionet ndjekin
+   të njëjtin rregull (një lëndë civile: Departamenti i Përgjithshëm, Divizioni Civil) dhe duhet
+   të ekzistojnë në gjykatën e zgjedhur: Departamenti Special vetëm në Prishtinë, kurse degët kanë
+   vetëm Departamentin e Përgjithshëm.
+4. Te lëndët penale, përgjigjuni katër pyetjeve te **Afatet procedurale**: a është i akuzuari në
    paraburgim, kush e gjykon lëndën (gjyqtar i vetëm apo trup gjykues), a është zgjatur hetimi
    dhe a është rast i ndërlikuar. Nga to varet cili afat ligjor zbatohet (shih *Afatet ligjore*).
-4. Nëse në atë gjykatë ekziston tashmë një lëndë me të njëjtin numër, një paralajmërim ju ofron
-   ta hapni atë: shmangni dublikatat.
-5. Lëndët administrative, civile dhe ekonomike kanë fusha shtesë (vendimi, mjeti juridik, kërkesa,
-   përfaqësimi…), që shfaqen vetëm për ato lloje.
-6. Shtypni **Krijo**. Lënda fillon si **Draft**.
+5. Nëse në atë gjykatë ekziston tashmë një lëndë me të njëjtin numër, një paralajmërim ju ofron
+   ta hapni atë: shmangni dublikatat. Lëndët civile dhe komerciale kërkojnë llojin e kontestit,
+   bazën e përgjegjësisë, vlerën e kërkesëpadisë, ndihmën juridike dhe ndërmjetësimin; lëndët
+   administrative institucionin e paditur dhe procedurën para administratës (vendimi i shkallës
+   së parë ose heshtja, mjeti juridik i paraqitur, përgjigjja e shkallës së dytë). Nëse
+   institucioni mungon në listë, shtojeni me **+** pranë fushës.
+6. Shtypni **Krijo**. Lënda fillon si **Draft**. Lloji i saj nuk ndryshon më pas; një lëndë
+   penale mund të kalojë ende nga një lloj penal në tjetrin.
 
 Vlerat e përdorura së fundi (gjykatat, gjyqtarët…) shfaqen të parat në lista.
 
@@ -83,9 +90,9 @@ Kur hapni një lëndë shihni këto skeda:
 
 | Skeda | Çfarë bëni aty |
 | --- | --- |
-| **Përmbledhje** | Të dhënat e lëndës dhe statusi i saj. Te lëndët penale, në krye qëndron **Rrjedha e lëndës**: tetë hapat nga kallëzimi penal deri te ekzekutimi, me hapin ku ndodhet lënda dhe me afatin e tejkaluar, nëse ka |
-| **Palët dhe akuzat** | Të akuzuarit dhe personat juridikë, palët e dëmtuara, paditësit dhe të paditurit, me gjininë, kombësinë, pozitën, statusin ekonomik, mbrojtjen; dhe akuzat (neni i kodit penal) në secilën fazë |
-| **Rrjedha e fazave** | Kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme, me data dhe rezultate. Datat jashtë radhës refuzohen me shpjegim. Te lëndët penale, nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
+| **Përmbledhje** | Të dhënat e lëndës dhe statusi i saj. Në krye qëndron **Rrjedha e lëndës**: hapat e llojit të lëndës (tetë te lëndët penale, nga kallëzimi penal deri te ekzekutimi; te lëndët civile dhe komerciale nga padia deri te zbatimi; te lëndët administrative nga padia deri te ekzekutimi), me hapin ku ndodhet lënda dhe me afatin e tejkaluar, nëse ka |
+| **Palët dhe akuzat** | Lëndët penale: të akuzuarit dhe personat juridikë dhe palët e dëmtuara, me gjininë, kombësinë, pozitën, statusin ekonomik, mbrojtjen, dhe akuzat (neni i kodit penal) në secilën fazë. Lëndët civile dhe komerciale: paditësit dhe të paditurit; lëndët administrative: paditësit dhe parashtruesit e kërkesës — secili me llojin (person fizik, person juridik, OJQ, institucion…), përfaqësimin dhe gjininë kur është person |
+| **Rrjedha e fazave** | Fazat e llojit të lëndës, me data dhe rezultate. Penale: kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme. Civile dhe komerciale: padia → seanca përgatitore → shqyrtimi kryesor → vendimi (aktgjykim ose aktvendim, dhe lloji i tij) → ankesa → revizioni ose mbrojtja e ligjshmërisë → zbatimi. Administrative: padia → aktgjykimi → ankesa → mjeti i jashtëzakonshëm juridik → ekzekutimi. Vendimi për ankesën shënon gjykatën e shkallës së dytë. Datat jashtë radhës refuzohen me shpjegim. Nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
 | **Masat dhe dënimet** | Masat e sigurisë, sekuestrimi dhe konfiskimi (të kërkuara / të aprovuara), dënimet e kërkuara dhe të shqiptuara |
 | **Seancat** | Të gjitha seancat e monitoruara të lëndës; këtu shtoni një të re (**Krijo seancë**) |
 | **Dokumentet** | Shtojcat (PDF, JPG, PNG deri në 20 MB). Skedarët janë privatë: shkarkimi bëhet me lidhje që skadojnë pas pak minutash |
@@ -126,6 +133,29 @@ që shënoni te **Rrjedha e fazave** dhe nga përgjigjet te **Afatet procedurale
 
 Për kundërshtimin e provave dhe kërkesat për hedhjen e aktakuzës Kodi nuk cakton afat.
 
+Lëndët civile dhe komerciale ndjekin Ligjin për procedurën kontestimore (LPK), lëndët
+administrative Ligjin për konfliktet administrative (LKA):
+
+| Lloji | Faza | Afati | Neni |
+| --- | --- | --- | --- |
+| Civile, komerciale | Aktgjykimi (pas shqyrtimit kryesor, deri në përpilim ose dërgim) | 15 ditë | 153.1 LPK |
+| Civile, komerciale | Dërgimi i ankesës dhe i shkresave në shkallën e dytë (pas ankesës) | 7 ditë | 188.1 LPK |
+| Civile, komerciale | Ankesa e palës (pas dërgimit të aktgjykimit) | 15 ditë | 176.1 LPK |
+| Civile, komerciale | Revizioni (pas pranimit të vendimit të shkallës së dytë) | 30 ditë | 211.1 LPK |
+| Civile, komerciale | Mbrojtja e ligjshmërisë, Prokurori i Shtetit (pas pranimit të vendimit të formës së prerë) | 3 muaj | 245.1 LPK |
+| Administrative | Dorëzimi i aktgjykimit palëve (pas shpalljes) | 30 ditë | 62(3) LKA |
+| Administrative | Ankesa e palës (pas pranimit të aktgjykimit) | 15 ditë | 73(2) LKA |
+
+- Tre rreshtat e fundit civilë dhe ankesa administrative janë afate që duhet t'i mbajë **pala**.
+  Askush nuk është i detyruar të ankohet, prandaj ato shfaqen vetëm kur shënoni datën e
+  parashtrimit, si *Paraqitur në afat* ose *Paraqitur me vonesë*; nuk njoftohen dhe nuk i
+  numërohen gjyqtarit.
+- Lënda civile që mbyllet me aktvendim (pajtim, tërheqje) nuk ka afat për aktgjykimin.
+- Afatet administrative vlejnë vetëm për fazat nga 10 janari 2025, kur filloi të zbatohet Ligji për
+  konfliktet administrative.
+- Afati për ngritjen e padisë administrative nuk ndiqet: data e pranimit të aktit përfundimtar nuk
+  shënohet.
+
 - **Monitorimi → Afatet ligjore** i liston të gjitha: *Të tejkaluara*, *Skadojnë së shpejti*
   (brenda 7 ditësh), *Në afat* dhe *Përfunduara me vonesë*. Shenja në meny tregon sa afate janë
   të tejkaluara tani; të njëjtat shfaqen edhe në panel.
@@ -146,7 +176,9 @@ Për kundërshtimin e provave dhe kërkesat për hedhjen e aktakuzës Kodi nuk c
    zgjidhni lëndën). Gjykata, gjyqtari dhe prokurori plotësohen nga lënda.
 2. Përgjigjuni pyetjeve. Pyetjet vijuese shfaqen vetëm kur duhen — për shembull minutat dhe
    shkaku i vonesës vetëm nëse seanca filloi me vonesë, arsyet vetëm nëse u shty, kush përdori
-   telefonin vetëm nëse u përdor telefon.
+   telefonin vetëm nëse u përdor telefon. Listat i përshtaten llojit të lëndës: një seancë civile
+   ofron paditësin, të paditurin dhe përfaqësuesit e tyre në vend të prokurorit dhe mbrojtjes, dhe
+   nuk pyet për marrëveshjen për pranimin e fajësisë.
 3. Data e seancës nuk mund të jetë në të ardhmen.
 4. Formulari **ruan automatikisht një draft** çdo 20 sekonda dhe kur çkyçeni; kur ktheheni,
    drafti rikthehet.
@@ -289,13 +321,17 @@ për të bërë) dhe një listë poshtë:
 **Të dhënat referuese** përmbajnë listat që përdoren në formularë (gjykatat, degët,
 departamentet, divizionet, prokuroritë, gjyqtarët, prokurorët, monitoruesit, parashtruesit,
 kodet dhe veprat penale, kategoritë, kombësitë, pozitat, gjendjet ekonomike, llojet e masave të
-sigurisë).
+sigurisë, institucionet, llojet e kontestit).
 
 - Çdo element ka emër në shqip dhe në anglisht dhe mund të bëhet joaktiv në vend që të fshihet.
 - **Bashko dublikatat**: zgjidhni dublikatat dhe atë që mbetet; çdo lëndë dhe seancë kalon te ai,
   ndërsa të tjerët arkivohen.
 - **Importo CSV**: shkarkoni shabllonin, plotësojeni dhe importojeni; një përmbledhje tregon çfarë
   u krijua, u përditësua ose u anashkalua.
+- **Llojet e lëndëve** (departamentet dhe divizionet): shënoni llojet e lëndëve që shqyrton secili
+  (penale, civile, administrative, komerciale). Formulari i lëndës ofron vetëm ato të llojit të
+  saj; lërini të gjitha pa shenjë për një që i shqyrton të gjitha. Llojet që shqyrton një gjykatë
+  dalin nga niveli i saj dhe shihen te lista e gjykatave.
 
 ### Profilet e gjyqtarëve, prokurorëve dhe monitoruesve
 
@@ -339,13 +375,13 @@ aktgjykimet, kohëzgjatjet) nuk publikohen në portal: ato mbeten në panel dhe 
   eksportet dhe ndryshimet e lejeve.
 - **Rishikimi i importit**: vlera nga baza e vjetër që importi nuk arriti t'i hartëzojë. Nëse
   duhet, korrigjoni lëndën e importuar, pastaj shënojeni elementin si të zgjidhur.
-- Paneli i radhëve të punës (`/horizon`) është për Super administratorët me 2FA.
+- Paneli i radhëve të punës (`/horizon`) është për Super administratorët (me 2FA kur verifikimi me dy hapa është aktiv).
 
 ## 12. Rregulla për të gjithë
 
 - Mos vendosni kurrë të dhëna personale reale në sisteme demo ose testimi, dhe mos dërgoni jashtë
   organizatës eksporte ose pamje ekrani me emra.
-- Mos e ndani llogarinë ose kodet 2FA; çkyçuni në kompjuterë të përbashkët.
+- Mos e ndani llogarinë ose fjalëkalimin; çkyçuni në kompjuterë të përbashkët.
 - Njoftoni menjëherë një administrator nëse humbni telefonin ose dyshoni për problem me llogarinë.
 
 ## 13. Ndihmë
@@ -353,7 +389,7 @@ aktgjykimet, kohëzgjatjet) nuk publikohen në portal: ato mbeten në panel dhe 
 | Problemi | Çfarë të bëni |
 | --- | --- |
 | "Shumë përpjekje" gjatë kyçjes | Prisni minutat që tregohen, pastaj provoni përsëri me kujdes. |
-| Humbët telefonin / nuk keni kode | Një administrator ua rivendos 2FA-në; e konfiguroni përsëri në kyçjen e radhës. |
+| Humbët telefonin / nuk keni kode (me verifikim me dy hapa) | Një administrator ua rivendos 2FA-në; e konfiguroni përsëri në kyçjen e radhës. |
 | Nuk e shoh një lëndë | Monitoruesit shohin vetëm lëndët e gjykatave që u janë caktuar; pyesni një administrator. |
 | Një datë refuzohet | Datat e fazave duhet të ndjekin radhën e procedurës; lexoni mesazhin. |
 | Seanca ka mbetur në telefon | Hapni `/m` me internet; dërgohet automatikisht. Mos i fshini të dhënat e shfletuesit. |

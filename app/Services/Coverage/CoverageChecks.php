@@ -46,7 +46,7 @@ class CoverageChecks
 
     /**
      * Active cases nobody has watched lately: no monitored hearing in the last N days (and the case is older than
-     * that). Active means a legal time limit is still running (a criminal case mid-procedure) or the case is a
+     * that). Active means a legal time limit is still running (a case mid-procedure) or the case is a
      * high priority for the team.
      *
      * @return Builder<CourtCase>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Monitor;
 
+use App\Enums\CaseCategory;
 use App\Enums\CasePriority;
 use App\Enums\DelayCause;
 use App\Enums\HearingType;
@@ -70,6 +71,7 @@ class MonitorAppController extends Controller
                 'id' => $case->id,
                 'label' => $case->display_label,
                 'type' => $case->type->getLabel(),
+                'category' => $case->type->category()->value,
                 'court' => $case->court?->label(),
                 // Only a high or low priority is shown; a normal case has none.
                 'priority' => $case->priority === CasePriority::Normal ? null : $case->priority->value,
@@ -80,7 +82,8 @@ class MonitorAppController extends Controller
                     'id' => $party->id,
                     // Only role + initials are stored on the device.
                     'label' => $party->role->getLabel().': '.$this->initials((string) $party->name),
-                    'present_by_default' => in_array($party->role->value, ['accused', 'legal_entity'], true),
+                    // The accused in a criminal case, every party in the others.
+                    'present_by_default' => $party->role->isDefendant() || ! $party->role->isCriminal(),
                 ])->values()->all(),
             ])
             ->values();
@@ -146,6 +149,14 @@ class MonitorAppController extends Controller
                 'participants' => Participant::options(),
                 'recordings' => Recording::options(),
             ],
+            // The answers that depend on the kind of case; the lists above are every answer (older offline copies).
+            'category_options' => collect(CaseCategory::cases())->mapWithKeys(fn (CaseCategory $category): array => [$category->value => [
+                'hearing_types' => HearingType::optionsFor($category),
+                'delay_causes' => DelayCause::optionsFor($category),
+                'postponement_reasons' => PostponementReason::optionsFor($category),
+                'phone_users' => PhoneUser::optionsFor($category),
+                'participants' => Participant::optionsFor($category),
+            ]])->all(),
             'generated_at' => now()->toIso8601String(),
         ]);
     }
@@ -159,7 +170,9 @@ class MonitorAppController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $data = $request->validate(HearingRules::rules());
+        // The answers accepted depend on the kind of case (plaintiff and respondent instead of prosecutor and accused).
+        $category = CourtCase::query()->find($request->integer('case_id'))?->type?->category();
+        $data = $request->validate(HearingRules::rules($category));
 
         $existing = Hearing::query()->where('client_uuid', $data['client_uuid'])->first();
 

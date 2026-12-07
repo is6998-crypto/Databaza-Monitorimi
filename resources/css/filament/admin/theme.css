@@ -2993,3 +2993,108 @@ button.cw-panel-more {
     text-transform: capitalize;
     color: var(--gray-500);
 }
+
+/* ------------------------------------------------------------------ Registering a case: the four kinds */
+
+.cw-case-kinds {
+    display: grid;
+    gap: 1rem;
+
+    @media (min-width: 640px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1280px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.cw-case-kind {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    background-color: #fff;
+    box-shadow: 0 0 0 1px rgb(12 42 66 / 0.08), 0 1px 2px rgb(12 42 66 / 0.04), 0 12px 24px -20px rgb(12 42 66 / 0.18);
+    color: var(--color-navy-900);
+    transition: box-shadow 150ms ease, transform 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-navy-900), 0 16px 32px -20px rgb(12 42 66 / 0.35);
+        transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--color-gold-400);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        &:hover,
+        &:focus-visible {
+            transform: none;
+        }
+    }
+}
+
+.dark .cw-case-kind {
+    background-color: var(--gray-900);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+    color: #fff;
+
+    &:hover,
+    &:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-gold-400);
+    }
+}
+
+.cw-case-kind-icon {
+    display: inline-flex;
+    width: 3.25rem;
+    height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    background-color: var(--color-navy-900);
+    color: var(--color-gold-400);
+}
+
+.cw-case-kind-label {
+    margin-top: 0.4rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.cw-case-kind-text {
+    flex: 1;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-navy-700);
+}
+
+.dark .cw-case-kind-text {
+    color: var(--gray-300);
+}
+
+.cw-case-kind-draft {
+    align-self: flex-start;
+    border-radius: 9999px;
+    padding: 0.2rem 0.65rem;
+    background-color: var(--color-gold-400);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-navy-900);
+}
+
+.cw-case-kind-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+}

@@ -8,14 +8,11 @@ This guide is for the organization's staff: **monitors**, **editors** (program m
 
 1. Open the staff panel at `/admin` (for example `https://courtwatch.example.org/admin`).
 2. Enter your e-mail and password.
-3. **The first time**, you must set up two-factor authentication (2FA):
-   - install an authenticator app on your phone (Aegis, Google Authenticator, Microsoft
-     Authenticator, 1Password…);
-   - press **Set up**, confirm your password, scan the QR code (or type the code shown under it);
-   - type the 6-digit code from the app and press **Enable authenticator app**;
-   - **save the recovery codes** somewhere safe (a password manager or on paper in a locked
-     drawer): each one replaces the app once if you lose your phone.
-4. From then on, every sign-in asks for the 6-digit code from the app.
+3. That is all: no code is asked for. *Only if the administrator turns two-factor sign-in on
+   (`MFA_ENABLED`)*, the first sign-in asks you to set it up: install an authenticator app
+   (Aegis, Google Authenticator, Microsoft Authenticator, 1Password…), press **Set up**, scan the
+   QR code, type the 6-digit code and **save the recovery codes**; from then on every sign-in asks
+   for the code from the app.
 
 Good to know:
 
@@ -23,8 +20,8 @@ Good to know:
 - After **30 minutes without activity** you are signed out. Two minutes before, a window asks
   whether you want to stay signed in; activity in any tab keeps all tabs alive. Forms are
   saved as drafts before the sign-out, so you do not lose your work.
-- After several wrong passwords or codes, sign-in is blocked for a few minutes. If you lost your
-  phone and your recovery codes, ask an administrator to reset your 2FA.
+- After several wrong passwords, sign-in is blocked for a few minutes. (With two-factor sign-in
+  on: if you lost your phone and your recovery codes, ask an administrator to reset your 2FA.)
 
 ## 2. Who can do what
 
@@ -58,19 +55,29 @@ A case is entered **once**; every hearing is attached to it, so case data is nev
 ### Creating a case
 
 1. **Monitoring → Cases → New case**.
-2. Choose the case type (criminal — corruption, serious crimes, general, special department;
-   administrative; civil; economic), the court, branch or chamber and department, the judge and
-   prosecutor, and the case numbers. Only the departments of the chosen court are offered: the
-   Special Department in Prishtina only, and branches have the General Department only.
-3. On a criminal case, answer the four questions under **Procedural time limits**: is the
+2. Choose the kind of case: **Criminal**, **Civil**, **Administrative** or **Commercial**. Each
+   kind opens its own form; **Change kind** takes you back to the choice. A kind with an
+   unfinished draft is marked on the choice.
+3. Fill in the court, branch or chamber and department, the judge and the case number. On a
+   criminal case also choose the type (corruption, serious crimes, general or special department),
+   the prosecution office and prosecutor, and the indictment and police numbers. Only what hears
+   that kind of case is offered: criminal and civil cases go to the basic courts, the Court of
+   Appeals and the Supreme Court; administrative cases to the Administrative Court and commercial
+   cases to the Commercial Court (or the Supreme Court). Departments and divisions follow the same
+   rule (a civil case: the General Department, Civil Division) and must exist in the chosen court:
+   the Special Department in Prishtina only, and branches have the General Department only.
+4. On a criminal case, answer the four questions under **Procedural time limits**: is the
    accused in detention, who tries the case (a single judge or a panel), was the investigation
    extended, and is it a complex case. They decide which legal time limit applies (see *Legal
    time limits*).
-4. If a case with the same number already exists in that court, a warning offers to open it
-   instead: avoid duplicates.
-5. Administrative, civil and economic cases have extra fields (decision, legal remedy, claim,
-   representation…), shown only for those types.
-6. Press **Create**. The case starts as a **Draft**.
+5. If a case with the same number already exists in that court, a warning offers to open it
+   instead: avoid duplicates. Civil and commercial cases ask for the dispute type, the basis of
+   liability, the claim value, legal aid and mediation; administrative cases for the respondent
+   institution and the procedure before the administration (first-instance decision or silence,
+   the remedy filed, the second-instance answer). If the institution is missing from the list,
+   add it with **+** next to the box.
+6. Press **Create**. The case starts as a **Draft**. Its kind cannot be changed afterwards; a
+   criminal case can still move between the criminal types.
 
 The most recently used values (courts, judges…) appear first in the lists.
 
@@ -80,9 +87,9 @@ Opening a case shows tabs:
 
 | Tab | What you do there |
 | --- | --- |
-| **Overview** | The case data and its workflow status. On a criminal case it opens with the **Path of the case**: the eight steps from the criminal report to the execution, the step the case stands on, and the exceeded time limit if there is one |
-| **Parties & charges** | Accused persons and legal entities, injured parties, plaintiffs and respondents, with gender, nationality, position, economic status, counsel; and the charges (criminal code article) at each stage |
-| **Stages timeline** | Criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court, with dates and outcomes. Dates out of order are refused with an explanation. On a criminal case the **Legal time limits** sub-tab shows the limit of each phase |
+| **Overview** | The case data and its workflow status. It opens with the **Path of the case**: the steps of its kind of case (eight for criminal cases, from the criminal report to the execution; for civil and commercial cases from the lawsuit to enforcement; for administrative cases from the lawsuit to execution), the step the case stands on, and the exceeded time limit if there is one |
+| **Parties & charges** | Criminal cases: accused persons and legal entities and injured parties, with gender, nationality, position, economic status, counsel, and the charges (criminal code article) at each stage. Civil and commercial cases: plaintiffs and respondents; administrative cases: plaintiffs and requesters — each with a type (natural person, legal person, NGO, institution…), how they were represented, and gender for persons |
+| **Stages timeline** | The stages of the kind of case, with dates and outcomes. Criminal: criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court. Civil and commercial: lawsuit → preparatory hearing → main hearing → decision (judgment or ruling, and its kind) → appeal → revision or protection of legality → enforcement. Administrative: lawsuit → judgment → appeal → extraordinary remedy → execution. An appeal decision records the second-instance court. Dates out of order are refused with an explanation. The **Legal time limits** sub-tab shows the limit of each phase |
 | **Measures & sentences** | Security measures, seizure and confiscation (requested / granted), requested and imposed sentences |
 | **Hearings** | All monitored hearings of the case; add a new one here |
 | **Documents** | Attachments (PDF, JPG, PNG up to 20 MB). Files are private: downloads use links that expire after a few minutes |
@@ -122,6 +129,28 @@ limits**:
 
 The Code sets no limit for objections to evidence and requests to dismiss the indictment.
 
+Civil and commercial cases follow the Law on Contested Procedure (LCP), administrative cases the
+Law on Administrative Conflicts (LAC):
+
+| Kind | Phase | Limit | Article |
+| --- | --- | --- | --- |
+| Civil, commercial | Judgment (after the main hearing, until it is drafted or sent) | 15 days | 153.1 LCP |
+| Civil, commercial | Appeal and file sent to the second instance (after the appeal) | 7 days | 188.1 LCP |
+| Civil, commercial | Appeal by a party (after the judgment is sent) | 15 days | 176.1 LCP |
+| Civil, commercial | Revision (after the second-instance decision is received) | 30 days | 211.1 LCP |
+| Civil, commercial | Protection of legality, State Prosecutor (after the final decision is received) | 3 months | 245.1 LCP |
+| Administrative | Judgment delivered to the parties (after it is announced) | 30 days | 62(3) LAC |
+| Administrative | Appeal by a party (after the judgment is received) | 15 days | 73(2) LAC |
+
+- The last three civil rows and the administrative appeal are limits **a party** must keep. Nobody
+  has to appeal, so they appear only once you enter the date of the filing, as *Filed in time* or
+  *Filed late*; they are never notified and do not count against the judge.
+- A civil case ended by a ruling (settlement, withdrawal) has no judgment limit.
+- Administrative limits count only for phases from 10 January 2025, when the Law on
+  Administrative Conflicts began to apply.
+- The deadline for filing an administrative lawsuit is not followed: the day the final act was
+  received is not recorded.
+
 - **Monitoring → Legal time limits** lists them all: *Exceeded*, *Ending soon* (within 7 days),
   *Within the limit* and *Finished late*. The badge in the menu counts the limits exceeded right
   now; the dashboard shows the same.
@@ -143,7 +172,9 @@ The Code sets no limit for objections to evidence and requests to dismiss the in
    choose the case). Court, judge and prosecutor are filled in from the case.
 2. Answer the questions. Follow-up questions appear only when needed — for example the delay
    minutes and cause only if the hearing started late, the reasons only if it was postponed,
-   who used a phone only if a phone was used.
+   who used a phone only if a phone was used. The lists fit the kind of case: a civil hearing
+   offers the plaintiff, the respondent and their representatives instead of the prosecutor and
+   the defence, and asks nothing about a plea agreement.
 3. The hearing date cannot be in the future.
 4. The form **saves a draft automatically** every 20 seconds and when you are signed out; when
    you come back, the draft is restored.
@@ -283,13 +314,18 @@ Each row opens the case or hearing. The numbers of days are in `config/courtwatc
 
 **Reference data** holds the lists used in the forms (courts, branches, departments, divisions,
 prosecution offices, judges, prosecutors, monitors, applicants, criminal codes and offences,
-categories, nationalities, positions, economic statuses, security measure types).
+categories, nationalities, positions, economic statuses, security measure types, institutions,
+dispute types).
 
 - Each entry has an Albanian and an English name and can be made inactive instead of deleted.
 - **Merge duplicates**: select the duplicates, choose the one to keep; every case and hearing is
   moved to it and the others are archived.
 - **Import CSV**: download the template, fill it in, import it; a summary shows what was
   created, updated or skipped.
+- **Kinds of case** (departments and divisions): tick the kinds of case each one hears (criminal,
+  civil, administrative, commercial). A case form offers only those of its kind; leave all
+  unticked for one that hears every kind. Which kinds a court hears follows from its level and is
+  shown in the courts list.
 
 ### Profiles of judges, prosecutors and monitors
 
@@ -333,13 +369,13 @@ researcher area.
   permission changes.
 - **Legacy review**: values from the old database that the import could not map. Correct the
   imported case if needed, then mark the item as resolved.
-- The queue dashboard (`/horizon`) is for Super Admins with 2FA.
+- The queue dashboard (`/horizon`) is for Super Admins (with 2FA when two-factor sign-in is on).
 
 ## 12. Rules for everyone
 
 - Never put real personal data in demo or test systems, and never send exports or screenshots with
   names outside the organization.
-- Do not share your account or your 2FA codes; sign out on shared computers.
+- Do not share your account or your password; sign out on shared computers.
 - Report a lost phone or a suspected account problem to an administrator immediately.
 
 ## 13. Help
@@ -347,7 +383,7 @@ researcher area.
 | Problem | What to do |
 | --- | --- |
 | "Too many attempts" at sign-in | Wait the minutes shown, then try again carefully. |
-| Lost phone / no codes | An administrator resets your 2FA; you set it up again at the next sign-in. |
+| Lost phone / no codes (two-factor sign-in on) | An administrator resets your 2FA; you set it up again at the next sign-in. |
 | I do not see a case | Monitors only see cases in their assigned courts; ask an administrator. |
 | A date is refused | The stage dates must follow the order of the proceedings; check the message. |
 | Hearing stuck on the phone | Open `/m` with internet; it is sent automatically. Do not clear the browser data. |

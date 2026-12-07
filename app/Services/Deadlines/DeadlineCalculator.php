@@ -4,6 +4,7 @@ namespace App\Services\Deadlines;
 
 use App\Enums\DeadlineRule;
 use App\Enums\DeadlineState;
+use App\Enums\DecisionForm;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\TrialBench;
@@ -13,8 +14,9 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Works out, from the dated stages of a criminal case, every phase that has a legal time limit: when it started,
- * which limit applies and whether the phase is still running.
+ * Works out, from the dated stages of a case, every phase that has a legal time limit: when it started, which
+ * limit applies and whether the phase is still running. A filing limit (a party's appeal, a revision) appears only
+ * once the filing is recorded: nobody has to file, so it is never "running" or exceeded.
  *
  * It only states facts that do not depend on today's date; whether a running phase is already over its limit is
  * decided where it is shown and by the daily check (App\Models\CaseDeadline).
@@ -26,10 +28,6 @@ class DeadlineCalculator
      */
     public function forCase(CourtCase $case): array
     {
-        if (! $case->type->isCriminal()) {
-            return [];
-        }
-
         /** @var array<string, CaseStage> $stages dated stages by stage value */
         $stages = [];
 
@@ -41,10 +39,14 @@ class DeadlineCalculator
 
         $deadlines = [];
 
-        foreach (DeadlineRule::cases() as $rule) {
+        foreach (DeadlineRule::forCategory($case->type->category()) as $rule) {
             $start = $this->firstDated($rule->startStages(), $stages);
 
-            if ($start === null || ! $this->applies($rule, $case, $stages)) {
+            if ($start === null || ! $this->applies($rule, $case, $stages, $start)) {
+                continue;
+            }
+
+            if ($rule->isFilingLimit() && $this->firstDated($rule->endStages(), $stages) === null) {
                 continue;
             }
 
@@ -95,14 +97,21 @@ class DeadlineCalculator
     /**
      * @param  array<string, CaseStage>  $stages
      */
-    private function applies(DeadlineRule $rule, CourtCase $case, array $stages): bool
+    private function applies(DeadlineRule $rule, CourtCase $case, array $stages, CaseStage $start): bool
     {
+        // A law that applies only from a given day (the Law on Administrative Conflicts) does not judge older phases.
+        if ($rule->inForceFrom() !== null && $start->date?->lt(Carbon::parse($rule->inForceFrom()))) {
+            return false;
+        }
+
         return match ($rule) {
             // The limit for the Court of Appeals exists only while the accused is detained.
             DeadlineRule::AppealDecision => $case->in_detention === true,
             // A main trial is scheduled only if the indictment stands and no guilty-plea agreement ended the case.
             DeadlineRule::MainTrialScheduling => ! in_array($stages[StageType::IndictmentDecision->value]->outcome ?? null, [StageOutcome::Rejected, StageOutcome::Dismissed], true)
                 && ($stages[StageType::PleaAgreement->value]->outcome ?? null) !== StageOutcome::Accepted,
+            // The limit is for a judgment; a settlement or a withdrawal ends the case with a ruling.
+            DeadlineRule::CivilJudgment => ($stages[StageType::CivilDecisionAnnounced->value]->decision_form ?? null) !== DecisionForm::Ruling,
             default => true,
         };
     }

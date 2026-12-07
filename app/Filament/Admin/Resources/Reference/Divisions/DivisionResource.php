@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\Reference\Divisions;
 
 use App\Filament\Admin\Resources\Reference\Divisions\Pages\ManageDivisions;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
+use App\Filament\Admin\Support\CaseCategoryFields;
 use App\Models\Reference\Department;
 use App\Models\Reference\Division;
 use App\Models\Reference\ReferenceModel;
@@ -30,6 +31,7 @@ class DivisionResource extends ReferenceResource
     {
         return [
             Select::make('department_id')->label(__('reference.fields.department'))->relationship('department', 'name_sq')->getOptionLabelFromRecordUsing(fn (ReferenceModel $record): string => $record->label())->searchable()->preload(),
+            CaseCategoryFields::checkboxList(),
         ];
     }
 
@@ -37,6 +39,7 @@ class DivisionResource extends ReferenceResource
     {
         return [
             TextColumn::make('department.name_sq')->getStateUsing(fn ($record): ?string => $record->department?->label())->label(__('reference.fields.department'))->sortable(),
+            CaseCategoryFields::column(),
         ];
     }
 
@@ -45,6 +48,7 @@ class DivisionResource extends ReferenceResource
         return [
             ...parent::csvColumns(),
             'department' => ['rules' => ['nullable', 'string'], 'resolve' => static::resolver(Department::class, ['code', 'name_sq', 'name_en']), 'attribute' => 'department_id'],
+            'case_categories' => CaseCategoryFields::csvColumn(),
         ];
     }
 

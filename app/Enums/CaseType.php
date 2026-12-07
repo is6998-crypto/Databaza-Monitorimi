@@ -24,6 +24,25 @@ enum CaseType: string implements HasColor, HasLabel
     }
 
     /**
+     * Economic cases are the commercial ones (the Commercial Court took over the economic department's work);
+     * the stored value stays "economic" so imported and exported data keep their meaning.
+     */
+    public function category(): CaseCategory
+    {
+        return match (true) {
+            $this->isCriminal() => CaseCategory::Criminal,
+            $this === self::Civil => CaseCategory::Civil,
+            $this === self::Administrative => CaseCategory::Administrative,
+            default => CaseCategory::Commercial,
+        };
+    }
+
+    public static function fromValue(mixed $value): ?self
+    {
+        return $value instanceof self ? $value : self::tryFrom((string) $value);
+    }
+
+    /**
      * Civil and economic cases share the civil details table.
      */
     public function usesCivilDetails(): bool

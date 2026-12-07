@@ -33,10 +33,9 @@ class CourtCaseInfolist
                     ->danger()
                     ->visible(fn (CourtCase $record): bool => $record->status === WorkflowStatus::Returned && filled($record->return_comment)),
 
-                // Where the case stands on its way from the criminal report to the execution of the judgment.
+                // Where the case stands on its way to the execution of the judgment (App\Support\StageRail).
                 Section::make(__('cases.rail.title'))
                     ->extraAttributes(['class' => 'cw-rail-section'])
-                    ->visible(fn (CourtCase $record): bool => $record->type->isCriminal())
                     ->schema([
                         View::make('filament.admin.cases.stage-rail'),
                     ]),
@@ -118,27 +117,29 @@ class CourtCaseInfolist
                     ->visible(fn (CourtCase $record): bool => $record->type === CaseType::Administrative && $record->administrativeDetails !== null)
                     ->columns(['default' => 1, 'sm' => 2, 'lg' => 3])
                     ->schema([
-                        TextEntry::make('administrativeDetails.first_instance_decision')->label(__('cases.admin.first_instance_decision'))->placeholder('—')->columnSpanFull(),
+                        TextEntry::make('administrativeDetails.institution.name_sq')
+                            ->label(__('cases.admin.institution'))
+                            ->state(fn (CourtCase $record): ?string => $record->administrativeDetails?->institution?->label())
+                            ->placeholder('—')
+                            ->columnSpanFull(),
+                        TextEntry::make('administrativeDetails.first_instance_decision')->label(__('cases.admin.first_instance_decision'))->badge()->color('gray')->placeholder('—'),
                         TextEntry::make('administrativeDetails.first_instance_decision_date')->label(__('cases.admin.first_instance_decision_date'))->date()->placeholder('—'),
                         IconEntry::make('administrativeDetails.decision_reasoned')->label(__('cases.admin.decision_reasoned'))->boolean(),
-                        TextEntry::make('administrativeDetails.legal_remedy_type')->label(__('cases.admin.legal_remedy_type'))->badge()->placeholder('—'),
-                        TextEntry::make('administrativeDetails.second_instance_outcome')->label(__('cases.admin.second_instance_outcome'))->badge()->placeholder('—'),
-                        IconEntry::make('administrativeDetails.conflict_filed')->label(__('cases.admin.conflict_filed'))->boolean(),
-                        TextEntry::make('administrativeDetails.plaintiff_type')->label(__('cases.admin.plaintiff_type'))->placeholder('—'),
-                        TextEntry::make('administrativeDetails.respondent_body')->label(__('cases.admin.respondent_body'))->placeholder('—'),
-                        TextEntry::make('administrativeDetails.representation')->label(__('cases.admin.representation'))->placeholder('—'),
+                        TextEntry::make('administrativeDetails.legal_remedy')->label(__('cases.admin.legal_remedy'))->badge()->color('gray')->placeholder('—'),
+                        TextEntry::make('administrativeDetails.legal_remedy_date')->label(__('cases.admin.legal_remedy_date'))->date()->placeholder('—'),
+                        TextEntry::make('administrativeDetails.second_instance_outcome')->label(__('cases.admin.second_instance_outcome'))->badge()->color('gray')->placeholder('—'),
                     ]),
 
-                Section::make(__('cases.sections.civil'))
+                Section::make(fn (CourtCase $record): string => $record->type === CaseType::Economic ? __('cases.sections.commercial') : __('cases.sections.civil'))
                     ->visible(fn (CourtCase $record): bool => $record->type->usesCivilDetails() && $record->civilDetails !== null)
                     ->columns(['default' => 1, 'sm' => 2, 'lg' => 3])
                     ->schema([
-                        TextEntry::make('civilDetails.claim_type')->label(__('cases.civil.claim_type'))->placeholder('—'),
+                        TextEntry::make('civilDetails.disputeType.name_sq')
+                            ->label(__('cases.civil.dispute_type'))
+                            ->state(fn (CourtCase $record): ?string => $record->civilDetails?->disputeType?->label())
+                            ->placeholder('—'),
+                        TextEntry::make('civilDetails.liability')->label(__('cases.civil.liability'))->placeholder('—'),
                         TextEntry::make('civilDetails.claim_value_eur')->label(__('cases.civil.claim_value_eur'))->money('EUR')->placeholder('—'),
-                        TextEntry::make('civilDetails.filed_date')->label(__('cases.civil.filed_date'))->date()->placeholder('—'),
-                        TextEntry::make('civilDetails.plaintiff_type')->label(__('cases.civil.plaintiff_type'))->placeholder('—'),
-                        TextEntry::make('civilDetails.respondent_type')->label(__('cases.civil.respondent_type'))->placeholder('—'),
-                        TextEntry::make('civilDetails.outcome')->label(__('cases.civil.outcome'))->badge()->placeholder('—'),
                     ]),
             ]);
     }
