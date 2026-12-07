@@ -8,7 +8,7 @@ use App\Support\Permissions;
 
 /**
  * Reference data: Editors manage it (create, update, merge, import, restore);
- * deleting is reserved to Super Admin; Analysts read; Monitors only use it in forms.
+ * deleting is reserved to Super Admin; Analysts and Monitors read it (Monitors every list but the monitors').
  */
 abstract class ReferencePolicy extends PermissionPolicy
 {

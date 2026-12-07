@@ -91,6 +91,7 @@ class SentencesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('cases.sentences.record'))
             ->modifyQueryUsing(fn (Builder $query) => $query->with('party'))
             ->columns([
                 TextColumn::make('case_party_id')->label(__('cases.sentences.party'))
@@ -102,7 +103,7 @@ class SentencesRelationManager extends RelationManager
                 TextColumn::make('fine_eur')->label(__('cases.sentences.fine_eur'))->money('EUR')->placeholder('—'),
                 TextColumn::make('supplementary_punishment')->label(__('cases.sentences.supplementary'))->limit(40)->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->headerActions([CreateAction::make()->label(__('cases.sentences.add'))])
+            ->headerActions([CreateAction::make()->label(__('cases.sentences.add'))->modalHeading(__('cases.sentences.add'))])
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->emptyStateHeading(__('cases.sentences.empty'));
     }

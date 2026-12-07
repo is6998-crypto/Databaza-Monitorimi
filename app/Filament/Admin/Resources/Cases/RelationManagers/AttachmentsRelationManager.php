@@ -58,6 +58,7 @@ class AttachmentsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('attachments.record'))
             ->modifyQueryUsing(fn (Builder $query) => $query->with('uploader')->latest())
             ->columns([
                 TextColumn::make('original_name')->label(__('attachments.name'))->icon(Heroicon::OutlinedDocument)->wrap(),
@@ -69,6 +70,7 @@ class AttachmentsRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make()
                     ->label(__('attachments.add'))
+                    ->modalHeading(__('attachments.add'))
                     ->mutateDataUsing(function (array $data): array {
                         $disk = (string) config('courtwatch.attachments.disk');
                         $path = (string) $data['path'];

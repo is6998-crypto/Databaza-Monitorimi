@@ -4,7 +4,9 @@ use App\Enums\CourtLevel;
 use App\Enums\Role;
 use App\Filament\Admin\Resources\Reference\Courts\Pages\ManageCourts;
 use App\Filament\Admin\Resources\Reference\CriminalOffences\Pages\ManageCriminalOffences;
+use App\Filament\Admin\Resources\Reference\Institutions\Pages\ManageInstitutions;
 use App\Filament\Admin\Resources\Reference\Judges\Pages\ManageJudges;
+use App\Filament\Admin\Resources\Reference\Monitors\MonitorResource;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
 use App\Models\Reference\Court;
 use App\Models\Reference\CriminalCode;
@@ -46,10 +48,53 @@ it('lists reference data for editors and analysts', function (Role $role) {
         ->assertCanSeeTableRecords(Court::query()->orderBy('name_sq')->limit(5)->get());
 })->with([Role::Editor, Role::Analyst, Role::SuperAdmin]);
 
-it('hides reference management from monitors', function () {
+it('lets monitors read every reference list but the monitors\'', function () {
     $this->actingAs(userWithRole(Role::Monitor));
 
-    $this->get('/admin/reference/courts')->assertForbidden();
+    foreach (File::allFiles(app_path('Filament/Admin/Resources/Reference')) as $file) {
+        if (! str_ends_with($file->getFilename(), 'Resource.php') || $file->getFilename() === 'ReferenceResource.php') {
+            continue;
+        }
+
+        /** @var class-string<ReferenceResource> $resource */
+        $resource = 'App\\Filament\\Admin\\Resources\\Reference\\'.str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
+        $response = $this->get($resource::getUrl());
+
+        $resource === MonitorResource::class ? $response->assertForbidden() : $response->assertOk();
+    }
+});
+
+it('shows monitors the reference lists without the buttons that change them', function () {
+    $this->actingAs(userWithRole(Role::Monitor));
+    $courts = Court::query()->orderBy('name_sq')->limit(5)->get();
+
+    Livewire::test(ManageCourts::class)
+        ->assertCanSeeTableRecords($courts)
+        ->assertActionHidden('create')
+        ->assertActionHidden('importCsv')
+        ->assertActionHidden('csvTemplate')
+        ->assertActionHidden(TestAction::make('edit')->table($courts->first()))
+        ->assertActionHidden(TestAction::make('delete')->table($courts->first()))
+        ->assertActionHidden(TestAction::make('mergeDuplicates')->table()->bulk())
+        ->assertActionHidden(TestAction::make('deactivate')->table()->bulk())
+        ->assertActionHidden(TestAction::make('delete')->table()->bulk());
+
+    // A monitor may still add a respondent institution that is missing, as from the case form, but not tidy the list.
+    Livewire::test(ManageInstitutions::class)
+        ->assertActionVisible('create')
+        ->assertActionHidden(TestAction::make('deactivate')->table()->bulk())
+        ->assertActionHidden(TestAction::make('mergeDuplicates')->table()->bulk());
+});
+
+it('keeps the buttons that change reference data for editors', function () {
+    $this->actingAs(userWithRole(Role::Editor));
+
+    Livewire::test(ManageCourts::class)
+        ->assertActionVisible('create')
+        ->assertActionVisible('importCsv')
+        ->assertActionVisible('csvTemplate')
+        ->assertActionVisible(TestAction::make('mergeDuplicates')->table()->bulk())
+        ->assertActionVisible(TestAction::make('deactivate')->table()->bulk());
 });
 
 it('lets editors create and update bilingual records', function () {

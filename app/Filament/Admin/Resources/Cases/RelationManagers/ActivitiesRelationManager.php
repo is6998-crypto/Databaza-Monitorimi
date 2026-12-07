@@ -67,6 +67,7 @@ class ActivitiesRelationManager extends RelationManager
                 $query->with('causer');
             })
             ->defaultSort('id', 'desc')
+            ->emptyStateHeading(__('audit.empty'))
             ->columns([
                 TextColumn::make('created_at')->label(__('audit.fields.created_at'))->dateTime(),
                 TextColumn::make('event')->label(__('audit.fields.event'))->badge()->color('gray')->formatStateUsing(fn (?string $state): string => ActivityResource::eventLabel($state)),

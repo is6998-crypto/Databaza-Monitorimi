@@ -56,6 +56,16 @@ final class Permissions
         self::APPROVE_RESEARCHERS, self::MANAGE_SETTINGS,
     ];
 
+    /**
+     * The reference lists a monitor may read: all of them except the monitors themselves.
+     *
+     * @return list<string>
+     */
+    public static function monitorReferenceSubjects(): array
+    {
+        return array_values(array_diff(self::REFERENCE_SUBJECTS, ['Monitor']));
+    }
+
     public static function name(string $affix, string $subject): string
     {
         return $affix.':'.$subject;
@@ -114,9 +124,12 @@ final class Permissions
             ])),
 
             // Monitor: create cases, hearings and hearing reports, edit own drafts and records under review, no delete;
-            // plan the hearings of the cases in their courts; add a respondent institution missing from the list.
+            // plan the hearings of the cases in their courts; read the reference lists (courts, judges, prosecutors…)
+            // but not the list of monitors, whose profiles show each colleague's workload; add a respondent
+            // institution missing from the list.
             Role::Monitor->value => array_values(array_unique([
                 ...self::for(['ViewAny', 'View', 'Create', 'Update'], ['CourtCase', 'Hearing', 'Attachment', 'HearingReport', 'ScheduledHearing']),
+                ...self::for(self::READ, self::monitorReferenceSubjects()),
                 self::name('Create', 'Institution'),
             ])),
 

@@ -28,7 +28,7 @@ Mirë ta dini:
 
 | Roli | Mund të bëjë |
 | --- | --- |
-| Monitorues | Krijon lëndë dhe seanca në gjykatat që i janë caktuar; shkruan raportin e çdo seance; redakton draftet e veta dhe regjistrat që janë në shqyrtim; nuk fshin |
+| Monitorues | Krijon lëndë dhe seanca në gjykatat që i janë caktuar; shkruan raportin e çdo seance; redakton draftet e veta dhe regjistrat që janë në shqyrtim; lexon të dhënat referuese (gjykatat, gjyqtarët, prokurorët…); nuk fshin |
 | Redaktor | Shqyrton, aprovon ose kthen dorëzimet; redakton çdo lëndë; cakton prioritetin e lëndëve; lexon, redakton dhe komenton raportet e seancave; menaxhon të dhënat referuese; publikon raportet |
 | Analist | Lexon gjithçka, përdor panelin e analizave dhe eksporton (vetëm lexim) |
 | Super administrator | Gjithçka, përfshirë përdoruesit, rolet, aprovimin e hulumtuesve dhe fshirjet |
@@ -317,6 +317,10 @@ për të bërë) dhe një listë poshtë:
 Çdo rresht hap lëndën ose seancën. Numrat e ditëve janë në `config/courtwatch.php` (`coverage`).
 
 ## 9. Të dhënat referuese (redaktorët dhe administratorët)
+
+Monitoruesit dhe analistët mund t'i hapin dhe t'i kërkojnë të gjitha listat, por nuk i ndryshojnë;
+monitoruesit shohin çdo listë përveç listës **Monitoruesit** (profili i secilit është te **Profili im**).
+Monitoruesi mund të shtojë ende një institucion që mungon, si nga formulari i lëndës.
 
 **Të dhënat referuese** përmbajnë listat që përdoren në formularë (gjykatat, degët,
 departamentet, divizionet, prokuroritë, gjyqtarët, prokurorët, monitoruesit, parashtruesit,

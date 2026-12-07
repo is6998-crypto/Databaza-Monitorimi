@@ -15,7 +15,7 @@ class CheckDeadlines extends Command
     public function handle(DeadlineTracker $tracker, DeadlineNotifier $notifier): int
     {
         $cases = $tracker->refreshAll();
-        $this->info("Time limits recomputed for {$cases} criminal cases.");
+        $this->info("Time limits recomputed for {$cases} cases.");
 
         if ($this->option('no-notify')) {
             return self::SUCCESS;

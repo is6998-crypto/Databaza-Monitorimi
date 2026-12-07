@@ -134,7 +134,7 @@ it('shows the statistics to editors and analysts, and only the cases to monitors
     $this->actingAs($monitor);
 
     expect($monitor->can('view', $judge))->toBeTrue()
-        ->and($monitor->can('viewAny', Judge::class))->toBeFalse()
+        ->and($monitor->can('viewAny', Judge::class))->toBeTrue()
         ->and($monitor->can('viewStatistics', Judge::class))->toBeFalse();
 
     $this->get(JudgeResource::getUrl('view', ['record' => $judge]))->assertOk();

@@ -165,7 +165,7 @@ abstract class ReferenceResource extends Resource
                         ->label(__('reference.actions.deactivate'))
                         ->icon(Heroicon::OutlinedEyeSlash)
                         ->requiresConfirmation()
-                        ->visible(fn (): bool => Gate::allows('create', $model))
+                        ->visible(fn (): bool => Gate::allows('updateAny', $model))
                         ->action(function (Collection $records): void {
                             foreach ($records as $record) {
                                 if ($record instanceof ReferenceModel && Gate::allows('update', $record)) {

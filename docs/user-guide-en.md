@@ -27,7 +27,7 @@ Good to know:
 
 | Role | Can do |
 | --- | --- |
-| Monitor | Create cases and hearings in their assigned courts; write the report of every hearing; edit their own drafts and records that are being reviewed; cannot delete |
+| Monitor | Create cases and hearings in their assigned courts; write the report of every hearing; edit their own drafts and records that are being reviewed; read the reference data (courts, judges, prosecutors…); cannot delete |
 | Editor | Review, approve or return submissions; edit any case; set the priority of cases; read, edit and comment on hearing reports; manage reference data; publish reports |
 | Analyst | Read everything, use the dashboard and export (read-only) |
 | Super Admin | Everything, including users, roles, researcher approvals and deletions |
@@ -311,6 +311,10 @@ Each row opens the case or hearing. The numbers of days are in `config/courtwatc
 (`coverage`).
 
 ## 9. Reference data (editors and administrators)
+
+Monitors and analysts can open every list and search it, but cannot change it; monitors see
+every list except **Monitors** (each monitor has their own profile under **My profile**). A monitor
+can still add a missing respondent institution, as from the case form.
 
 **Reference data** holds the lists used in the forms (courts, branches, departments, divisions,
 prosecution offices, judges, prosecutors, monitors, applicants, criminal codes and offences,
