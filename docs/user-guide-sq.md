@@ -66,9 +66,13 @@ shkruhen më kurrë përsëri.
    papërfunduar shënohet te zgjedhja.
 3. Plotësoni gjykatën, degën ose dhomën dhe departamentin, gjyqtarin dhe numrin e lëndës. Te
    lëndët penale zgjidhni edhe llojin (korrupsion, krime të rënda, departamenti i përgjithshëm
-   ose special), prokurorinë dhe prokurorin, numrin e aktakuzës dhe të policisë. Te departamenti
-   ofrohen vetëm ata që i ka gjykata e zgjedhur: Departamenti Special vetëm në Prishtinë, kurse
-   degët kanë vetëm Departamentin e Përgjithshëm.
+   ose special), prokurorinë dhe prokurorin, numrin e aktakuzës dhe të policisë. Ofrohet vetëm
+   ajo që e shqyrton atë lloj lënde: lëndët penale dhe civile shkojnë te gjykatat themelore,
+   Gjykata e Apelit dhe Gjykata Supreme; lëndët administrative te Gjykata Administrative dhe ato
+   komerciale te Gjykata Komerciale (ose te Gjykata Supreme). Departamentet dhe divizionet ndjekin
+   të njëjtin rregull (një lëndë civile: Departamenti i Përgjithshëm, Divizioni Civil) dhe duhet
+   të ekzistojnë në gjykatën e zgjedhur: Departamenti Special vetëm në Prishtinë, kurse degët kanë
+   vetëm Departamentin e Përgjithshëm.
 4. Te lëndët penale, përgjigjuni katër pyetjeve te **Afatet procedurale**: a është i akuzuari në
    paraburgim, kush e gjykon lëndën (gjyqtar i vetëm apo trup gjykues), a është zgjatur hetimi
    dhe a është rast i ndërlikuar. Nga to varet cili afat ligjor zbatohet (shih *Afatet ligjore*).
@@ -299,6 +303,10 @@ sigurisë).
   ndërsa të tjerët arkivohen.
 - **Importo CSV**: shkarkoni shabllonin, plotësojeni dhe importojeni; një përmbledhje tregon çfarë
   u krijua, u përditësua ose u anashkalua.
+- **Llojet e lëndëve** (departamentet dhe divizionet): shënoni llojet e lëndëve që shqyrton secili
+  (penale, civile, administrative, komerciale). Formulari i lëndës ofron vetëm ato të llojit të
+  saj; lërini të gjitha pa shenjë për një që i shqyrton të gjitha. Llojet që shqyrton një gjykatë
+  dalin nga niveli i saj dhe shihen te lista e gjykatave.
 
 ### Profilet e gjyqtarëve, prokurorëve dhe monitoruesve
 

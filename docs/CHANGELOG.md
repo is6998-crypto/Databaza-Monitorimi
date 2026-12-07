@@ -7,6 +7,8 @@
 - The case list has a tab for each kind, with the number of cases.
 - "Economic" cases are now called **commercial** (Komerciale), as at the Commercial Court. Stored data, exports and the API are unchanged.
 - A case's kind is fixed once it is registered; a criminal case can still move between the criminal types.
+- Courts, departments and divisions belong to kinds of case: a criminal case cannot be registered at the Administrative Court, a civil case is offered the General Department and its Civil Division only, and so on. Which kinds a department or division hears can be changed in the reference data; a court's follows from its level. The same applies to the court of a hearing.
+- The departments for economic and administrative matters, which no longer exist, are no longer offered for new cases; older cases keep them.
 
 ### Profiles of judges, prosecutors and monitors
 

@@ -94,6 +94,11 @@ added at the bottom of each section. Format: **decision** — reason.
 - **Each kind keeps its own autosaved draft (`case:create:<kind>`), and the chooser marks a kind with an unfinished draft.** — Switching kind must not mix the fields of two forms.
 - **Until the supervisor describes them, the civil, administrative and commercial forms are those of the proposal** (civil details for civil and commercial cases, administrative details for administrative ones).
 
+- **Which courts hear a kind of case follows from the court's level (`CaseCategory::courtLevels()`): criminal and civil — basic courts, Court of Appeals, Supreme Court; administrative — Administrative Court and Supreme Court; commercial — Commercial Court and Supreme Court.** — Courts already have a level, so nothing has to be set per court; the Supreme Court hears extraordinary remedies and revisions of every kind.
+- **Departments and divisions list the kinds of case they hear (`case_categories`, editable in the reference data); an empty list means every kind.** — Departments are open-ended reference data, so the rule is data, not code. Seeded: General Department criminal + civil (Civil Division civil; Criminal and Minor Offences divisions criminal); Juvenile, Serious Crimes and Special departments criminal. A department or division without the setting is never hidden.
+- **The departments for economic and administrative matters are inactive.** — They no longer exist (the Commercial Court and the Administrative Court took over), so new cases cannot choose them; older and imported cases keep them.
+- **The rule is checked on save too, but a value a case already has is accepted.** — Older and imported cases may not follow it; they can still be edited, and only a new choice is checked. A hearing may always use its case's court.
+
 ## Review workflow
 
 - **All transitions go through `App\Services\WorkflowService`, which checks the state machine (`WorkflowStatus::allowedTransitions()`), the policy ability (`submit`, `review`, `publish`, `unpublish`), records a `workflow_transitions` row, audits it and sends notifications.** — One place to enforce the rules, whatever the entry point (panel, review queue, monitor app).

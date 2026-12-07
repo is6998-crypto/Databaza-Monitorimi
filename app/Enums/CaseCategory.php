@@ -39,6 +39,42 @@ enum CaseCategory: string implements HasDescription, HasIcon, HasLabel
     }
 
     /**
+     * The courts that hear this kind of case, by their level. Administrative and commercial matters have
+     * their own courts; the Supreme Court hears every kind (extraordinary remedies and revisions).
+     *
+     * @return list<CourtLevel>
+     */
+    public function courtLevels(): array
+    {
+        return match ($this) {
+            self::Criminal, self::Civil => [CourtLevel::Basic, CourtLevel::Appeal, CourtLevel::Supreme],
+            self::Administrative => [CourtLevel::Administrative, CourtLevel::Supreme],
+            self::Commercial => [CourtLevel::Commercial, CourtLevel::Supreme],
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function courtLevelValues(): array
+    {
+        return array_map(fn (CourtLevel $level): string => $level->value, $this->courtLevels());
+    }
+
+    public function hearsAt(?CourtLevel $level): bool
+    {
+        return $level !== null && in_array($level, $this->courtLevels(), true);
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function heardAt(?CourtLevel $level): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $category): bool => $category->hearsAt($level)));
+    }
+
+    /**
      * Civil, administrative and commercial have one type each: it is set without asking.
      */
     public function onlyType(): ?CaseType

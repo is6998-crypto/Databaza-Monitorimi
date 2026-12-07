@@ -249,7 +249,7 @@ abstract class ReferenceResource extends Resource
     // ------------------------------------------------------------------ CSV import
 
     /**
-     * @return array<string, array{rules?: list<mixed>|string, resolve?: Closure(string): (int|null), attribute?: string}>
+     * @return array<string, array{rules?: list<mixed>|string, resolve?: Closure(string): (int|list<string>|null), attribute?: string}>
      */
     public static function csvColumns(): array
     {

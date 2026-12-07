@@ -63,9 +63,12 @@ A case is entered **once**; every hearing is attached to it, so case data is nev
    unfinished draft is marked on the choice.
 3. Fill in the court, branch or chamber and department, the judge and the case number. On a
    criminal case also choose the type (corruption, serious crimes, general or special department),
-   the prosecution office and prosecutor, and the indictment and police numbers. Only the
-   departments of the chosen court are offered: the Special Department in Prishtina only, and
-   branches have the General Department only.
+   the prosecution office and prosecutor, and the indictment and police numbers. Only what hears
+   that kind of case is offered: criminal and civil cases go to the basic courts, the Court of
+   Appeals and the Supreme Court; administrative cases to the Administrative Court and commercial
+   cases to the Commercial Court (or the Supreme Court). Departments and divisions follow the same
+   rule (a civil case: the General Department, Civil Division) and must exist in the chosen court:
+   the Special Department in Prishtina only, and branches have the General Department only.
 4. On a criminal case, answer the four questions under **Procedural time limits**: is the
    accused in detention, who tries the case (a single judge or a panel), was the investigation
    extended, and is it a complex case. They decide which legal time limit applies (see *Legal
@@ -294,6 +297,10 @@ categories, nationalities, positions, economic statuses, security measure types)
   moved to it and the others are archived.
 - **Import CSV**: download the template, fill it in, import it; a summary shows what was
   created, updated or skipped.
+- **Kinds of case** (departments and divisions): tick the kinds of case each one hears (criminal,
+  civil, administrative, commercial). A case form offers only those of its kind; leave all
+  unticked for one that hears every kind. Which kinds a court hears follows from its level and is
+  shown in the courts list.
 
 ### Profiles of judges, prosecutors and monitors
 

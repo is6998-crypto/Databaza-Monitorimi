@@ -25,6 +25,7 @@ use App\Models\Reference\Monitor;
 use App\Models\Reference\ProsecutionOffice;
 use App\Models\Reference\Prosecutor;
 use App\Models\User;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -37,6 +38,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
 class CourtCaseForm
@@ -86,10 +88,12 @@ class CourtCaseForm
                     ->required()
                     ->live()
                     ->visible(fn (mixed $livewire): bool => static::pageCategory($livewire)?->onlyType() === null),
-                RefSelect::make('court_id', Court::class)
+                // Only the courts, departments and divisions that hear this kind of case are offered (and accepted).
+                RefSelect::make('court_id', Court::class, fn (Builder $query, Get $get, Select $component) => static::scopeCourts($query, static::category($get, $component->getLivewire())))
                     ->label(__('cases.fields.court'))
                     ->required()
                     ->live()
+                    ->rules([static::fitsCategoryRule('court_id', fn (int $id, CaseCategory $category, Get $get): bool => $category->hearsAt(Court::query()->where('is_active', true)->find($id)?->level), 'cases.classification.court_mismatch')])
                     ->afterStateUpdated(function (Get $get, Set $set): void {
                         $set('court_branch_id', null);
                         static::resetDepartment($get, $set);
@@ -99,14 +103,17 @@ class CourtCaseForm
                     ->live()
                     ->afterStateUpdated(fn (Get $get, Set $set) => static::resetDepartment($get, $set))
                     ->visible(fn (Get $get): bool => filled($get('court_id')) && CourtBranch::query()->where('court_id', $get('court_id'))->exists()),
-                // Only the departments that exist in the chosen court (or branch) are offered.
-                RefSelect::make('department_id', Department::class, fn (Builder $query, Get $get) => $query->when(Department::idsAvailableIn($get('court_id'), $get('court_branch_id')), fn (Builder $query, array $ids) => $query->whereKey($ids)))
+                // The departments of the chosen court (or branch) that hear this kind of case; hidden when there are none.
+                RefSelect::make('department_id', Department::class, fn (Builder $query, Get $get, Select $component) => static::scopeDepartments($query, $get, static::category($get, $component->getLivewire())))
                     ->label(__('cases.fields.department'))
                     ->live()
-                    ->afterStateUpdated(fn (Set $set) => $set('division_id', null)),
-                RefSelect::make('division_id', Division::class, fn (Builder $query, Get $get) => $query->when($get('department_id'), fn (Builder $query, $id) => $query->where(fn (Builder $query) => $query->where('department_id', $id)->orWhereNull('department_id'))))
+                    ->rules([static::fitsCategoryRule('department_id', fn (int $id, CaseCategory $category, Get $get): bool => static::scopeDepartments(Department::query()->where('is_active', true)->whereKey($id), $get, $category)->exists(), 'cases.classification.department_mismatch')])
+                    ->afterStateUpdated(fn (Set $set) => $set('division_id', null))
+                    ->visible(fn (Get $get, mixed $livewire): bool => filled($get('department_id')) || static::scopeDepartments(Department::query()->where('is_active', true), $get, static::category($get, $livewire))->exists()),
+                RefSelect::make('division_id', Division::class, fn (Builder $query, Get $get, Select $component) => static::scopeDivisions($query, $get, static::category($get, $component->getLivewire())))
                     ->label(__('cases.fields.division'))
-                    ->visible(fn (Get $get): bool => blank($get('department_id')) || Division::query()->where('department_id', $get('department_id'))->exists()),
+                    ->rules([static::fitsCategoryRule('division_id', fn (int $id, CaseCategory $category, Get $get): bool => static::scopeDivisions(Division::query()->where('is_active', true)->whereKey($id), $get, $category)->exists(), 'cases.classification.division_mismatch')])
+                    ->visible(fn (Get $get, mixed $livewire): bool => filled($get('division_id')) || static::scopeDivisions(Division::query()->where('is_active', true), $get, static::category($get, $livewire))->exists()),
                 RefSelect::make('judge_id', Judge::class, fn (Builder $query, Get $get) => $query->when($get('court_id'), fn (Builder $query, $id) => $query->where('court_id', $id)))
                     ->label(__('cases.fields.judge')),
                 RefSelect::make('prosecution_office_id', ProsecutionOffice::class)
@@ -117,6 +124,70 @@ class CourtCaseForm
                     ->label(__('cases.fields.prosecutor'))
                     ->visible(fn (Get $get, mixed $livewire): bool => static::isCriminal($get, $livewire)),
             ]);
+    }
+
+    /**
+     * Courts at the levels that hear the kind of case (CaseCategory::courtLevels()).
+     *
+     * @template TBuilder of Builder
+     *
+     * @param  TBuilder  $query
+     * @return TBuilder
+     */
+    public static function scopeCourts(Builder $query, ?CaseCategory $category): Builder
+    {
+        return $category === null ? $query : $query->whereIn('level', $category->courtLevelValues());
+    }
+
+    /**
+     * Departments of the chosen court (or branch) that hear the kind of case.
+     *
+     * @template TBuilder of Builder
+     *
+     * @param  TBuilder  $query
+     * @return TBuilder
+     */
+    public static function scopeDepartments(Builder $query, Get $get, ?CaseCategory $category): Builder
+    {
+        $query->when(Department::idsAvailableIn($get('court_id'), $get('court_branch_id')), fn (Builder $query, array $ids) => $query->whereKey($ids));
+
+        return Department::hearingCategory($query, $category);
+    }
+
+    /**
+     * Divisions of the chosen department (or of none) that hear the kind of case.
+     *
+     * @template TBuilder of Builder
+     *
+     * @param  TBuilder  $query
+     * @return TBuilder
+     */
+    public static function scopeDivisions(Builder $query, Get $get, ?CaseCategory $category): Builder
+    {
+        $query->when($get('department_id'), fn (Builder $query, $id) => $query->where(fn (Builder $query) => $query->where('department_id', $id)->orWhereNull('department_id')));
+
+        return Division::hearingCategory($query, $category);
+    }
+
+    /**
+     * A validation rule: the chosen court, department or division must hear this kind of case. A value the case
+     * already had is accepted (older and imported cases), so only a new choice is checked.
+     *
+     * @param  Closure(int, CaseCategory, Get): bool  $fits
+     */
+    protected static function fitsCategoryRule(string $field, Closure $fits, string $message): Closure
+    {
+        return fn (Get $get, mixed $livewire, ?Model $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $livewire, $record, $field, $fits, $message): void {
+            $category = static::category($get, $livewire);
+
+            if ($category === null || blank($value) || ! is_numeric($value) || ($record !== null && (string) $record->getAttribute($field) === (string) $value)) {
+                return;
+            }
+
+            if (! $fits((int) $value, $category, $get)) {
+                $fail(__($message, ['category' => mb_strtolower($category->getLabel())]));
+            }
+        };
     }
 
     /**

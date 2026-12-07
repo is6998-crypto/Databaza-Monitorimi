@@ -67,6 +67,8 @@ return [
         'plural' => 'Llojet e masave të sigurisë',
     ],
     'fields' => [
+        'case_categories' => 'Llojet e lëndëve',
+        'every_category' => 'Të gjitha',
         'name' => 'Emri',
         'name_sq' => 'Emri (shqip)',
         'name_en' => 'Emri (anglisht)',
@@ -95,6 +97,7 @@ return [
         'departments' => 'Departamentet',
     ],
     'help' => [
+        'case_categories' => 'Në cilat lloje lëndësh ofrohet në formularin e lëndës. Lëreni bosh nëse i shqyrton të gjitha.',
         'serbian' => 'Shfaqet kur ndërfaqja është në serbisht; pa të shfaqet emri shqip.',
         'departments' => 'Te lënda ofrohen vetëm këto departamente. Lëreni bosh për të lejuar çdo departament.',
     ],

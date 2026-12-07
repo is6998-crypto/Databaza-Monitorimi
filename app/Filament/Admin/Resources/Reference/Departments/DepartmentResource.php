@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\Reference\Departments;
 
 use App\Filament\Admin\Resources\Reference\Departments\Pages\ManageDepartments;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
+use App\Filament\Admin\Support\CaseCategoryFields;
 use App\Models\Reference\Department;
 use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
@@ -28,6 +29,7 @@ class DepartmentResource extends ReferenceResource
     {
         return [
             TextInput::make('code')->label(__('reference.fields.code'))->maxLength(32),
+            CaseCategoryFields::checkboxList(),
         ];
     }
 
@@ -35,6 +37,7 @@ class DepartmentResource extends ReferenceResource
     {
         return [
             TextColumn::make('code')->label(__('reference.fields.code'))->searchable()->sortable(),
+            CaseCategoryFields::column(),
         ];
     }
 
@@ -43,6 +46,7 @@ class DepartmentResource extends ReferenceResource
         return [
             ...parent::csvColumns(),
             'code' => ['rules' => ['nullable', 'string', 'max:32']],
+            'case_categories' => CaseCategoryFields::csvColumn(),
         ];
     }
 

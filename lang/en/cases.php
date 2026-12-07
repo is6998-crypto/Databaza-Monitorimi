@@ -108,6 +108,11 @@ return [
         'draft' => 'Unfinished draft from :time',
         'type_mismatch' => 'This type does not belong to the chosen kind of case.',
     ],
+    'classification' => [
+        'court_mismatch' => 'This court does not hear :category cases.',
+        'department_mismatch' => 'This department does not hear :category cases in this court.',
+        'division_mismatch' => 'This division does not hear :category cases in this department.',
+    ],
     'categories' => [
         'criminal' => 'Corruption, serious crimes, general or special department. With the accused, charges, measures and sentences.',
         'civil' => 'Disputes between people or legal entities: the claim, the parties and the decision.',

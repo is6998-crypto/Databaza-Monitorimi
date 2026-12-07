@@ -108,6 +108,11 @@ return [
         'draft' => 'Nedovršen nacrt od :time',
         'type_mismatch' => 'Ovaj tip ne pripada izabranoj vrsti predmeta.',
     ],
+    'classification' => [
+        'court_mismatch' => 'Ovaj sud ne postupa u predmetima ove vrste (:category).',
+        'department_mismatch' => 'Ovo odeljenje ne postupa u predmetima ove vrste (:category) u ovom sudu.',
+        'division_mismatch' => 'Ovaj odsek ne postupa u predmetima ove vrste (:category) u ovom odeljenju.',
+    ],
     'categories' => [
         'criminal' => 'Korupcija, teška krivična dela, opšte ili specijalno odeljenje. Sa optuženima, optužbama, merama i kaznama.',
         'civil' => 'Sporovi između fizičkih ili pravnih lica: tužba, stranke i odluka.',

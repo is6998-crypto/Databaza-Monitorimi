@@ -2,9 +2,11 @@
 
 namespace App\Filament\Admin\Resources\Reference\Courts;
 
+use App\Enums\CaseCategory;
 use App\Enums\CourtLevel;
 use App\Filament\Admin\Resources\Reference\Courts\Pages\ManageCourts;
 use App\Filament\Admin\Resources\Reference\ReferenceResource;
+use App\Filament\Admin\Support\CaseCategoryFields;
 use App\Models\Reference\Court;
 use App\Models\Reference\ReferenceModel;
 use Filament\Forms\Components\Select;
@@ -51,6 +53,8 @@ class CourtResource extends ReferenceResource
         return [
             TextColumn::make('code')->label(__('reference.fields.code'))->searchable()->sortable(),
             TextColumn::make('level')->label(__('reference.fields.level'))->badge()->sortable(),
+            // Which kinds of case the court hears follows from its level (CaseCategory::courtLevels()).
+            CaseCategoryFields::column(fn (Court $record): array => array_map(fn (CaseCategory $category): string => $category->value, CaseCategory::heardAt($record->level))),
             TextColumn::make('city')->label(__('reference.fields.city'))->searchable()->toggleable(),
             TextColumn::make('departments_list')
                 ->label(__('reference.fields.departments'))

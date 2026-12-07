@@ -62,6 +62,16 @@ abstract class ReferenceModel extends Model
     /**
      * @return array<string, string>
      */
+    /**
+     * Eloquent remembers each table's columns the first time a model is filled, to check mass assignment. A
+     * migration that adds a column after reference rows were written in the same process (the structure sync)
+     * calls this, or a later fill() would silently drop the new column.
+     */
+    public static function forgetKnownColumns(): void
+    {
+        static::$guardableColumns = [];
+    }
+
     protected function casts(): array
     {
         return [

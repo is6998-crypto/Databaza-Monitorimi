@@ -2,10 +2,13 @@
 
 namespace App\Models\Reference;
 
+use App\Models\Reference\Concerns\HearsCaseCategories;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Division extends ReferenceModel
 {
+    use HearsCaseCategories;
+
     protected $table = 'divisions';
 
     /**

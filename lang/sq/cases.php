@@ -108,6 +108,11 @@ return [
         'draft' => 'Draft i papërfunduar nga :time',
         'type_mismatch' => 'Ky lloj nuk i përket llojit të zgjedhur të lëndës.',
     ],
+    'classification' => [
+        'court_mismatch' => 'Kjo gjykatë nuk shqyrton lëndë :category.',
+        'department_mismatch' => 'Ky departament nuk shqyrton lëndë :category në këtë gjykatë.',
+        'division_mismatch' => 'Ky divizion nuk shqyrton lëndë :category në këtë departament.',
+    ],
     'categories' => [
         'criminal' => 'Korrupsion, krime të rënda, departamenti i përgjithshëm ose special. Me të akuzuarit, akuzat, masat dhe dënimet.',
         'civil' => 'Kontestet ndërmjet personave fizikë ose juridikë: padia, palët dhe vendimi.',

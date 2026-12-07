@@ -18,7 +18,7 @@ final class RefSelect
 {
     /**
      * @param  class-string<ReferenceModel>  $model
-     * @param  (Closure(Builder<ReferenceModel>, Get): mixed)|null  $scope
+     * @param  (Closure(Builder<ReferenceModel>, Get, Select): mixed)|null  $scope  the select is passed so a scope can reach the page (getLivewire())
      */
     public static function make(string $field, string $model, ?Closure $scope = null): Select
     {
@@ -31,12 +31,12 @@ final class RefSelect
                     $query->orderBy($model::labelColumn());
                 }
 
-                $query->where(function (Builder $query) use ($current, $scope, $get): void {
-                    $query->where(function (Builder $query) use ($scope, $get): void {
+                $query->where(function (Builder $query) use ($current, $scope, $get, $component): void {
+                    $query->where(function (Builder $query) use ($scope, $get, $component): void {
                         $query->where('is_active', true);
 
                         if ($scope !== null) {
-                            $scope($query, $get);
+                            $scope($query, $get, $component);
                         }
                     });
 

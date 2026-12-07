@@ -2,12 +2,14 @@
 
 namespace App\Services\Reference;
 
+use App\Enums\CaseCategory;
 use App\Enums\CourtLevel;
 use App\Models\Reference\Court;
 use App\Models\Reference\CourtBranch;
 use App\Models\Reference\Department;
 use App\Models\Reference\Division;
 use App\Models\Reference\ReferenceModel;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The public structure of the courts of Kosovo: every court with its branches or chambers, the departments
@@ -104,23 +106,28 @@ class CourtStructure
     ];
 
     /**
-     * Departments: code => [name (sq), name (en), [division (sq), division (en)]…].
+     * Departments: code => [name (sq), name (en), kinds of case, [division (sq), division (en), kinds of case]…].
+     * The kinds decide which departments and divisions the case form offers for a criminal, civil,
+     * administrative or commercial case; they are set once and can be changed in the staff panel.
      *
-     * @var array<string, array{0: string, 1: string, 2: list<array{0: string, 1: string}>}>
+     * @var array<string, array{0: string, 1: string, 2: list<CaseCategory>, 3: list<array{0: string, 1: string, 2: list<CaseCategory>}>}>
      */
     private const DEPARTMENTS = [
-        'GEN' => ['Departamenti i Përgjithshëm', 'General Department', [
-            ['Divizioni Civil', 'Civil Division'],
-            ['Divizioni Penal', 'Criminal Division'],
-            ['Divizioni për Kundërvajtje', 'Minor Offences Division'],
+        'GEN' => ['Departamenti i Përgjithshëm', 'General Department', [CaseCategory::Criminal, CaseCategory::Civil], [
+            ['Divizioni Civil', 'Civil Division', [CaseCategory::Civil]],
+            ['Divizioni Penal', 'Criminal Division', [CaseCategory::Criminal]],
+            ['Divizioni për Kundërvajtje', 'Minor Offences Division', [CaseCategory::Criminal]],
         ]],
-        'JUV' => ['Departamenti për të Mitur', 'Juvenile Department', []],
-        'SER' => ['Departamenti për Krime të Rënda', 'Serious Crimes Department', []],
-        'SPE' => ['Departamenti Special', 'Special Department', []],
+        'JUV' => ['Departamenti për të Mitur', 'Juvenile Department', [CaseCategory::Criminal], []],
+        'SER' => ['Departamenti për Krime të Rënda', 'Serious Crimes Department', [CaseCategory::Criminal], []],
+        'SPE' => ['Departamenti Special', 'Special Department', [CaseCategory::Criminal], []],
         // Kept for older cases: these matters are now heard by the Commercial Court and the Administrative Court.
-        'COM' => ['Departamenti për Çështje Ekonomike', 'Department for Commercial Matters', []],
-        'ADM' => ['Departamenti për Çështje Administrative', 'Department for Administrative Matters', []],
+        'COM' => ['Departamenti për Çështje Ekonomike', 'Department for Commercial Matters', [CaseCategory::Commercial], []],
+        'ADM' => ['Departamenti për Çështje Administrative', 'Department for Administrative Matters', [CaseCategory::Administrative], []],
     ];
+
+    /** Departments that no longer exist: created inactive, so new cases cannot choose them; older cases keep them. */
+    public const FORMER_DEPARTMENTS = ['COM', 'ADM'];
 
     /** Departments of the Basic Court of Prishtina (the only one with the Special Department). */
     private const PRISHTINA_DEPARTMENTS = ['GEN', 'JUV', 'SER', 'SPE'];
@@ -184,11 +191,13 @@ class CourtStructure
     {
         $departments = [];
 
-        foreach (self::DEPARTMENTS as $code => [$sq, $en, $divisions]) {
-            $department = $this->upsert(Department::class, ['code' => $code], ['name_sq' => $sq, 'name_en' => $en, 'name_sr' => self::NAMES_SR[$sq]]);
+        foreach (self::DEPARTMENTS as $code => [$sq, $en, $categories, $divisions]) {
+            $department = $this->upsert(Department::class, ['code' => $code], ['name_sq' => $sq, 'name_en' => $en, 'name_sr' => self::NAMES_SR[$sq]], active: ! in_array($code, self::FORMER_DEPARTMENTS, true));
+            $this->assignCategories($department, $categories);
 
-            foreach ($divisions as [$divisionSq, $divisionEn]) {
-                $this->upsert(Division::class, ['department_id' => $department->id, 'name_sq' => $divisionSq], ['name_en' => $divisionEn, 'name_sr' => self::NAMES_SR[$divisionSq]]);
+            foreach ($divisions as [$divisionSq, $divisionEn, $divisionCategories]) {
+                $division = $this->upsert(Division::class, ['department_id' => $department->id, 'name_sq' => $divisionSq], ['name_en' => $divisionEn, 'name_sr' => self::NAMES_SR[$divisionSq]]);
+                $this->assignCategories($division, $divisionCategories);
             }
 
             $departments[$code] = $department;
@@ -212,6 +221,22 @@ class CourtStructure
         $owner->departments()->attach(array_map(fn (string $code): int => $departments[$code]->id, $codes));
     }
 
+    /**
+     * Sets the kinds of case a department or division hears, unless they were already set (in the staff panel).
+     *
+     * @param  list<CaseCategory>  $categories
+     */
+    private function assignCategories(Department|Division $record, array $categories): void
+    {
+        // Older migrations run the sync before the column exists.
+        if ($record->case_categories !== null || ! Schema::hasColumn($record->getTable(), 'case_categories')) {
+            return;
+        }
+
+        $record->case_categories = array_map(fn (CaseCategory $category): string => $category->value, $categories);
+        $record->save();
+    }
+
     private function renameBranches(Court $court): void
     {
         foreach (self::RENAMED_BRANCHES as $old => $new) {
@@ -233,14 +258,14 @@ class CourtStructure
      * @param  array<string, mixed>  $values
      * @return T
      */
-    private function upsert(string $model, array $match, array $values): ReferenceModel
+    private function upsert(string $model, array $match, array $values, bool $active = true): ReferenceModel
     {
         /** @var T $record */
         $record = $model::withTrashed()->firstOrNew($match);
         $record->fill($values);
 
         if (! $record->exists) {
-            $record->is_active = true;
+            $record->is_active = $active;
         }
 
         $record->save();

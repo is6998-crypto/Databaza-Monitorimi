@@ -11,6 +11,7 @@ use App\Filament\Admin\Resources\Cases\Pages\EditCourtCase;
 use App\Filament\Admin\Resources\Cases\Pages\ListCourtCases;
 use App\Models\CourtCase;
 use App\Models\FormDraft;
+use App\Models\Reference\Court;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Livewire\Features\SupportTesting\Testable;
@@ -99,14 +100,14 @@ it('registers civil, administrative and commercial cases without asking for the 
 
     createCase(CaseCategory::Commercial)
         ->assertSee(__('cases.sections.commercial'))
-        ->fillForm(['court_id' => $court->id, 'court_case_number' => 'C.EK.nr.11/2026', 'civilDetails' => ['claim_type' => ClaimType::Contract->value]])
+        ->fillForm(['court_id' => Court::query()->where('code', 'GJK')->value('id'), 'court_case_number' => 'C.EK.nr.11/2026', 'civilDetails' => ['claim_type' => ClaimType::Contract->value]])
         ->call('create')
         ->assertHasNoFormErrors();
 
     createCase(CaseCategory::Administrative)
         ->assertSee(__('cases.sections.administrative'))
         ->assertDontSee(__('cases.sections.civil'))
-        ->fillForm(['court_id' => $court->id, 'court_case_number' => 'A.nr.12/2026', 'administrativeDetails' => ['legal_remedy_type' => LegalRemedyType::None->value]])
+        ->fillForm(['court_id' => Court::query()->where('code', 'GJAD')->value('id'), 'court_case_number' => 'A.nr.12/2026', 'administrativeDetails' => ['legal_remedy_type' => LegalRemedyType::None->value]])
         ->call('create')
         ->assertHasNoFormErrors();
 
