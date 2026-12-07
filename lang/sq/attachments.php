@@ -11,5 +11,6 @@ return [
     'uploaded_at' => 'Ngarkuar',
     'download' => 'Shkarko',
     'add' => 'Ngarko dokument',
+    'record' => 'dokumentin',
     'empty' => 'Nuk ka dokumente',
 ];

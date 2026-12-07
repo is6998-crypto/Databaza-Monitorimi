@@ -1,5 +1,9 @@
 # Changelog
 
+### Translated headings on the case page
+
+- The windows for adding or editing a party, a charge, a stage, a measure, a sentence or a document now carry a heading in the user's language (*Shto palë*, *Add party*, *Dodaj stranku*…) instead of the internal name ("Krijo Case Party").
+
 ### Legal time limits for civil, commercial and administrative cases
 
 - Civil and commercial cases now have the time limits of the Law on Contested Procedure: the judgment within 15 days of the main hearing, the appeal sent to the second instance within 7 days, and — once a party files — whether the appeal (15 days), the revision (30 days) or the request for protection of legality (3 months) was filed in time.

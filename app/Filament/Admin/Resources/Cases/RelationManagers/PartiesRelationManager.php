@@ -188,6 +188,7 @@ class PartiesRelationManager extends RelationManager
         $criminal = $this->caseCategory() === CaseCategory::Criminal;
 
         return $table
+            ->modelLabel(__('cases.parties.record'))
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['nationality', 'defendantPosition'])->withCount('charges'))
             ->recordTitle(fn (CaseParty $record): string => $record->display_label)
             ->columns([
@@ -210,7 +211,7 @@ class PartiesRelationManager extends RelationManager
                 TextColumn::make('charges_count')->label(__('cases.charges.title'))->numeric()->alignEnd()->visible($criminal),
             ])
             ->headerActions([
-                CreateAction::make()->label(__('cases.parties.add')),
+                CreateAction::make()->label(__('cases.parties.add'))->modalHeading(__('cases.parties.add')),
             ])
             ->recordActions([
                 // The name is hidden from serialisation (so it never leaks into JSON), which also keeps it out of

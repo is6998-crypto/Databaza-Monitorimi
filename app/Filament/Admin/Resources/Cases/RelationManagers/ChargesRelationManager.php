@@ -92,6 +92,7 @@ class ChargesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('cases.charges.record'))
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['party', 'offence.criminalCode']))
             ->columns([
                 TextColumn::make('case_party_id')->label(__('cases.charges.party'))
@@ -104,7 +105,7 @@ class ChargesRelationManager extends RelationManager
                 SelectFilter::make('stage')->label(__('cases.charges.stage'))->options(ChargeStage::options()),
             ])
             ->headerActions([
-                CreateAction::make()->label(__('cases.charges.add')),
+                CreateAction::make()->label(__('cases.charges.add'))->modalHeading(__('cases.charges.add')),
             ])
             ->recordActions([
                 EditAction::make(),

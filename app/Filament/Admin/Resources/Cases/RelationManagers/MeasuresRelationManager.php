@@ -82,6 +82,7 @@ class MeasuresRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('cases.measures.record'))
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['party', 'securityMeasureType']))
             ->columns([
                 TextColumn::make('kind')->label(__('cases.measures.kind'))->badge(),
@@ -94,7 +95,7 @@ class MeasuresRelationManager extends RelationManager
                 TextColumn::make('amount_eur')->label(__('cases.measures.amount_eur'))->money('EUR')->placeholder('—'),
                 TextColumn::make('description')->label(__('cases.measures.description'))->limit(40)->toggleable(),
             ])
-            ->headerActions([CreateAction::make()->label(__('cases.measures.add'))])
+            ->headerActions([CreateAction::make()->label(__('cases.measures.add'))->modalHeading(__('cases.measures.add'))])
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->emptyStateHeading(__('cases.measures.empty'));
     }

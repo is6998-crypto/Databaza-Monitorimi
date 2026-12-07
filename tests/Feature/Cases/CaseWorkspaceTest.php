@@ -8,7 +8,9 @@ use App\Enums\StageType;
 use App\Enums\WorkflowStatus;
 use App\Filament\Admin\Resources\Cases\Pages\CreateCourtCase;
 use App\Filament\Admin\Resources\Cases\Pages\ViewCourtCase;
+use App\Filament\Admin\Resources\Cases\RelationManagers\AttachmentsRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\ChargesRelationManager;
+use App\Filament\Admin\Resources\Cases\RelationManagers\MeasuresRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\PartiesRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\SentencesRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\StagesRelationManager;
@@ -204,3 +206,24 @@ it('renders every workspace tab', function () {
         $this->get("/admin/cases/{$case->id}?relation={$tab}")->assertOk();
     }
 });
+
+it('names every sub-record of a case in the user\'s language, not by its class', function (string $manager, string $add, string $record) {
+    app()->setLocale('sq');
+    $this->actingAs(userWithRole(Role::Editor));
+    $case = CourtCase::factory()->create(['type' => CaseType::CriminalCorruption]);
+
+    $component = workspace($manager, $case);
+
+    expect($component->instance()->getTable()->getModelLabel())->toBe(__($record));
+
+    $component->mountAction(TestAction::make('create')->table())
+        ->assertSee(__($add))
+        ->assertDontSee(['Krijo Case Party', 'Krijo Charge', 'Krijo Faza', 'Krijo Measure', 'Krijo Sentence', 'Krijo Attachment']);
+})->with([
+    'parties' => [PartiesRelationManager::class, 'cases.parties.add', 'cases.parties.record'],
+    'charges' => [ChargesRelationManager::class, 'cases.charges.add', 'cases.charges.record'],
+    'stages' => [StagesRelationManager::class, 'cases.stages.add', 'cases.stages.record'],
+    'measures' => [MeasuresRelationManager::class, 'cases.measures.add', 'cases.measures.record'],
+    'sentences' => [SentencesRelationManager::class, 'cases.sentences.add', 'cases.sentences.record'],
+    'documents' => [AttachmentsRelationManager::class, 'attachments.add', 'attachments.record'],
+]);

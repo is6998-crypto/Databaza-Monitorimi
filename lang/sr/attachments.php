@@ -11,5 +11,6 @@ return [
     'uploaded_at' => 'Otpremljeno',
     'download' => 'Preuzmi',
     'add' => 'Otpremi dokument',
+    'record' => 'dokument',
     'empty' => 'Nema dokumenata',
 ];

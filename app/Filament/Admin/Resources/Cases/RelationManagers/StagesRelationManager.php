@@ -207,7 +207,7 @@ class StagesRelationManager extends RelationManager
             ->implode(' ');
 
         return $table
-            ->modelLabel(__('cases.stages.stage'))
+            ->modelLabel(__('cases.stages.record'))
             ->recordTitle(fn (CaseStage $record): string => $record->stage->getLabel())
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['applicant', 'prosecutor', 'court', 'courtBranch'])->orderByRaw("CASE stage {$order} END"))
             ->paginated(false)
@@ -250,7 +250,7 @@ class StagesRelationManager extends RelationManager
                     ->wrap(),
             ])
             ->headerActions([
-                CreateAction::make()->label(__('cases.stages.add')),
+                CreateAction::make()->label(__('cases.stages.add'))->modalHeading(__('cases.stages.add')),
             ])
             ->recordActions([
                 EditAction::make(),

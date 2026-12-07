@@ -11,5 +11,6 @@ return [
     'uploaded_at' => 'Uploaded',
     'download' => 'Download',
     'add' => 'Upload document',
+    'record' => 'document',
     'empty' => 'No documents',
 ];
