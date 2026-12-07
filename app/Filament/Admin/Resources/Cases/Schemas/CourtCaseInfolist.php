@@ -33,10 +33,9 @@ class CourtCaseInfolist
                     ->danger()
                     ->visible(fn (CourtCase $record): bool => $record->status === WorkflowStatus::Returned && filled($record->return_comment)),
 
-                // Where the case stands on its way from the criminal report to the execution of the judgment.
+                // Where the case stands on its way to the execution of the judgment (App\Support\StageRail).
                 Section::make(__('cases.rail.title'))
                     ->extraAttributes(['class' => 'cw-rail-section'])
-                    ->visible(fn (CourtCase $record): bool => $record->type->isCriminal())
                     ->schema([
                         View::make('filament.admin.cases.stage-rail'),
                     ]),

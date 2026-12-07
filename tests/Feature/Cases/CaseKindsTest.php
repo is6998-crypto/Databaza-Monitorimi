@@ -15,6 +15,7 @@ use App\Enums\PartyType;
 use App\Enums\Role;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
+use App\Filament\Admin\Resources\Cases\CourtCaseResource;
 use App\Filament\Admin\Resources\Cases\Pages\ViewCourtCase;
 use App\Filament\Admin\Resources\Cases\RelationManagers\PartiesRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\StagesRelationManager;
@@ -243,4 +244,11 @@ it('draws the civil and administrative path on the case rail', function () {
 
     $administrative = CourtCase::factory()->create(['type' => CaseType::Administrative]);
     expect(collect(StageRail::for($administrative))->pluck('key')->all())->toBe(['lawsuit', 'judgment', 'appeal', 'supreme', 'execution']);
+
+    // At the top of the case page, as for criminal cases.
+    $this->actingAs(userWithRole(Role::Editor))
+        ->get(CourtCaseResource::getUrl('view', ['record' => $civil]))
+        ->assertOk()
+        ->assertSee(__('cases.rail.title'))
+        ->assertSee(__('cases.rail.main_hearing'));
 });
