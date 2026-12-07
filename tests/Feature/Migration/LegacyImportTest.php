@@ -1,12 +1,16 @@
 <?php
 
+use App\Enums\AdministrativeDecision;
+use App\Enums\AdministrativeRemedy;
 use App\Enums\DelayCause;
 use App\Enums\Gender;
 use App\Enums\HearingType;
 use App\Enums\PartyRole;
+use App\Enums\PartyType;
 use App\Enums\Recording;
 use App\Enums\Role;
 use App\Enums\StageOutcome;
+use App\Enums\StageType;
 use App\Enums\Venue;
 use App\Enums\WorkflowStatus;
 use App\Filament\Admin\Resources\LegacyReviewItems\LegacyReviewItemResource;
@@ -228,30 +232,39 @@ it('imports civil and administrative details', function () {
 
     $civil = legacyCase('civil', 1);
     $details = $civil->civilDetails;
+    $parties = $civil->parties()->get()->keyBy(fn (CaseParty $party): string => $party->role->value);
+    $stages = $civil->stages()->get()->mapWithKeys(fn (CaseStage $stage): array => [$stage->stage->value => [$stage->date?->toDateString(), $stage->outcome?->value]])->all();
     expect($civil->court?->code)->toBe('GJTH-GJ')
-        ->and($civil->parties()->pluck('role')->map->value->sort()->values()->all())->toBe(['plaintiff', 'respondent'])
-        ->and($details?->claim_type?->value)->toBe('property')
+        ->and($parties->keys()->sort()->values()->all())->toBe(['plaintiff', 'respondent'])
+        ->and($details?->disputeType?->code)->toBe('property')
         ->and((float) $details?->claim_value_eur)->toBe(12500.0)
-        ->and($details?->plaintiff_type?->value)->toBe('natural_person')
-        ->and($details?->respondent_type?->value)->toBe('legal_person')
-        ->and($details?->representation?->value)->toBe('lawyer')
+        ->and($parties['plaintiff']->party_type)->toBe(PartyType::NaturalPerson)
+        ->and($parties['respondent']->party_type)->toBe(PartyType::LegalPerson)
+        ->and($parties['plaintiff']->representation)->toBe(['lawyer'])
+        ->and($parties['respondent']->representation)->toBe(['lawyer'])
         ->and($details?->legal_aid)->toBeFalse()
         ->and($details?->mediation_attempted)->toBeTrue()
-        ->and($details?->outcome?->value)->toBe('granted')
-        ->and($details?->decision_date?->toDateString())->toBe('2022-11-20')
+        ->and(collect($stages)->sortKeys()->all())->toBe(['civil_decision_announced' => ['2022-11-20', 'approved'], 'civil_lawsuit_filed' => ['2022-01-10', null]])
         ->and($civil->hearings()->count())->toBe(2)
         ->and($civil->hearings()->orderBy('hearing_date')->first()?->postponement_reasons)->toBe(['defence_lawyer']);
 
     $administrative = legacyCase('administrative', 1);
     $details = $administrative->administrativeDetails;
+    $plaintiff = $administrative->parties()->sole();
     expect($administrative->department?->code)->toBe('ADM')
-        ->and($details?->respondent_body)->toBe('Ministria Fiktive')
+        ->and($details?->institution?->name_sq)->toBe('Ministria Fiktive')
+        ->and($details?->institution?->is_active)->toBeFalse()
+        ->and($details?->first_instance_decision)->toBe(AdministrativeDecision::Rejected)
         ->and($details?->decision_reasoned)->toBeFalse()
-        ->and($details?->legal_remedy_type?->value)->toBe('against_decision')
-        ->and($details?->second_instance_outcome?->value)->toBe('rejected')
-        ->and($details?->conflict_filed)->toBeTrue()
-        ->and($details?->representation?->value)->toBe('self')
-        ->and($details?->first_instance_decision_date?->toDateString())->toBe('2020-12-01');
+        ->and($details?->legal_remedy)->toBe(AdministrativeRemedy::Appeal)
+        ->and($details?->second_instance_outcome)->toBe(AdministrativeDecision::Rejected)
+        ->and($administrative->stages()->sole()->stage)->toBe(StageType::AdminLawsuitFiled)
+        ->and($administrative->stages()->sole()->date?->toDateString())->toBe('2021-04-01')
+        ->and($plaintiff->role)->toBe(PartyRole::Plaintiff)
+        ->and($plaintiff->party_type)->toBe(PartyType::NaturalPerson)
+        ->and($plaintiff->representation)->toBe(['self'])
+        ->and($details?->first_instance_decision_date?->toDateString())->toBe('2020-12-01')
+        ->and(LegacyReviewItem::query()->where('legacy_module', 'administrative')->where('field', 'respondent_body')->value('reason'))->toBe('new_reference_value');
 
     // Modules without their own department get the module default.
     expect(legacyCase('economic', 1)->department?->code)->toBe('COM');

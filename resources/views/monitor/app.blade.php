@@ -177,7 +177,7 @@
                         <label class="block"><span class="cw-label">{{ __('hearings.fields.hearing_type') }}</span>
                             <select x-model="draft.hearing_type" class="cw-input">
                                 <option value="">—</option>
-                                <template x-for="(label, value) in data.options.hearing_types" :key="value"><option :value="value" x-text="label"></option></template>
+                                <template x-for="(label, value) in opts('hearing_types')" :key="value"><option :value="value" x-text="label"></option></template>
                             </select></label>
                     </div>
                 </section>
@@ -197,7 +197,7 @@
                 <section class="cw-card">
                     <h2 class="cw-card-title">{{ __('hearings.fields.participants') }}</h2>
                     <div class="flex flex-wrap gap-2">
-                        <template x-for="(label, value) in data.options.participants" :key="value">
+                        <template x-for="(label, value) in opts('participants')" :key="value">
                             <button type="button" class="cw-chip" :class="has('participants', value) && 'cw-chip-on'" x-on:click="toggle('participants', value)" x-text="label"></button>
                         </template>
                     </div>
@@ -227,7 +227,7 @@
                         <div x-show="draft.started_late" class="mt-3 space-y-3 rounded-xl bg-canvas p-3.5">
                             <p class="cw-label">{{ __('hearings.fields.delay_causes') }}</p>
                             <div class="flex flex-wrap gap-2">
-                                <template x-for="(label, value) in data.options.delay_causes" :key="value">
+                                <template x-for="(label, value) in opts('delay_causes')" :key="value">
                                     <button type="button" class="cw-chip" :class="has('delay_causes', value) && 'cw-chip-on'" x-on:click="toggle('delay_causes', value)" x-text="label"></button>
                                 </template>
                             </div>
@@ -243,13 +243,13 @@
                         <div x-show="draft.was_postponed" class="mt-3 rounded-xl bg-canvas p-3.5">
                             <p class="cw-label">{{ __('hearings.fields.postponement_reasons') }}</p>
                             <div class="flex flex-wrap gap-2" data-postponement-reasons>
-                                <template x-for="(label, value) in data.options.postponement_reasons" :key="value">
+                                <template x-for="(label, value) in opts('postponement_reasons')" :key="value">
                                     <button type="button" class="cw-chip" :class="has('postponement_reasons', value) && 'cw-chip-on'" x-on:click="toggle('postponement_reasons', value)" x-text="label"></button>
                                 </template>
                             </div>
                         </div></div>
 
-                    <div><p class="cw-label">{{ __('hearings.fields.plea_agreement') }}</p>
+                    <div x-show="isCriminal"><p class="cw-label">{{ __('hearings.fields.plea_agreement') }}</p>
                         <div class="cw-segment" data-question="plea_agreement">
                             <button type="button" :class="draft.plea_agreement === true && 'cw-on'" x-on:click="draft.plea_agreement = true">{{ __('app.yes') }}</button>
                             <button type="button" :class="draft.plea_agreement === false && 'cw-on'" x-on:click="draft.plea_agreement = false">{{ __('app.no') }}</button>
@@ -283,7 +283,7 @@
                         <div x-show="draft.phone_used" class="mt-3 rounded-xl bg-canvas p-3.5">
                             <p class="cw-label">{{ __('hearings.fields.phone_users') }}</p>
                             <div class="flex flex-wrap gap-2">
-                                <template x-for="(label, value) in data.options.phone_users" :key="value">
+                                <template x-for="(label, value) in opts('phone_users')" :key="value">
                                     <button type="button" class="cw-chip" :class="has('phone_users', value) && 'cw-chip-on'" x-on:click="toggle('phone_users', value)" x-text="label"></button>
                                 </template>
                             </div>

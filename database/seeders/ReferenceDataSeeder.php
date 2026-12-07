@@ -6,11 +6,13 @@ use App\Enums\ProsecutionLevel;
 use App\Models\Reference\Applicant;
 use App\Models\Reference\DefendantPosition;
 use App\Models\Reference\EconomicStatus;
+use App\Models\Reference\Institution;
 use App\Models\Reference\Nationality;
 use App\Models\Reference\ProsecutionOffice;
 use App\Models\Reference\ReferenceModel;
 use App\Models\Reference\SecurityMeasureType;
 use App\Services\Reference\CourtStructure;
+use App\Services\Reference\DisputeTypes;
 use App\Services\Reference\OffenceCatalogue;
 use Illuminate\Database\Seeder;
 
@@ -18,7 +20,8 @@ use Illuminate\Database\Seeder;
  * Public, non-personal reference structure (safe for production):
  * every court with its branches, chambers and departments (App\Services\Reference\CourtStructure),
  * prosecution offices, criminal codes with the full list of criminal offences
- * and their statistics categories. Editors can correct or extend everything in the staff panel or by CSV import.
+ * and their statistics categories, the civil and commercial dispute types (App\Services\Reference\DisputeTypes)
+ * and the public bodies most often sued in administrative cases. Editors can correct or extend everything in the staff panel or by CSV import.
  * Idempotent: rows are matched by code / Albanian name.
  */
 class ReferenceDataSeeder extends Seeder
@@ -26,6 +29,7 @@ class ReferenceDataSeeder extends Seeder
     public function run(): void
     {
         (new CourtStructure)->sync();
+        (new DisputeTypes)->sync();
         $this->prosecutionOffices();
         $this->criminalCodes();
         $this->simpleLists();
@@ -100,6 +104,20 @@ class ReferenceDataSeeder extends Seeder
                 ['Njësia e Inteligjencës Financiare', 'Financial Intelligence Unit'], ['Zyra Kombëtare e Auditimit', 'National Audit Office'],
                 ['Pala e dëmtuar', 'Injured party'], ['Qytetar', 'Citizen'], ['Prokurori sipas detyrës zyrtare', 'Prosecutor ex officio'],
                 ['Institucion tjetër', 'Other institution'],
+            ],
+            // Public bodies sued in administrative cases; monitors add the others from the case form.
+            Institution::class => [
+                ['Qeveria e Republikës së Kosovës', 'Government of the Republic of Kosovo'],
+                ['Ministria e Punëve të Brendshme', 'Ministry of Internal Affairs'], ['Ministria e Financave, Punës dhe Transfereve', 'Ministry of Finance, Labour and Transfers'],
+                ['Ministria e Arsimit, Shkencës, Teknologjisë dhe Inovacionit', 'Ministry of Education, Science, Technology and Innovation'],
+                ['Ministria e Shëndetësisë', 'Ministry of Health'], ['Ministria e Mjedisit, Planifikimit Hapësinor dhe Infrastrukturës', 'Ministry of Environment, Spatial Planning and Infrastructure'],
+                ['Administrata Tatimore e Kosovës', 'Tax Administration of Kosovo'], ['Dogana e Kosovës', 'Kosovo Customs'],
+                ['Agjencia Kadastrale e Kosovës', 'Kosovo Cadastral Agency'], ['Agjencia Kosovare e Pronës', 'Kosovo Property Agency'],
+                ['Agjencia e Privatizimit të Kosovës', 'Privatisation Agency of Kosovo'], ['Trusti i Kursimeve Pensionale të Kosovës', 'Kosovo Pension Savings Trust'],
+                ['Këshilli i Pavarur Mbikëqyrës për Shërbimin Civil', 'Independent Oversight Board for the Civil Service'],
+                ['Komuna e Prishtinës', 'Municipality of Prishtina'], ['Komuna e Prizrenit', 'Municipality of Prizren'], ['Komuna e Pejës', 'Municipality of Peja'],
+                ['Komuna e Gjakovës', 'Municipality of Gjakova'], ['Komuna e Mitrovicës', 'Municipality of Mitrovica'], ['Komuna e Ferizajt', 'Municipality of Ferizaj'],
+                ['Komuna e Gjilanit', 'Municipality of Gjilan'], ['Institucion tjetër', 'Other institution'],
             ],
         ];
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CaseType;
 use App\Enums\PartyRole;
 use App\Enums\Role;
 use App\Enums\WorkflowStatus;
@@ -67,10 +68,10 @@ it('requires login and a staff role, and 2FA only when two-factor sign-in is on'
 it('bootstraps only cases in scope, with party initials instead of names', function () {
     [$mine, $other] = [basicCourt(0), basicCourt(1)];
     $user = monitorUser([$mine->id]);
-    $case = CourtCase::factory()->create(['court_id' => $mine->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $mine->id]);
     // An invented surname: Faker's pool (used for the monitor's own name) must not collide with it.
     CaseParty::factory()->create(['case_id' => $case->id, 'name' => 'Valbona Testaj']);
-    $hidden = CourtCase::factory()->create(['court_id' => $other->id]);
+    $hidden = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $other->id]);
 
     $response = $this->actingAs($user)->getJson('/m/api/bootstrap')->assertOk();
 
@@ -83,7 +84,7 @@ it('bootstraps only cases in scope, with party initials instead of names', funct
 it('syncs an offline hearing once, even when the request is retried', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
     $party = CaseParty::factory()->create(['case_id' => $case->id]);
     $foreign = CaseParty::factory()->create();
     $payload = hearingPayload($case, ['present_party_ids' => [$party->id, $foreign->id]]);
@@ -108,7 +109,7 @@ it('submits for review and notifies the editors', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
     $editor = userWithRole(Role::Editor);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
 
     $response = $this->actingAs($user)->postJson('/m/api/hearings', hearingPayload($case, ['submit' => true]))->assertCreated();
 
@@ -119,7 +120,7 @@ it('submits for review and notifies the editors', function () {
 it('validates synced hearings like the panel form', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
 
     $this->actingAs($user)
         ->postJson('/m/api/hearings', hearingPayload($case, [
@@ -134,7 +135,7 @@ it('validates synced hearings like the panel form', function () {
 
 it('refuses hearings for cases outside the monitor scope', function () {
     $user = monitorUser([basicCourt(0)->id]);
-    $case = CourtCase::factory()->create(['court_id' => basicCourt(1)->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => basicCourt(1)->id]);
 
     $this->actingAs($user)->postJson('/m/api/hearings', hearingPayload($case))->assertForbidden();
 });
@@ -142,7 +143,7 @@ it('refuses hearings for cases outside the monitor scope', function () {
 it('lists legal entities by role and initials', function () {
     $court = basicCourt();
     $user = monitorUser([$court->id]);
-    $case = CourtCase::factory()->create(['court_id' => $court->id]);
+    $case = CourtCase::factory()->type(CaseType::CriminalGeneral)->create(['court_id' => $court->id]);
     CaseParty::factory()->role(PartyRole::LegalEntity)->create(['case_id' => $case->id, 'name' => '"Dardania Projekt" SH.P.K.']);
 
     $label = $this->actingAs($user)->getJson('/m/api/bootstrap')->json('cases.0.parties.0.label');

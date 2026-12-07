@@ -1,5 +1,15 @@
 # Changelog
 
+### Civil, commercial and administrative forms
+
+- Civil, commercial and administrative cases now work like criminal ones: a short case form, the parties with their roles, a **Stages** timeline with dates and outcomes, and the **Path of the case** at the top of the case page.
+- **Civil and commercial**: the case form asks for the dispute type (a list per kind of case), the basis of liability, the claim value, legal aid and mediation. Stages run from the lawsuit through the preparatory and main hearing, the decision (judgment or ruling, and its kind: partial, on admission, by default…), the appeal and the revision or protection of legality, to enforcement. The appeal decision records the second-instance court.
+- **Administrative**: the case form asks for the respondent institution (a list; monitors can add a missing one) and the procedure before the administration: first-instance decision or silence, reasoned or not, received when, the remedy filed and the second-instance answer. Stages run from the lawsuit in court to the judgment, the appeal, the extraordinary remedy and the execution.
+- **Parties**: plaintiffs and respondents (civil, commercial) or plaintiffs and requesters (administrative), each with a type (natural person, legal person, NGO, institution…) and how they were represented. Gender is asked only for persons.
+- **Hearings** offer the answers that fit the kind of case: hearing types (preparatory, main hearing, decision announcement, second instance; first and further review for administrative cases), delay causes, postponement reasons, phone users and participants (plaintiff, respondent, their representatives…). Prosecutor and plea agreement appear only for criminal cases. The same applies in the monitor app, offline included.
+- New reference lists: **Institutions** and **Dispute types**. The Administrative Court has its Administrative and Fiscal divisions.
+- Existing data is moved automatically: filing dates and decisions become stages, plaintiff and respondent types and representation go to the parties, claim types become dispute types, respondent bodies become institutions. The legacy importer does the same.
+
 ### Two-factor sign-in switched off
 
 - Nobody is asked for a 6-digit code at sign-in any more, in the staff panel, the monitor app or the researcher area. It can be turned back on with `MFA_ENABLED=true` (mandatory for staff, optional for researchers, as before); codes set up earlier are kept for that.

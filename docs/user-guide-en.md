@@ -71,8 +71,11 @@ A case is entered **once**; every hearing is attached to it, so case data is nev
    extended, and is it a complex case. They decide which legal time limit applies (see *Legal
    time limits*).
 5. If a case with the same number already exists in that court, a warning offers to open it
-   instead: avoid duplicates. Civil, administrative and commercial cases have their own details
-   (decision, legal remedy, claim, representation…).
+   instead: avoid duplicates. Civil and commercial cases ask for the dispute type, the basis of
+   liability, the claim value, legal aid and mediation; administrative cases for the respondent
+   institution and the procedure before the administration (first-instance decision or silence,
+   the remedy filed, the second-instance answer). If the institution is missing from the list,
+   add it with **+** next to the box.
 6. Press **Create**. The case starts as a **Draft**. Its kind cannot be changed afterwards; a
    criminal case can still move between the criminal types.
 
@@ -84,9 +87,9 @@ Opening a case shows tabs:
 
 | Tab | What you do there |
 | --- | --- |
-| **Overview** | The case data and its workflow status. On a criminal case it opens with the **Path of the case**: the eight steps from the criminal report to the execution, the step the case stands on, and the exceeded time limit if there is one |
-| **Parties & charges** | Accused persons and legal entities, injured parties, plaintiffs and respondents, with gender, nationality, position, economic status, counsel; and the charges (criminal code article) at each stage |
-| **Stages timeline** | Criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court, with dates and outcomes. Dates out of order are refused with an explanation. On a criminal case the **Legal time limits** sub-tab shows the limit of each phase |
+| **Overview** | The case data and its workflow status. It opens with the **Path of the case**: the steps of its kind of case (eight for criminal cases, from the criminal report to the execution; for civil and commercial cases from the lawsuit to enforcement; for administrative cases from the lawsuit to execution), the step the case stands on, and the exceeded time limit if there is one |
+| **Parties & charges** | Criminal cases: accused persons and legal entities and injured parties, with gender, nationality, position, economic status, counsel, and the charges (criminal code article) at each stage. Civil and commercial cases: plaintiffs and respondents; administrative cases: plaintiffs and requesters — each with a type (natural person, legal person, NGO, institution…), how they were represented, and gender for persons |
+| **Stages timeline** | The stages of the kind of case, with dates and outcomes. Criminal: criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court. Civil and commercial: lawsuit → preparatory hearing → main hearing → decision (judgment or ruling, and its kind) → appeal → revision or protection of legality → enforcement. Administrative: lawsuit → judgment → appeal → extraordinary remedy → execution. An appeal decision records the second-instance court. Dates out of order are refused with an explanation. On a criminal case the **Legal time limits** sub-tab shows the limit of each phase |
 | **Measures & sentences** | Security measures, seizure and confiscation (requested / granted), requested and imposed sentences |
 | **Hearings** | All monitored hearings of the case; add a new one here |
 | **Documents** | Attachments (PDF, JPG, PNG up to 20 MB). Files are private: downloads use links that expire after a few minutes |
@@ -147,7 +150,9 @@ The Code sets no limit for objections to evidence and requests to dismiss the in
    choose the case). Court, judge and prosecutor are filled in from the case.
 2. Answer the questions. Follow-up questions appear only when needed — for example the delay
    minutes and cause only if the hearing started late, the reasons only if it was postponed,
-   who used a phone only if a phone was used.
+   who used a phone only if a phone was used. The lists fit the kind of case: a civil hearing
+   offers the plaintiff, the respondent and their representatives instead of the prosecutor and
+   the defence, and asks nothing about a plea agreement.
 3. The hearing date cannot be in the future.
 4. The form **saves a draft automatically** every 20 seconds and when you are signed out; when
    you come back, the draft is restored.
@@ -287,7 +292,8 @@ Each row opens the case or hearing. The numbers of days are in `config/courtwatc
 
 **Reference data** holds the lists used in the forms (courts, branches, departments, divisions,
 prosecution offices, judges, prosecutors, monitors, applicants, criminal codes and offences,
-categories, nationalities, positions, economic statuses, security measure types).
+categories, nationalities, positions, economic statuses, security measure types, institutions,
+dispute types).
 
 - Each entry has an Albanian and an English name and can be made inactive instead of deleted.
 - **Merge duplicates**: select the duplicates, choose the one to keep; every case and hearing is

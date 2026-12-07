@@ -243,6 +243,30 @@ window.monitorApp = function monitorApp(config) {
             this.draft.case_id = id;
             const current = this.currentCase;
             this.draft.present_party_ids = current ? current.parties.filter((p) => p.present_by_default).map((p) => p.id) : [];
+
+            // Answers of another kind of case are dropped; only criminal cases have a plea agreement.
+            for (const field of ['participants', 'delay_causes', 'postponement_reasons', 'phone_users']) {
+                const allowed = Object.keys(this.opts(field));
+                this.draft[field] = (this.draft[field] || []).filter((value) => allowed.includes(value));
+            }
+            if (this.draft.hearing_type && !Object.keys(this.opts('hearing_types')).includes(this.draft.hearing_type)) {
+                this.draft.hearing_type = '';
+            }
+            if (!this.isCriminal) {
+                this.draft.plea_agreement = null;
+            }
+        },
+
+        // The answers for the chosen case's kind (plaintiff and respondent instead of prosecutor and accused).
+        opts(name) {
+            const category = this.currentCase && this.currentCase.category;
+            const byKind = this.data && this.data.category_options && category ? this.data.category_options[category] : null;
+
+            return (byKind && byKind[name]) || (this.data ? this.data.options[name] : {}) || {};
+        },
+
+        get isCriminal() {
+            return !this.currentCase || !this.currentCase.category || this.currentCase.category === 'criminal';
         },
 
         toggle(field, value) {

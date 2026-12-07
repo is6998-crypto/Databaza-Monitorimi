@@ -2,11 +2,13 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasCategoryOptions;
 use App\Enums\Concerns\HasTranslatedLabel;
 use Filament\Support\Contracts\HasLabel;
 
 enum HearingType: string implements HasLabel
 {
+    use HasCategoryOptions;
     use HasTranslatedLabel;
 
     case Initial = 'initial';
@@ -17,4 +19,18 @@ enum HearingType: string implements HasLabel
     case AppealSession = 'appeal_session';
     case Preparatory = 'preparatory';
     case Other = 'other';
+    case MainHearing = 'main_hearing';
+    case DecisionAnnouncement = 'decision_announcement';
+    case SecondInstance = 'second_instance';
+    case FirstReview = 'first_review';
+    case FurtherReview = 'further_review';
+
+    public static function forCategory(CaseCategory $category): array
+    {
+        return match ($category) {
+            CaseCategory::Criminal => [self::Initial, self::Second, self::MainTrial, self::ClosingArguments, self::JudgmentAnnouncement, self::AppealSession, self::Preparatory, self::Other],
+            CaseCategory::Civil, CaseCategory::Commercial => [self::Preparatory, self::MainHearing, self::DecisionAnnouncement, self::SecondInstance, self::Other],
+            CaseCategory::Administrative => [self::FirstReview, self::FurtherReview, self::JudgmentAnnouncement, self::Other],
+        };
+    }
 }

@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use App\Enums\LegalRemedyType;
-use App\Enums\PlaintiffType;
-use App\Enums\Representation;
-use App\Enums\SecondInstanceOutcome;
+use App\Enums\AdministrativeDecision;
+use App\Enums\AdministrativeRemedy;
+use App\Models\Reference\Institution;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -13,24 +12,20 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Administrative-case specific fields (first/second instance decisions, administrative conflict).
+ * Administrative cases: the respondent institution and the procedure before the administration, which happens
+ * once, before the court case. The court procedure is in the stages, the plaintiff and requester are parties.
  *
  * @property int $case_id
- * @property string|null $first_instance_decision
+ * @property int|null $institution_id
+ * @property AdministrativeDecision|null $first_instance_decision
  * @property Carbon|null $first_instance_decision_date
  * @property bool|null $decision_reasoned
  * @property Carbon|null $decision_received_date
- * @property LegalRemedyType|null $legal_remedy_type
+ * @property AdministrativeRemedy|null $legal_remedy against the first-instance decision, or its silence
  * @property Carbon|null $legal_remedy_date
- * @property SecondInstanceOutcome|null $second_instance_outcome
+ * @property AdministrativeDecision|null $second_instance_outcome
  * @property Carbon|null $second_instance_decision_date
- * @property bool $conflict_filed
- * @property Carbon|null $conflict_filed_date
- * @property PlaintiffType|null $plaintiff_type
- * @property string|null $respondent_body
- * @property Representation|null $representation
- * @property Carbon|null $first_review_date
- * @property Carbon|null $last_review_date
+ * @property-read Institution|null $institution
  */
 class AdministrativeCaseDetail extends Model
 {
@@ -44,20 +39,33 @@ class AdministrativeCaseDetail extends Model
     protected function casts(): array
     {
         return [
+            'first_instance_decision' => AdministrativeDecision::class,
             'first_instance_decision_date' => 'date',
             'decision_reasoned' => 'boolean',
             'decision_received_date' => 'date',
-            'legal_remedy_type' => LegalRemedyType::class,
+            'legal_remedy' => AdministrativeRemedy::class,
             'legal_remedy_date' => 'date',
-            'second_instance_outcome' => SecondInstanceOutcome::class,
+            'second_instance_outcome' => AdministrativeDecision::class,
             'second_instance_decision_date' => 'date',
-            'conflict_filed' => 'boolean',
-            'conflict_filed_date' => 'date',
-            'plaintiff_type' => PlaintiffType::class,
-            'representation' => Representation::class,
-            'first_review_date' => 'date',
-            'last_review_date' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Without a remedy there is no second instance.
+        static::saving(function (self $details): void {
+            if ($details->legal_remedy === AdministrativeRemedy::None) {
+                $details->legal_remedy_date = null;
+                $details->second_instance_outcome = null;
+                $details->second_instance_decision_date = null;
+            }
+
+            if ($details->first_instance_decision === AdministrativeDecision::NoDecision) {
+                $details->first_instance_decision_date = null;
+                $details->decision_reasoned = null;
+                $details->decision_received_date = null;
+            }
+        });
     }
 
     public function getActivitylogOptions(): LogOptions
@@ -71,5 +79,15 @@ class AdministrativeCaseDetail extends Model
     public function case(): BelongsTo
     {
         return $this->belongsTo(CourtCase::class, 'case_id');
+    }
+
+    /**
+     * The respondent body.
+     *
+     * @return BelongsTo<Institution, $this>
+     */
+    public function institution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class);
     }
 }

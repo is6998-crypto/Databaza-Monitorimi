@@ -49,10 +49,10 @@ docker compose -f docker-compose.prod.yml up -d --build   # production stack (do
 
 ## Layout
 
-- `app/Enums` — all enumerations (case category — criminal, civil, administrative, commercial — and case type, workflow status, stage types, hearing options…). Labels come from `lang/*/enums.php`.
+- `app/Enums` — all enumerations (case category — criminal, civil, administrative, commercial — and case type, workflow status, stage types, hearing options…). Labels come from `lang/*/enums.php`. Lists whose answers depend on the kind of case use `Concerns\HasCategoryOptions` (`optionsFor($category)`, `valuesFor($category)`); stages carry their kind in the value prefix (`civil_*`, `admin_*`).
 - `app/Models` — `CourtCase` (table `cases`; `Case` is a PHP keyword), `CaseParty`, `Charge`, `CaseStage`, `Hearing`, `HearingReport` (+ comments), `CaseDeadline`, `Measure`, `Sentence`, details tables, reference models under `app/Models/Reference`.
 - `app/Policies` — server-side authorisation for every model. Never rely on hiding buttons.
-- `app/Services` — `Analytics`, `Search`, `Export`, `Workflow`, `Anonymizer`, `Merge`, `CsvImport`, `Deadlines` (legal time limits: calculator, tracker, notifier; numbers in `config/deadlines.php`), `HearingReportService`, `Reference/CourtStructure` (the courts, branches, chambers and their departments), `Profiles/ProfileStatistics` (judge, prosecutor and monitor profiles).
+- `app/Services` — `Analytics`, `Search`, `Export`, `Workflow`, `Anonymizer`, `Merge`, `CsvImport`, `Deadlines` (legal time limits: calculator, tracker, notifier; numbers in `config/deadlines.php`), `HearingReportService`, `Reference/CourtStructure` (the courts, branches, chambers and their departments), `Reference/DisputeTypes` (the starting list of civil and commercial dispute types), `Profiles/ProfileStatistics` (judge, prosecutor and monitor profiles).
 - `app/Filament/Admin` — staff panel resources/pages/widgets; `app/Filament/Research` — researcher panel.
 - `app/Http/Controllers/Api/V1` — researcher API (anonymized resources only).
 - `app/Livewire/Portal` + `resources/views/portal` — public portal.

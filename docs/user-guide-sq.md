@@ -74,8 +74,11 @@ shkruhen më kurrë përsëri.
    paraburgim, kush e gjykon lëndën (gjyqtar i vetëm apo trup gjykues), a është zgjatur hetimi
    dhe a është rast i ndërlikuar. Nga to varet cili afat ligjor zbatohet (shih *Afatet ligjore*).
 5. Nëse në atë gjykatë ekziston tashmë një lëndë me të njëjtin numër, një paralajmërim ju ofron
-   ta hapni atë: shmangni dublikatat. Lëndët civile, administrative dhe komerciale kanë detajet e
-   tyre (vendimi, mjeti juridik, kërkesa, përfaqësimi…).
+   ta hapni atë: shmangni dublikatat. Lëndët civile dhe komerciale kërkojnë llojin e kontestit,
+   bazën e përgjegjësisë, vlerën e kërkesëpadisë, ndihmën juridike dhe ndërmjetësimin; lëndët
+   administrative institucionin e paditur dhe procedurën para administratës (vendimi i shkallës
+   së parë ose heshtja, mjeti juridik i paraqitur, përgjigjja e shkallës së dytë). Nëse
+   institucioni mungon në listë, shtojeni me **+** pranë fushës.
 6. Shtypni **Krijo**. Lënda fillon si **Draft**. Lloji i saj nuk ndryshon më pas; një lëndë
    penale mund të kalojë ende nga një lloj penal në tjetrin.
 
@@ -87,9 +90,9 @@ Kur hapni një lëndë shihni këto skeda:
 
 | Skeda | Çfarë bëni aty |
 | --- | --- |
-| **Përmbledhje** | Të dhënat e lëndës dhe statusi i saj. Te lëndët penale, në krye qëndron **Rrjedha e lëndës**: tetë hapat nga kallëzimi penal deri te ekzekutimi, me hapin ku ndodhet lënda dhe me afatin e tejkaluar, nëse ka |
-| **Palët dhe akuzat** | Të akuzuarit dhe personat juridikë, palët e dëmtuara, paditësit dhe të paditurit, me gjininë, kombësinë, pozitën, statusin ekonomik, mbrojtjen; dhe akuzat (neni i kodit penal) në secilën fazë |
-| **Rrjedha e fazave** | Kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme, me data dhe rezultate. Datat jashtë radhës refuzohen me shpjegim. Te lëndët penale, nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
+| **Përmbledhje** | Të dhënat e lëndës dhe statusi i saj. Në krye qëndron **Rrjedha e lëndës**: hapat e llojit të lëndës (tetë te lëndët penale, nga kallëzimi penal deri te ekzekutimi; te lëndët civile dhe komerciale nga padia deri te zbatimi; te lëndët administrative nga padia deri te ekzekutimi), me hapin ku ndodhet lënda dhe me afatin e tejkaluar, nëse ka |
+| **Palët dhe akuzat** | Lëndët penale: të akuzuarit dhe personat juridikë dhe palët e dëmtuara, me gjininë, kombësinë, pozitën, statusin ekonomik, mbrojtjen, dhe akuzat (neni i kodit penal) në secilën fazë. Lëndët civile dhe komerciale: paditësit dhe të paditurit; lëndët administrative: paditësit dhe parashtruesit e kërkesës — secili me llojin (person fizik, person juridik, OJQ, institucion…), përfaqësimin dhe gjininë kur është person |
+| **Rrjedha e fazave** | Fazat e llojit të lëndës, me data dhe rezultate. Penale: kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme. Civile dhe komerciale: padia → seanca përgatitore → shqyrtimi kryesor → vendimi (aktgjykim ose aktvendim, dhe lloji i tij) → ankesa → revizioni ose mbrojtja e ligjshmërisë → zbatimi. Administrative: padia → aktgjykimi → ankesa → mjeti i jashtëzakonshëm juridik → ekzekutimi. Vendimi për ankesën shënon gjykatën e shkallës së dytë. Datat jashtë radhës refuzohen me shpjegim. Te lëndët penale, nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
 | **Masat dhe dënimet** | Masat e sigurisë, sekuestrimi dhe konfiskimi (të kërkuara / të aprovuara), dënimet e kërkuara dhe të shqiptuara |
 | **Seancat** | Të gjitha seancat e monitoruara të lëndës; këtu shtoni një të re (**Krijo seancë**) |
 | **Dokumentet** | Shtojcat (PDF, JPG, PNG deri në 20 MB). Skedarët janë privatë: shkarkimi bëhet me lidhje që skadojnë pas pak minutash |
@@ -150,7 +153,9 @@ Për kundërshtimin e provave dhe kërkesat për hedhjen e aktakuzës Kodi nuk c
    zgjidhni lëndën). Gjykata, gjyqtari dhe prokurori plotësohen nga lënda.
 2. Përgjigjuni pyetjeve. Pyetjet vijuese shfaqen vetëm kur duhen — për shembull minutat dhe
    shkaku i vonesës vetëm nëse seanca filloi me vonesë, arsyet vetëm nëse u shty, kush përdori
-   telefonin vetëm nëse u përdor telefon.
+   telefonin vetëm nëse u përdor telefon. Listat i përshtaten llojit të lëndës: një seancë civile
+   ofron paditësin, të paditurin dhe përfaqësuesit e tyre në vend të prokurorit dhe mbrojtjes, dhe
+   nuk pyet për marrëveshjen për pranimin e fajësisë.
 3. Data e seancës nuk mund të jetë në të ardhmen.
 4. Formulari **ruan automatikisht një draft** çdo 20 sekonda dhe kur çkyçeni; kur ktheheni,
    drafti rikthehet.
@@ -293,7 +298,7 @@ për të bërë) dhe një listë poshtë:
 **Të dhënat referuese** përmbajnë listat që përdoren në formularë (gjykatat, degët,
 departamentet, divizionet, prokuroritë, gjyqtarët, prokurorët, monitoruesit, parashtruesit,
 kodet dhe veprat penale, kategoritë, kombësitë, pozitat, gjendjet ekonomike, llojet e masave të
-sigurisë).
+sigurisë, institucionet, llojet e kontestit).
 
 - Çdo element ka emër në shqip dhe në anglisht dhe mund të bëhet joaktiv në vend që të fshihet.
 - **Bashko dublikatat**: zgjidhni dublikatat dhe atë që mbetet; çdo lëndë dhe seancë kalon te ai,

@@ -98,11 +98,12 @@ it('offers the departments and divisions of the kind of case', function () {
         ->fillForm(['department_id' => coded(Department::class, 'GEN')])
         ->assertFormFieldExists('division_id', fn (Select $field): bool => optionIds($field) === [division('Divizioni Civil')]);
 
-    // The departments for administrative and commercial matters no longer exist: nothing to choose.
+    // The departments for administrative and commercial matters no longer exist; the administrative court has
+    // its Administrative and Fiscal divisions directly.
     caseForm(CaseCategory::Administrative)
         ->fillForm(['court_id' => coded(Court::class, 'GJAD')])
         ->assertFormFieldHidden('department_id')
-        ->assertFormFieldHidden('division_id');
+        ->assertFormFieldExists('division_id', fn (Select $field): bool => optionIds($field) === sorted([division('Divizioni Administrativ'), division('Divizioni Fiskal')]));
 });
 
 it('refuses a court, department or division of another kind of case', function () {

@@ -82,6 +82,8 @@ class CourtStructure
         'Divizioni Civil' => 'Građanski odsek',
         'Divizioni Penal' => 'Krivični odsek',
         'Divizioni për Kundërvajtje' => 'Prekršajni odsek',
+        'Divizioni Administrativ' => 'Upravni odsek',
+        'Divizioni Fiskal' => 'Fiskalni odsek',
     ];
 
     /**
@@ -124,6 +126,17 @@ class CourtStructure
         // Kept for older cases: these matters are now heard by the Commercial Court and the Administrative Court.
         'COM' => ['Departamenti për Çështje Ekonomike', 'Department for Commercial Matters', [CaseCategory::Commercial], []],
         'ADM' => ['Departamenti për Çështje Administrative', 'Department for Administrative Matters', [CaseCategory::Administrative], []],
+    ];
+
+    /**
+     * Divisions outside any department: the Administrative Court has no departments, only these two divisions
+     * (the old platform's "Divizioni" list for administrative cases).
+     *
+     * @var list<array{0: string, 1: string, 2: list<CaseCategory>}>
+     */
+    private const DIVISIONS_WITHOUT_DEPARTMENT = [
+        ['Divizioni Administrativ', 'Administrative Division', [CaseCategory::Administrative]],
+        ['Divizioni Fiskal', 'Fiscal Division', [CaseCategory::Administrative]],
     ];
 
     /** Departments that no longer exist: created inactive, so new cases cannot choose them; older cases keep them. */
@@ -201,6 +214,11 @@ class CourtStructure
             }
 
             $departments[$code] = $department;
+        }
+
+        foreach (self::DIVISIONS_WITHOUT_DEPARTMENT as [$divisionSq, $divisionEn, $divisionCategories]) {
+            $division = $this->upsert(Division::class, ['department_id' => null, 'name_sq' => $divisionSq], ['name_en' => $divisionEn, 'name_sr' => self::NAMES_SR[$divisionSq]]);
+            $this->assignCategories($division, $divisionCategories);
         }
 
         return $departments;

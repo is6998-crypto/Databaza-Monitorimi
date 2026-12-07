@@ -66,6 +66,14 @@ return [
         'singular' => 'Vrsta mere obezbeđenja',
         'plural' => 'Vrste mera obezbeđenja',
     ],
+    'institutions' => [
+        'singular' => 'Institucija',
+        'plural' => 'Institucije',
+    ],
+    'dispute_types' => [
+        'singular' => 'Vrsta spora',
+        'plural' => 'Vrste sporova',
+    ],
     'fields' => [
         'case_categories' => 'Vrste predmeta',
         'every_category' => 'Sve',

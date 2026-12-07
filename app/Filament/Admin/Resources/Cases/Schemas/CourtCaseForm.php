@@ -2,15 +2,12 @@
 
 namespace App\Filament\Admin\Resources\Cases\Schemas;
 
+use App\Enums\AdministrativeDecision;
+use App\Enums\AdministrativeRemedy;
 use App\Enums\CaseCategory;
 use App\Enums\CasePriority;
 use App\Enums\CaseType;
-use App\Enums\CivilOutcome;
-use App\Enums\ClaimType;
-use App\Enums\LegalRemedyType;
-use App\Enums\PlaintiffType;
-use App\Enums\Representation;
-use App\Enums\SecondInstanceOutcome;
+use App\Enums\CivilLiability;
 use App\Enums\TrialBench;
 use App\Filament\Admin\Resources\Cases\CourtCaseResource;
 use App\Filament\Admin\Resources\Cases\Pages\KnowsCaseCategory;
@@ -19,7 +16,9 @@ use App\Models\CourtCase;
 use App\Models\Reference\Court;
 use App\Models\Reference\CourtBranch;
 use App\Models\Reference\Department;
+use App\Models\Reference\DisputeType;
 use App\Models\Reference\Division;
+use App\Models\Reference\Institution;
 use App\Models\Reference\Judge;
 use App\Models\Reference\Monitor;
 use App\Models\Reference\ProsecutionOffice;
@@ -33,7 +32,9 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -344,48 +345,83 @@ class CourtCaseForm
 
     protected static function administrativeDetails(): Section
     {
+        $silent = fn (Get $get): bool => $get('first_instance_decision') === AdministrativeDecision::NoDecision->value;
+        $remedy = fn (Get $get): ?AdministrativeRemedy => AdministrativeRemedy::tryFrom((string) $get('legal_remedy'));
+
         return Section::make(__('cases.sections.administrative'))
             ->relationship('administrativeDetails')
             ->visible(fn (Get $get, mixed $livewire): bool => static::category($get, $livewire) === CaseCategory::Administrative)
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
-                Textarea::make('first_instance_decision')->label(__('cases.admin.first_instance_decision'))->rows(2)->columnSpanFull(),
-                DatePicker::make('first_instance_decision_date')->label(__('cases.admin.first_instance_decision_date')),
-                ToggleButtons::make('decision_reasoned')->label(__('cases.admin.decision_reasoned'))->boolean(__('app.yes'), __('app.no'))->inline()->grouped(),
-                DatePicker::make('decision_received_date')->label(__('cases.admin.decision_received_date'))->afterOrEqual('first_instance_decision_date'),
-                Select::make('legal_remedy_type')->label(__('cases.admin.legal_remedy_type'))->options(LegalRemedyType::options())->live(),
-                DatePicker::make('legal_remedy_date')->label(__('cases.admin.legal_remedy_date'))
-                    ->visible(fn (Get $get): bool => filled($get('legal_remedy_type')) && $get('legal_remedy_type') !== LegalRemedyType::None->value),
-                Select::make('second_instance_outcome')->label(__('cases.admin.second_instance_outcome'))->options(SecondInstanceOutcome::options()),
-                DatePicker::make('second_instance_decision_date')->label(__('cases.admin.second_instance_decision_date'))->afterOrEqual('first_instance_decision_date'),
-                ToggleButtons::make('conflict_filed')->label(__('cases.admin.conflict_filed'))->boolean(__('app.yes'), __('app.no'))->inline()->grouped()->default(false)->live(),
-                DatePicker::make('conflict_filed_date')->label(__('cases.admin.conflict_filed_date'))->visible(fn (Get $get): bool => (bool) $get('conflict_filed')),
-                Select::make('plaintiff_type')->label(__('cases.admin.plaintiff_type'))->options(PlaintiffType::options()),
-                TextInput::make('respondent_body')->label(__('cases.admin.respondent_body'))->maxLength(255),
-                Select::make('representation')->label(__('cases.admin.representation'))->options(Representation::options()),
-                DatePicker::make('first_review_date')->label(__('cases.admin.first_review_date')),
-                DatePicker::make('last_review_date')->label(__('cases.admin.last_review_date'))->afterOrEqual('first_review_date'),
+                RefSelect::make('institution_id', Institution::class)
+                    ->label(__('cases.admin.institution'))
+                    ->helperText(__('cases.admin.institution_help'))
+                    ->createOptionForm(fn (): ?array => Gate::allows('create', Institution::class) ? [
+                        TextInput::make('name_sq')->label(__('reference.fields.name_sq'))->required()->maxLength(255),
+                        TextInput::make('name_en')->label(__('reference.fields.name_en'))->maxLength(255),
+                        TextInput::make('name_sr')->label(__('reference.fields.name_sr'))->maxLength(255),
+                    ] : null)
+                    ->createOptionUsing(function (array $data): int {
+                        Gate::authorize('create', Institution::class);
+
+                        return (int) Institution::query()->create([...$data, 'is_active' => true])->getKey();
+                    })
+                    ->columnSpanFull(),
+                // The procedure before the administration happens once, before the lawsuit; the court procedure is in the stages.
+                Fieldset::make(__('cases.admin.procedure'))
+                    ->columns(['default' => 1, 'md' => 2])
+                    ->columnSpanFull()
+                    ->schema([
+                        Text::make(__('cases.admin.procedure_help'))->color('gray')->columnSpanFull(),
+                        Select::make('first_instance_decision')
+                            ->label(__('cases.admin.first_instance_decision'))
+                            ->options(AdministrativeDecision::firstInstanceOptions())
+                            ->live()
+                            ->columnSpanFull(),
+                        DatePicker::make('first_instance_decision_date')->label(__('cases.admin.first_instance_decision_date'))->hidden($silent),
+                        ToggleButtons::make('decision_reasoned')->label(__('cases.admin.decision_reasoned'))->boolean(__('app.yes'), __('app.no'))->inline()->grouped()->hidden($silent),
+                        DatePicker::make('decision_received_date')->label(__('cases.admin.decision_received_date'))->afterOrEqual('first_instance_decision_date')->hidden($silent),
+                        ToggleButtons::make('legal_remedy')
+                            ->label(__('cases.admin.legal_remedy'))
+                            ->helperText(__('cases.admin.legal_remedy_help'))
+                            ->options(AdministrativeRemedy::options())
+                            ->inline()
+                            ->live()
+                            ->columnSpanFull(),
+                        DatePicker::make('legal_remedy_date')
+                            ->label(__('cases.admin.legal_remedy_date'))
+                            ->afterOrEqual('first_instance_decision_date')
+                            ->visible(fn (Get $get): bool => in_array($remedy($get), [AdministrativeRemedy::Appeal, AdministrativeRemedy::Objection], true)),
+                        Select::make('second_instance_outcome')
+                            ->label(__('cases.admin.second_instance_outcome'))
+                            ->options(AdministrativeDecision::options())
+                            ->visible(fn (Get $get): bool => $remedy($get) !== AdministrativeRemedy::None),
+                        DatePicker::make('second_instance_decision_date')
+                            ->label(__('cases.admin.second_instance_decision_date'))
+                            ->afterOrEqual('legal_remedy_date')
+                            ->visible(fn (Get $get): bool => $remedy($get) !== AdministrativeRemedy::None),
+                    ]),
             ]);
     }
 
     protected static function civilDetails(): Section
     {
-        // Civil and commercial cases share the civil details table.
+        // Civil and commercial cases share the civil details table; each kind has its own dispute types.
         return Section::make(fn (Get $get, mixed $livewire): string => static::category($get, $livewire) === CaseCategory::Commercial ? __('cases.sections.commercial') : __('cases.sections.civil'))
             ->relationship('civilDetails')
             ->visible(fn (Get $get, mixed $livewire): bool => in_array(static::category($get, $livewire), [CaseCategory::Civil, CaseCategory::Commercial], true))
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
-                Select::make('claim_type')->label(__('cases.civil.claim_type'))->options(ClaimType::options()),
+                RefSelect::make('dispute_type_id', DisputeType::class, fn (Builder $query, Get $get, Select $component) => DisputeType::hearingCategory($query, static::pageCategory($component->getLivewire())))
+                    ->label(__('cases.civil.dispute_type'))
+                    ->helperText(fn (): ?string => Gate::allows('update', new DisputeType) ? __('cases.civil.dispute_type_help') : null),
+                ToggleButtons::make('liability')
+                    ->label(__('cases.civil.liability'))
+                    ->options(CivilLiability::options())
+                    ->inline(),
                 TextInput::make('claim_value_eur')->label(__('cases.civil.claim_value_eur'))->numeric()->minValue(0)->prefix('€'),
-                DatePicker::make('filed_date')->label(__('cases.civil.filed_date')),
-                Select::make('plaintiff_type')->label(__('cases.civil.plaintiff_type'))->options(PlaintiffType::options()),
-                Select::make('respondent_type')->label(__('cases.civil.respondent_type'))->options(PlaintiffType::options()),
-                Select::make('representation')->label(__('cases.civil.representation'))->options(Representation::options()),
                 ToggleButtons::make('legal_aid')->label(__('cases.civil.legal_aid'))->boolean(__('app.yes'), __('app.no'))->inline()->grouped(),
                 ToggleButtons::make('mediation_attempted')->label(__('cases.civil.mediation_attempted'))->boolean(__('app.yes'), __('app.no'))->inline()->grouped(),
-                Select::make('outcome')->label(__('cases.civil.outcome'))->options(CivilOutcome::options()),
-                DatePicker::make('decision_date')->label(__('cases.civil.decision_date'))->afterOrEqual('filed_date'),
             ]);
     }
 }

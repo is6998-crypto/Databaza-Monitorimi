@@ -66,6 +66,14 @@ return [
         'singular' => 'Security measure type',
         'plural' => 'Security measure types',
     ],
+    'institutions' => [
+        'singular' => 'Institution',
+        'plural' => 'Institutions',
+    ],
+    'dispute_types' => [
+        'singular' => 'Dispute type',
+        'plural' => 'Dispute types',
+    ],
     'fields' => [
         'case_categories' => 'Kinds of case',
         'every_category' => 'All',

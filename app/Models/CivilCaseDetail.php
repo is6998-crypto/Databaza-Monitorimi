@@ -2,30 +2,24 @@
 
 namespace App\Models;
 
-use App\Enums\CivilOutcome;
-use App\Enums\ClaimType;
-use App\Enums\PlaintiffType;
-use App\Enums\Representation;
+use App\Enums\CivilLiability;
+use App\Models\Reference\DisputeType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Civil- and economic-case specific fields.
+ * Civil and commercial cases: what the dispute is about and what is claimed. The lawsuit, the decision and the
+ * remedies are stages; the plaintiffs and respondents are parties.
  *
  * @property int $case_id
- * @property ClaimType|null $claim_type
+ * @property CivilLiability|null $liability
+ * @property int|null $dispute_type_id
  * @property string|null $claim_value_eur
- * @property Carbon|null $filed_date
- * @property PlaintiffType|null $plaintiff_type
- * @property PlaintiffType|null $respondent_type
- * @property Representation|null $representation
  * @property bool|null $legal_aid
  * @property bool|null $mediation_attempted
- * @property CivilOutcome|null $outcome
- * @property Carbon|null $decision_date
+ * @property-read DisputeType|null $disputeType
  */
 class CivilCaseDetail extends Model
 {
@@ -39,16 +33,10 @@ class CivilCaseDetail extends Model
     protected function casts(): array
     {
         return [
-            'claim_type' => ClaimType::class,
+            'liability' => CivilLiability::class,
             'claim_value_eur' => 'decimal:2',
-            'filed_date' => 'date',
-            'plaintiff_type' => PlaintiffType::class,
-            'respondent_type' => PlaintiffType::class,
-            'representation' => Representation::class,
             'legal_aid' => 'boolean',
             'mediation_attempted' => 'boolean',
-            'outcome' => CivilOutcome::class,
-            'decision_date' => 'date',
         ];
     }
 
@@ -63,5 +51,13 @@ class CivilCaseDetail extends Model
     public function case(): BelongsTo
     {
         return $this->belongsTo(CourtCase::class, 'case_id');
+    }
+
+    /**
+     * @return BelongsTo<DisputeType, $this>
+     */
+    public function disputeType(): BelongsTo
+    {
+        return $this->belongsTo(DisputeType::class);
     }
 }

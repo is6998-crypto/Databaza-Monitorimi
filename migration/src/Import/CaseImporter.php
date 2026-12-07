@@ -2,24 +2,22 @@
 
 namespace Migration\Import;
 
+use App\Enums\AdministrativeDecision;
+use App\Enums\AdministrativeRemedy;
 use App\Enums\Appellant;
 use App\Enums\CaseType;
-use App\Enums\CivilOutcome;
-use App\Enums\ClaimType;
 use App\Enums\CounselType;
 use App\Enums\DelayCause;
 use App\Enums\Gender;
 use App\Enums\HearingType;
-use App\Enums\LegalRemedyType;
 use App\Enums\MeasureKind;
 use App\Enums\Participant;
 use App\Enums\PartyRole;
+use App\Enums\PartyType;
 use App\Enums\PhoneUser;
-use App\Enums\PlaintiffType;
 use App\Enums\PostponementReason;
 use App\Enums\Recording;
 use App\Enums\Representation;
-use App\Enums\SecondInstanceOutcome;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\Venue;
@@ -33,7 +31,9 @@ use App\Models\CourtCase;
 use App\Models\Hearing;
 use App\Models\Measure;
 use App\Models\Reference\DefendantPosition;
+use App\Models\Reference\DisputeType;
 use App\Models\Reference\EconomicStatus;
+use App\Models\Reference\Institution;
 use App\Models\Reference\Nationality;
 use App\Models\Reference\ReferenceModel;
 use App\Models\Reference\SecurityMeasureType;
@@ -225,8 +225,15 @@ final class CaseImporter
             $this->sentences($module, $case, $main, $row, $stats);
             $this->measures($case, $main, $row, $stats);
         } else {
-            $present[] = $this->party($module, $case, $row, 'plaintiff_name', PartyRole::Plaintiff, $stats);
-            $present[] = $this->party($module, $case, $row, 'respondent_name', PartyRole::Respondent, $stats);
+            // The legacy forms had one representation per case: it goes to the plaintiff, and in a civil or
+            // commercial case to the respondent as well (an administrative respondent is the institution).
+            $representation = $row->enum('representation', Representation::class);
+            $represented = ['representation' => $representation === null ? null : [$representation->value]];
+            $present[] = $this->party($module, $case, $row, 'plaintiff_name', PartyRole::Plaintiff, $stats, attributes: ['party_type' => $row->enum('plaintiff_type', PartyType::class), ...$represented]);
+
+            if ($module->caseType !== CaseType::Administrative) {
+                $present[] = $this->party($module, $case, $row, 'respondent_name', PartyRole::Respondent, $stats, attributes: ['party_type' => $row->enum('respondent_type', PartyType::class), ...$represented]);
+            }
         }
 
         $hearing = $this->hearing($module, $case, $row, array_values(array_filter($present)), $stats);
@@ -242,10 +249,13 @@ final class CaseImporter
         }
     }
 
-    private function party(ModuleConfig $module, CourtCase $case, LegacyRow $row, string $nameField, PartyRole $role, ModuleStats $stats, bool $details = false): ?CaseParty
+    /**
+     * @param  array<string, mixed>  $attributes  values read elsewhere (the type and representation of a civil party)
+     */
+    private function party(ModuleConfig $module, CourtCase $case, LegacyRow $row, string $nameField, PartyRole $role, ModuleStats $stats, bool $details = false, array $attributes = []): ?CaseParty
     {
         $name = $row->text($nameField, 255);
-        $attributes = $details ? $this->partyAttributes($row) : [];
+        $attributes = $details ? $this->partyAttributes($row) : $attributes;
 
         if ($name === null && array_filter($attributes, fn (mixed $value): bool => $value !== null) === [] && ! ($details && ($row->has('article') || $row->has('offence')))) {
             return null;
@@ -603,21 +613,20 @@ final class CaseImporter
         $bool = fn (string $field): ?bool => $this->pick($rows, $field, fn (string $raw, LegacyRow $row): ?bool => $row->bool($field), fn (bool $value): string => $value ? '1' : '0');
 
         if (in_array($module->caseType, [CaseType::Civil, CaseType::Economic], true)) {
+            // The filing date and the decision are stages now; the plaintiff and respondent types are on the parties.
+            $outcome = $this->pick($rows, 'civil_outcome', fn (string $raw, LegacyRow $row): ?StageOutcome => $this->pending($raw) ? null : $row->enum('civil_outcome', StageOutcome::class, 'stage_outcome.civil_decision_announced'), fn (StageOutcome $outcome): string => $outcome->value);
+            $this->addStage($case, StageType::CivilLawsuitFiled, $date('filed_date'), null, $stats);
+            $this->addStage($case, StageType::CivilDecisionAnnounced, $date('decision_date'), $outcome, $stats);
+
             if ($case->civilDetails()->exists()) {
                 return;
             }
 
             $values = [
-                'claim_type' => $enum('claim_type', ClaimType::class),
+                'dispute_type_id' => $this->pick($rows, 'claim_type', fn (string $raw, LegacyRow $row): ?int => $this->disputeType($row)),
                 'claim_value_eur' => $this->pick($rows, 'claim_value', fn (string $raw, LegacyRow $row): ?float => $row->amount('claim_value'), fn (float $value): string => (string) $value),
-                'filed_date' => $date('filed_date'),
-                'plaintiff_type' => $enum('plaintiff_type', PlaintiffType::class),
-                'respondent_type' => $enum('respondent_type', PlaintiffType::class),
-                'representation' => $enum('representation', Representation::class),
                 'legal_aid' => $bool('legal_aid'),
                 'mediation_attempted' => $bool('mediation_attempted'),
-                'outcome' => $enum('civil_outcome', CivilOutcome::class),
-                'decision_date' => $date('decision_date'),
             ];
 
             if (array_filter($values, fn (mixed $value): bool => $value !== null) !== []) {
@@ -628,32 +637,101 @@ final class CaseImporter
             return;
         }
 
-        if ($module->caseType !== CaseType::Administrative || $case->administrativeDetails()->exists()) {
+        if ($module->caseType !== CaseType::Administrative) {
             return;
         }
 
+        // The administrative conflict is the lawsuit in court. The review dates are read from the hearings.
+        $this->addStage($case, StageType::AdminLawsuitFiled, $date('conflict_filed_date'), null, $stats);
+
+        if ($case->administrativeDetails()->exists()) {
+            return;
+        }
+
+        $remedyRaw = $this->pick($rows, 'legal_remedy_type', fn (string $raw, LegacyRow $row): string => $raw);
+        $decision = $this->pick($rows, 'first_instance_decision', fn (string $raw, LegacyRow $row): ?AdministrativeDecision => $this->administrativeDecision($raw) ?? $row->enum('first_instance_decision', AdministrativeDecision::class), fn (AdministrativeDecision $decision): string => $decision->value);
+
+        // A remedy against the silence of the administration means there was no first-instance decision.
+        if ($decision === null && $remedyRaw !== null && str_contains(Text::key($remedyRaw), 'heshtj')) {
+            $decision = AdministrativeDecision::NoDecision;
+        }
+
         $values = [
-            'first_instance_decision' => $this->pick($rows, 'first_instance_decision', fn (string $raw, LegacyRow $row): ?string => $row->text('first_instance_decision', 5000)),
+            'institution_id' => $this->pick($rows, 'respondent_body', fn (string $raw, LegacyRow $row): ?int => $this->listValue($row, 'respondent_body', Institution::class)),
+            'first_instance_decision' => $decision,
             'first_instance_decision_date' => $date('first_instance_decision_date'),
             'decision_reasoned' => $bool('decision_reasoned'),
             'decision_received_date' => $date('decision_received_date'),
-            'legal_remedy_type' => $enum('legal_remedy_type', LegalRemedyType::class),
+            'legal_remedy' => $enum('legal_remedy_type', AdministrativeRemedy::class),
             'legal_remedy_date' => $date('legal_remedy_date'),
-            'second_instance_outcome' => $enum('second_instance_outcome', SecondInstanceOutcome::class),
+            'second_instance_outcome' => $enum('second_instance_outcome', AdministrativeDecision::class),
             'second_instance_decision_date' => $date('second_instance_decision_date'),
-            'conflict_filed' => $bool('conflict_filed'),
-            'conflict_filed_date' => $date('conflict_filed_date'),
-            'plaintiff_type' => $enum('plaintiff_type', PlaintiffType::class),
-            'respondent_body' => $this->pick($rows, 'respondent_body', fn (string $raw, LegacyRow $row): ?string => $row->text('respondent_body', 255)),
-            'representation' => $enum('representation', Representation::class),
-            'first_review_date' => $date('first_review_date'),
-            'last_review_date' => $date('last_review_date'),
         ];
 
         if (array_filter($values, fn (mixed $value): bool => $value !== null) !== []) {
-            AdministrativeCaseDetail::query()->create(['case_id' => $case->id, ...$values, 'conflict_filed' => $values['conflict_filed'] ?? false]);
+            AdministrativeCaseDetail::query()->create(['case_id' => $case->id, ...$values]);
             $stats->created('details');
         }
+    }
+
+    /**
+     * A stage read from the case details, added once.
+     */
+    private function addStage(CourtCase $case, StageType $stage, ?string $date, ?StageOutcome $outcome, ModuleStats $stats): void
+    {
+        if (($date === null && $outcome === null) || $case->stages()->where('stage', $stage->value)->exists()) {
+            return;
+        }
+
+        CaseStage::query()->create(['case_id' => $case->id, 'stage' => $stage, 'date' => $date, 'outcome' => $outcome, 'is_direct_indictment' => false]);
+        $stats->created('stages');
+    }
+
+    /**
+     * "Still in progress" is no outcome.
+     */
+    private function pending(string $raw): bool
+    {
+        $pending = array_map(fn (mixed $value): string => Text::key((string) $value), (array) config('legacy.values.pending', []));
+
+        return in_array(Text::key($raw), $pending, true);
+    }
+
+    /**
+     * The legacy claim type: a listed spelling gives the dispute type's code, otherwise its name is looked up
+     * (and an unknown one is added, inactive, for review).
+     */
+    private function disputeType(LegacyRow $row): ?int
+    {
+        $raw = $row->raw('claim_type');
+        $codes = [];
+
+        foreach ((array) config('legacy.values.dispute_type', []) as $spelling => $code) {
+            $codes[Text::key((string) $spelling)] = (string) $code;
+        }
+
+        $code = $codes[Text::key($raw)] ?? null;
+        $id = $code === null ? null : DisputeType::query()->where('code', $code)->value('id');
+
+        return $id !== null ? (int) $id : $this->listValue($row, 'claim_type', DisputeType::class);
+    }
+
+    /**
+     * The legacy first-instance decision was free text: read the usual wordings ("Refuzim i kërkesës", "Aprovohet
+     * pjesërisht", "Heshtje e administratës"); anything else goes to review.
+     */
+    private function administrativeDecision(string $raw): ?AdministrativeDecision
+    {
+        $text = Text::key($raw);
+
+        return match (true) {
+            str_contains($text, 'pjes') => AdministrativeDecision::PartiallyApproved,
+            str_starts_with($text, 'aprov'), str_starts_with($text, 'miratim') => AdministrativeDecision::Approved,
+            str_starts_with($text, 'refuz') => AdministrativeDecision::Rejected,
+            str_starts_with($text, 'anul') => AdministrativeDecision::Annulled,
+            str_contains($text, 'heshtj'), str_starts_with($text, 'pa vendim') => AdministrativeDecision::NoDecision,
+            default => null,
+        };
     }
 
     // ---------------------------------------------------------------- helpers

@@ -2,35 +2,38 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AdministrativeDecision;
+use App\Enums\AdministrativeRemedy;
 use App\Enums\Appellant;
+use App\Enums\CaseCategory;
 use App\Enums\CasePriority;
 use App\Enums\CaseType;
 use App\Enums\ChargeStage;
-use App\Enums\CivilOutcome;
-use App\Enums\ClaimType;
+use App\Enums\CivilLiability;
 use App\Enums\CounselType;
 use App\Enums\CourtLevel;
+use App\Enums\DecisionForm;
+use App\Enums\DecisionKind;
 use App\Enums\DelayCause;
 use App\Enums\Gender;
 use App\Enums\HearingType;
 use App\Enums\Instance;
-use App\Enums\LegalRemedyType;
 use App\Enums\MeasureKind;
 use App\Enums\Participant;
 use App\Enums\PartyRole;
+use App\Enums\PartyType;
 use App\Enums\PhoneUser;
-use App\Enums\PlaintiffType;
 use App\Enums\PostponementReason;
 use App\Enums\Recording;
 use App\Enums\Representation;
 use App\Enums\Role;
-use App\Enums\SecondInstanceOutcome;
 use App\Enums\SentenceKind;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\TrialBench;
 use App\Enums\Venue;
 use App\Enums\WorkflowStatus;
+use App\Filament\Admin\Resources\Cases\RelationManagers\StagesRelationManager;
 use App\Models\AdministrativeCaseDetail;
 use App\Models\CaseParty;
 use App\Models\CaseStage;
@@ -45,7 +48,9 @@ use App\Models\Reference\Court;
 use App\Models\Reference\CriminalOffence;
 use App\Models\Reference\DefendantPosition;
 use App\Models\Reference\Department;
+use App\Models\Reference\DisputeType;
 use App\Models\Reference\EconomicStatus;
+use App\Models\Reference\Institution;
 use App\Models\Reference\Judge;
 use App\Models\Reference\Monitor;
 use App\Models\Reference\Nationality;
@@ -354,20 +359,71 @@ class DemoCasesSeeder extends Seeder
             return $accused;
         }
 
-        $gender = $this->faker->randomElement([Gender::Male, Gender::Female, Gender::LegalPerson]);
-        $case->parties()->create([
-            'role' => PartyRole::Plaintiff,
-            'name' => $gender === Gender::LegalPerson ? $this->kosovo->kosovoCompany() : $this->kosovo->kosovoName($gender->value),
-            'gender' => $gender,
-            'nationality_id' => $albanian,
-        ]);
-        $case->parties()->create([
-            'role' => PartyRole::Respondent,
-            'name' => $type === CaseType::Administrative ? $this->faker->randomElement(['Ministria e Brendshme (demo)', 'Komuna e Prishtinës (demo)', 'Agjencia Kadastrale (demo)', 'Ministria e Arsimit (demo)']) : $this->kosovo->kosovoCompany(),
-            'gender' => Gender::LegalPerson,
-        ]);
+        // Civil, commercial and administrative parties: a type and a representation each; commercial parties are
+        // mostly companies, the respondent in an administrative case is an institution on the case form.
+        $parties = collect();
+        $category = $type->category();
+        $party = function (PartyRole $role, PartyType $partyType) use ($case, $albanian, $parties): void {
+            $gender = $partyType->isPerson() ? $this->faker->randomElement([Gender::Male, Gender::Male, Gender::Female]) : null;
+            $parties->push($case->parties()->create([
+                'role' => $role,
+                'party_type' => $partyType,
+                'name' => $gender !== null ? $this->kosovo->kosovoName($gender->value) : $this->kosovo->kosovoCompany(),
+                'gender' => $gender,
+                'nationality_id' => $gender !== null ? $albanian : null,
+                'representation' => $this->faker->randomElement([[Representation::Lawyer->value], [Representation::Lawyer->value], [Representation::Self->value], [Representation::Authorised->value], [Representation::Self->value, Representation::Lawyer->value]]),
+            ]));
+        };
+        $pickType = fn (PartyRole $role): PartyType => $category === CaseCategory::Commercial
+            ? $this->faker->randomElement([PartyType::LegalPerson, PartyType::LegalPerson, PartyType::LegalPerson, PartyType::NaturalPerson])
+            : $this->faker->randomElement(array_merge(array_fill(0, 4, PartyType::NaturalPerson), array_values(array_filter(PartyType::forRole($role, $category), fn (PartyType $type): bool => $type !== PartyType::Other))));
 
-        return $accused;
+        foreach (range(1, $this->faker->boolean(20) ? 2 : 1) as $n) {
+            $party(PartyRole::Plaintiff, $pickType(PartyRole::Plaintiff));
+        }
+
+        if ($category === CaseCategory::Administrative) {
+            if ($this->faker->boolean(25)) {
+                $party(PartyRole::Requester, $this->faker->randomElement(PartyType::forRole(PartyRole::Requester, $category)));
+            }
+        } else {
+            $party(PartyRole::Respondent, $pickType(PartyRole::Respondent));
+        }
+
+        return $parties;
+    }
+
+    /**
+     * A chronological timeline of stages for a civil, commercial or administrative case that stops before today.
+     *
+     * @param  list<array{0: StageType, 1: int, 2: int, 3?: array<string, mixed>, 4?: int}>  $steps  [stage, min days, max days, extra values, chance in %]
+     * @return array<string, Carbon>
+     */
+    private function seedStageTimeline(CourtCase $case, Carbon $start, array $steps): array
+    {
+        $timeline = [];
+        $cursor = $start->copy();
+
+        foreach ($steps as $step) {
+            [$stage, $min, $max] = $step;
+
+            // A stage that follows another (an appeal decision follows the appeal) is skipped when none of those happened.
+            if (! $this->faker->boolean($step[4] ?? 100) || ($stage->predecessors() !== [] && array_intersect(array_map(fn (StageType $before): string => $before->value, $stage->predecessors()), array_keys($timeline)) === [])) {
+                continue;
+            }
+
+            $date = $cursor->copy()->addDays($this->faker->numberBetween($min, $max));
+
+            if ($date->gt($this->today)) {
+                break;
+            }
+
+            $cursor = $date;
+            $timeline[$stage->value] = $date;
+            CaseStage::query()->create(['case_id' => $case->id, 'stage' => $stage, 'date' => $date->toDateString(), ...($step[3] ?? [])]);
+        }
+
+        return $timeline;
     }
 
     /**
@@ -483,51 +539,76 @@ class DemoCasesSeeder extends Seeder
     }
 
     /**
+     * The details and stages of a civil, commercial or administrative case.
+     *
      * @return array<string, Carbon>
      */
     private function seedOtherDetails(CourtCase $case, CaseType $type, Carbon $start): array
     {
-        $filed = $start->copy();
-        $decided = $filed->copy()->addDays($this->faker->numberBetween(120, 900));
-        $hasDecision = $decided->lt($this->today);
+        $category = $type->category();
+        $pick = fn (array $values): mixed => $this->faker->randomElement($values);
 
-        if ($type === CaseType::Administrative) {
-            $firstDecision = $filed->copy()->subDays($this->faker->numberBetween(60, 300));
+        if ($category === CaseCategory::Administrative) {
+            $silent = $this->faker->boolean(15);
+            $firstDecision = $start->copy()->subDays($this->faker->numberBetween(60, 300));
             AdministrativeCaseDetail::query()->create([
                 'case_id' => $case->id,
-                'first_instance_decision' => $this->faker->randomElement(['Refuzim i lejes së ndërtimit (demo)', 'Refuzim i pensionit (demo)', 'Vendim për regjistrim të pronës (demo)', 'Ndërprerje e marrëdhënies së punës (demo)']),
-                'first_instance_decision_date' => $firstDecision->toDateString(),
-                'decision_reasoned' => $this->faker->boolean(60),
-                'decision_received_date' => $firstDecision->copy()->addDays($this->faker->numberBetween(3, 40))->toDateString(),
-                'legal_remedy_type' => $this->faker->randomElement([LegalRemedyType::AgainstDecision, LegalRemedyType::AgainstDecision, LegalRemedyType::AgainstSilence]),
-                'legal_remedy_date' => $firstDecision->copy()->addDays($this->faker->numberBetween(20, 60))->toDateString(),
-                'second_instance_outcome' => $this->faker->randomElement(SecondInstanceOutcome::cases()),
-                'second_instance_decision_date' => $filed->copy()->subDays($this->faker->numberBetween(5, 40))->toDateString(),
-                'conflict_filed' => true,
-                'conflict_filed_date' => $filed->toDateString(),
-                'plaintiff_type' => $this->faker->randomElement(PlaintiffType::cases()),
-                'respondent_body' => $this->faker->randomElement(['Ministria e Brendshme', 'Komuna', 'Agjencia Kadastrale e Kosovës', 'Ministria e Arsimit']),
-                'representation' => $this->faker->randomElement(Representation::cases()),
-                'first_review_date' => $filed->copy()->addDays($this->faker->numberBetween(60, 300))->min($this->today)->toDateString(),
-                'last_review_date' => $hasDecision ? $decided->toDateString() : null,
+                'institution_id' => Institution::query()->inRandomOrder()->value('id'),
+                'first_instance_decision' => $silent ? AdministrativeDecision::NoDecision : $pick([AdministrativeDecision::Rejected, AdministrativeDecision::Rejected, AdministrativeDecision::PartiallyApproved]),
+                'first_instance_decision_date' => $silent ? null : $firstDecision->toDateString(),
+                'decision_reasoned' => $silent ? null : $this->faker->boolean(60),
+                'decision_received_date' => $silent ? null : $firstDecision->copy()->addDays($this->faker->numberBetween(3, 40))->toDateString(),
+                'legal_remedy' => $pick([AdministrativeRemedy::Appeal, AdministrativeRemedy::Appeal, AdministrativeRemedy::Objection]),
+                'legal_remedy_date' => $firstDecision->copy()->addDays($this->faker->numberBetween(41, 55))->toDateString(),
+                'second_instance_outcome' => $pick([AdministrativeDecision::Rejected, AdministrativeDecision::Rejected, AdministrativeDecision::NoDecision, AdministrativeDecision::Annulled]),
+                'second_instance_decision_date' => $start->copy()->subDays($this->faker->numberBetween(5, 40))->toDateString(),
+            ]);
+
+            $outcome = $pick([StageOutcome::Approved, StageOutcome::Rejected, StageOutcome::Rejected, StageOutcome::PartiallyApproved]);
+            $timeline = $this->seedStageTimeline($case, $start, [
+                [StageType::AdminLawsuitFiled, 0, 0],
+                [StageType::AdminLawsuitAdmitted, 3, 30],
+                [StageType::AdminJudgmentAnnounced, 90, 500, ['outcome' => $outcome, 'decision_kinds' => [$pick([DecisionKind::OnMerits->value, DecisionKind::OnMerits->value, DecisionKind::Reinstatement->value, DecisionKind::Damages->value])]]],
+                [StageType::AdminJudgmentDrafted, 5, 40],
+                [StageType::AdminJudgmentReceived, 2, 20],
+                [StageType::AdminAppealFiled, 5, 15, ['appellant' => $outcome === StageOutcome::Approved ? Appellant::Respondent : Appellant::Plaintiff], 35],
+                [StageType::AdminAppealDecision, 90, 400, ['outcome' => $pick([StageOutcome::Rejected, StageOutcome::Rejected, StageOutcome::ApprovedAndModified, StageOutcome::ReturnedForRetrial])]],
+                [StageType::AdminJudgmentExecuted, 30, 200, [], 40],
             ]);
         } else {
             CivilCaseDetail::query()->create([
                 'case_id' => $case->id,
-                'claim_type' => $this->faker->randomElement(ClaimType::cases()),
-                'claim_value_eur' => $this->faker->numberBetween(500, 250000),
-                'filed_date' => $filed->toDateString(),
-                'plaintiff_type' => $this->faker->randomElement([PlaintiffType::NaturalPerson, PlaintiffType::LegalPerson]),
-                'respondent_type' => $this->faker->randomElement([PlaintiffType::NaturalPerson, PlaintiffType::LegalPerson]),
-                'representation' => $this->faker->randomElement([Representation::Lawyer, Representation::Lawyer, Representation::Self]),
+                'dispute_type_id' => DisputeType::hearingCategory(DisputeType::query(), $category)->inRandomOrder()->value('id'),
+                'liability' => $pick([CivilLiability::Contractual, CivilLiability::Contractual, CivilLiability::NonContractual, CivilLiability::Other]),
+                'claim_value_eur' => $this->faker->numberBetween(500, $category === CaseCategory::Commercial ? 900000 : 250000),
                 'legal_aid' => $this->faker->boolean(15),
                 'mediation_attempted' => $this->faker->boolean(20),
-                'outcome' => $hasDecision ? $this->faker->randomElement([CivilOutcome::Granted, CivilOutcome::Rejected, CivilOutcome::PartiallyGranted, CivilOutcome::Settled, CivilOutcome::Withdrawn]) : CivilOutcome::Pending,
-                'decision_date' => $hasDecision ? $decided->toDateString() : null,
+            ]);
+
+            $outcome = $pick([StageOutcome::Approved, StageOutcome::Rejected, StageOutcome::PartiallyApproved, StageOutcome::PartiallyApproved, StageOutcome::Settled, StageOutcome::Withdrawn]);
+            [$secondCourt, $secondChamber] = StagesRelationManager::secondInstance($category);
+            $timeline = $this->seedStageTimeline($case, $start, [
+                [StageType::CivilLawsuitFiled, 0, 0],
+                [StageType::CivilPreparatoryHearing, 30, 150, [], 80],
+                [StageType::CivilMainHearing, 20, 200],
+                [StageType::CivilDecisionAnnounced, 0, 60, [
+                    'outcome' => $outcome,
+                    'decision_form' => in_array($outcome, [StageOutcome::Settled, StageOutcome::Withdrawn], true) ? DecisionForm::Ruling : DecisionForm::Judgment,
+                    'decision_kinds' => $this->faker->boolean(25) ? [$pick([DecisionKind::Partial->value, DecisionKind::OnAdmission->value, DecisionKind::Absence->value, DecisionKind::FailureToRespond->value])] : null,
+                ]],
+                [StageType::CivilJudgmentDrafted, 5, 60],
+                [StageType::CivilJudgmentSent, 2, 20],
+                [StageType::CivilAppealFiled, 5, 15, ['appellant' => $outcome === StageOutcome::Approved ? Appellant::Respondent : $pick([Appellant::Plaintiff, Appellant::Plaintiff, Appellant::BothParties])], in_array($outcome, [StageOutcome::Settled, StageOutcome::Withdrawn], true) ? 0 : 40],
+                [StageType::CivilAppealDecision, 120, 500, ['outcome' => $pick([StageOutcome::Rejected, StageOutcome::Rejected, StageOutcome::ApprovedAndModified, StageOutcome::ReturnedForRetrial, StageOutcome::Dismissed]), 'court_id' => $secondCourt, 'court_branch_id' => $secondChamber]],
+                [StageType::CivilRevisionFiled, 10, 30, ['appellant' => $pick([Appellant::Plaintiff, Appellant::Respondent])], 15],
+                [StageType::CivilRevisionDecision, 90, 300, ['outcome' => $pick([StageOutcome::Rejected, StageOutcome::Rejected, StageOutcome::Annulled, StageOutcome::Modified])]],
+                [StageType::CivilJudgmentEnforced, 30, 200, [], 35],
             ]);
         }
 
-        return ['filed' => $filed, 'decided' => $hasDecision ? $decided : $this->today->copy()];
+        $decided = $timeline[StageType::CivilDecisionAnnounced->value] ?? $timeline[StageType::AdminJudgmentAnnounced->value] ?? null;
+
+        return ['filed' => $start->copy(), 'decided' => $decided ?? $this->today->copy(), ...$timeline];
     }
 
     /**
@@ -664,6 +745,9 @@ class DemoCasesSeeder extends Seeder
             return;
         }
 
+        $category = $case->type->category();
+        $criminal = $category === CaseCategory::Criminal;
+
         // Some courts postpone more often — makes the analytics meaningful.
         $postponeRate = 22 + ($case->court_id % 4) * 8;
         $lateRate = 18 + ($case->court_id % 3) * 9;
@@ -681,32 +765,42 @@ class DemoCasesSeeder extends Seeder
                 'case_id' => $case->id,
                 'monitor_id' => $monitor?->id,
                 'hearing_date' => $date->toDateString(),
-                'hearing_type' => $case->type->isCriminal()
+                'hearing_type' => $criminal
                     ? $this->faker->randomElement([HearingType::Initial, HearingType::Second, HearingType::MainTrial, HearingType::MainTrial, HearingType::MainTrial, HearingType::ClosingArguments])
-                    : $this->faker->randomElement([HearingType::Preparatory, HearingType::MainTrial, HearingType::MainTrial]),
+                    : $this->faker->randomElement($category === CaseCategory::Administrative
+                        ? [HearingType::FirstReview, HearingType::FirstReview, HearingType::FurtherReview, HearingType::JudgmentAnnouncement]
+                        : [HearingType::Preparatory, HearingType::MainHearing, HearingType::MainHearing, HearingType::MainHearing, HearingType::DecisionAnnouncement]),
                 'court_id' => $case->court_id,
                 'judge_id' => $case->judge_id,
-                'prosecutor_id' => $case->prosecutor_id,
+                'prosecutor_id' => $criminal ? $case->prosecutor_id : null,
                 'venue' => $this->faker->boolean(85) ? Venue::Courtroom : Venue::Office,
                 'is_public' => $this->faker->boolean(88),
                 'started_late' => $late,
                 'delay_minutes' => $late ? $this->faker->numberBetween(16, 95) : null,
-                'delay_causes' => $late ? array_values(array_unique(array_map(fn (DelayCause $cause): string => $cause->value, $this->faker->randomElements([DelayCause::Panel, DelayCause::Panel, DelayCause::Prosecutor, DelayCause::Defence, DelayCause::Other, DelayCause::Accused, DelayCause::Witness], $this->faker->numberBetween(1, 2))))) : null,
+                'delay_causes' => ! $late ? null : array_values(array_unique(array_map(fn (DelayCause $cause): string => $cause->value, $this->faker->randomElements($criminal
+                    ? [DelayCause::Panel, DelayCause::Panel, DelayCause::Prosecutor, DelayCause::Defence, DelayCause::Other, DelayCause::Accused, DelayCause::Witness]
+                    : [DelayCause::Court, DelayCause::Court, DelayCause::Plaintiff, DelayCause::Respondent, DelayCause::Representative, DelayCause::Other], $this->faker->numberBetween(1, 2))))),
                 'was_postponed' => $postponed,
-                'postponement_reasons' => $postponed ? $this->faker->randomElements([
+                'postponement_reasons' => ! $postponed ? null : array_values(array_unique($this->faker->randomElements($criminal ? [
                     PostponementReason::Accused->value, PostponementReason::DefenceLawyer->value, PostponementReason::DefenceLawyer->value,
                     PostponementReason::Prosecutor->value, PostponementReason::Judge->value, PostponementReason::InjuredParty->value,
                     PostponementReason::Expert->value, PostponementReason::Other->value,
-                ], $this->faker->numberBetween(1, 2)) : null,
+                ] : [
+                    PostponementReason::Respondent->value, PostponementReason::Representative->value, PostponementReason::Representative->value,
+                    PostponementReason::Plaintiff->value, PostponementReason::Judge->value, PostponementReason::Expert->value, PostponementReason::Other->value,
+                ], $this->faker->numberBetween(1, 2)))),
                 'phone_used' => $phone,
-                'phone_users' => $phone ? $this->faker->randomElements(PhoneUser::values(), $this->faker->numberBetween(1, 2)) : null,
+                'phone_users' => $phone ? $this->faker->randomElements(PhoneUser::valuesFor($category), $this->faker->numberBetween(1, 2)) : null,
                 'security_adequate' => $this->faker->boolean(90),
                 'recording' => $this->faker->randomElement([Recording::None, Recording::None, Recording::Audio, Recording::Audio, Recording::AudioVideo]),
                 'interpretation_needed' => $interpretation,
                 'interpretation_provided' => $interpretation ? $this->faker->boolean(80) : null,
-                'participants' => array_values(array_unique([
+                'participants' => array_values(array_unique($criminal ? [
                     Participant::Judge->value, Participant::Prosecutor->value,
                     ...$this->faker->randomElements([Participant::DefenceLawyer->value, Participant::Accused->value, Participant::Witness->value, Participant::Public->value, Participant::InjuredParty->value], $this->faker->numberBetween(1, 4)),
+                ] : [
+                    Participant::Judge->value, Participant::Plaintiff->value,
+                    ...$this->faker->randomElements([Participant::Respondent->value, Participant::PlaintiffRepresentative->value, Participant::RespondentRepresentative->value, Participant::Witness->value, Participant::Expert->value, Participant::Public->value], $this->faker->numberBetween(1, 4)),
                 ])),
             ]);
 

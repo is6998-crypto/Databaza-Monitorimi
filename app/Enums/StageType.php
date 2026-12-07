@@ -37,6 +37,73 @@ enum StageType: string implements HasLabel
     case SupremeCourtDecision = 'supreme_court_decision';
     case JudgmentExecuted = 'judgment_executed';
 
+    // Civil and commercial cases (Law 03/L-006 on Contested Procedure).
+    case CivilLawsuitFiled = 'civil_lawsuit_filed';
+    case CivilPreparatoryHearing = 'civil_preparatory_hearing';
+    case CivilMainHearing = 'civil_main_hearing';
+    case CivilDecisionAnnounced = 'civil_decision_announced';
+    case CivilJudgmentDrafted = 'civil_judgment_drafted';
+    case CivilJudgmentSent = 'civil_judgment_sent';
+    case CivilAppealFiled = 'civil_appeal_filed';
+    case CivilAppealDecision = 'civil_appeal_decision';
+    case CivilRevisionFiled = 'civil_revision_filed';
+    case CivilRevisionDecision = 'civil_revision_decision';
+    case CivilProtectionRequested = 'civil_protection_requested';
+    case CivilProtectionDecision = 'civil_protection_decision';
+    case CivilJudgmentEnforced = 'civil_judgment_enforced';
+
+    // Administrative cases (Law 08/L-182 on Administrative Conflicts); the procedure before the administration is
+    // on the case form.
+    case AdminLawsuitFiled = 'admin_lawsuit_filed';
+    case AdminLawsuitAdmitted = 'admin_lawsuit_admitted';
+    case AdminJudgmentAnnounced = 'admin_judgment_announced';
+    case AdminJudgmentDrafted = 'admin_judgment_drafted';
+    case AdminJudgmentReceived = 'admin_judgment_received';
+    case AdminAppealFiled = 'admin_appeal_filed';
+    case AdminAppealDecision = 'admin_appeal_decision';
+    case AdminExtraordinaryRemedy = 'admin_extraordinary_remedy';
+    case AdminSupremeDecision = 'admin_supreme_decision';
+    case AdminJudgmentExecuted = 'admin_judgment_executed';
+
+    /**
+     * The kind of case the stage belongs to; commercial cases follow the civil procedure.
+     */
+    public function category(): CaseCategory
+    {
+        return match (true) {
+            str_starts_with($this->value, 'civil_') => CaseCategory::Civil,
+            str_starts_with($this->value, 'admin_') => CaseCategory::Administrative,
+            default => CaseCategory::Criminal,
+        };
+    }
+
+    public function isFor(?CaseCategory $category): bool
+    {
+        return $category === null || $this->category() === ($category === CaseCategory::Commercial ? CaseCategory::Civil : $category);
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function forCategory(?CaseCategory $category): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $stage): bool => $stage->isFor($category)));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function optionsFor(?CaseCategory $category): array
+    {
+        $options = [];
+
+        foreach (self::forCategory($category) as $stage) {
+            $options[$stage->value] = $stage->getLabel();
+        }
+
+        return $options;
+    }
+
     /**
      * Stages that must be dated on or before this one when both exist.
      *
@@ -65,6 +132,31 @@ enum StageType: string implements HasLabel
             self::ProtectionOfLegalityRequested => [self::JudgmentAnnounced, self::AppealDecision],
             self::SupremeCourtDecision => [self::ProtectionOfLegalityRequested],
             self::JudgmentExecuted => [self::JudgmentAnnounced, self::AppealDecision],
+
+            self::CivilLawsuitFiled => [],
+            self::CivilPreparatoryHearing => [self::CivilLawsuitFiled],
+            self::CivilMainHearing => [self::CivilLawsuitFiled, self::CivilPreparatoryHearing],
+            self::CivilDecisionAnnounced => [self::CivilLawsuitFiled, self::CivilMainHearing],
+            self::CivilJudgmentDrafted => [self::CivilDecisionAnnounced],
+            self::CivilJudgmentSent => [self::CivilDecisionAnnounced, self::CivilJudgmentDrafted],
+            self::CivilAppealFiled => [self::CivilDecisionAnnounced, self::CivilJudgmentSent],
+            self::CivilAppealDecision => [self::CivilAppealFiled],
+            self::CivilRevisionFiled => [self::CivilAppealDecision],
+            self::CivilRevisionDecision => [self::CivilRevisionFiled],
+            self::CivilProtectionRequested => [self::CivilDecisionAnnounced, self::CivilAppealDecision],
+            self::CivilProtectionDecision => [self::CivilProtectionRequested],
+            self::CivilJudgmentEnforced => [self::CivilDecisionAnnounced, self::CivilAppealDecision],
+
+            self::AdminLawsuitFiled => [],
+            self::AdminLawsuitAdmitted => [self::AdminLawsuitFiled],
+            self::AdminJudgmentAnnounced => [self::AdminLawsuitFiled, self::AdminLawsuitAdmitted],
+            self::AdminJudgmentDrafted => [self::AdminJudgmentAnnounced],
+            self::AdminJudgmentReceived => [self::AdminJudgmentAnnounced, self::AdminJudgmentDrafted],
+            self::AdminAppealFiled => [self::AdminJudgmentAnnounced, self::AdminJudgmentReceived],
+            self::AdminAppealDecision => [self::AdminAppealFiled],
+            self::AdminExtraordinaryRemedy => [self::AdminJudgmentAnnounced, self::AdminAppealDecision],
+            self::AdminSupremeDecision => [self::AdminExtraordinaryRemedy],
+            self::AdminJudgmentExecuted => [self::AdminJudgmentAnnounced, self::AdminAppealDecision],
         };
     }
 
@@ -103,6 +195,14 @@ enum StageType: string implements HasLabel
             self::JudgmentAnnounced, self::JudgmentDrafted => [StageOutcome::Convicting, StageOutcome::Acquitting, StageOutcome::Rejecting, StageOutcome::Mixed],
             self::AppealDecision => [StageOutcome::Confirmed, StageOutcome::Modified, StageOutcome::Annulled, StageOutcome::ReturnedForRetrial],
             self::SupremeCourtDecision => [StageOutcome::Approved, StageOutcome::PartiallyApproved, StageOutcome::Rejected],
+
+            self::CivilDecisionAnnounced => [StageOutcome::Approved, StageOutcome::Rejected, StageOutcome::PartiallyApproved, StageOutcome::Settled, StageOutcome::Withdrawn],
+            self::AdminJudgmentAnnounced => [StageOutcome::Approved, StageOutcome::Rejected, StageOutcome::PartiallyApproved, StageOutcome::Other],
+            // "Vendim për prit[shje]" on the old forms: the judgment is quashed and the case sent back for retrial.
+            self::CivilAppealDecision, self::AdminAppealDecision => [StageOutcome::Rejected, StageOutcome::ApprovedAndModified, StageOutcome::Dismissed, StageOutcome::ReturnedForRetrial, StageOutcome::Other],
+            self::CivilRevisionDecision => [StageOutcome::Rejected, StageOutcome::Annulled, StageOutcome::Modified, StageOutcome::Other],
+            self::CivilProtectionDecision => [StageOutcome::Rejected, StageOutcome::Annulled, StageOutcome::Modified, StageOutcome::Approved, StageOutcome::Other],
+            self::AdminSupremeDecision => [StageOutcome::Rejected, StageOutcome::Annulled, StageOutcome::Modified, StageOutcome::Approved, StageOutcome::Reinstated, StageOutcome::Other],
             default => [],
         };
     }
@@ -129,7 +229,36 @@ enum StageType: string implements HasLabel
 
     public function needsAppellant(): bool
     {
-        return in_array($this, [self::AppealFiled, self::ProtectionOfLegalityRequested], true);
+        return in_array($this, [self::AppealFiled, self::ProtectionOfLegalityRequested, self::CivilAppealFiled, self::CivilRevisionFiled, self::AdminAppealFiled], true);
+    }
+
+    /**
+     * Civil and commercial decisions are a judgment or a ruling.
+     */
+    public function hasDecisionForm(): bool
+    {
+        return $this === self::CivilDecisionAnnounced;
+    }
+
+    /**
+     * @return list<DecisionKind>
+     */
+    public function decisionKinds(): array
+    {
+        return DecisionKind::forStage($this);
+    }
+
+    public function hasRemedy(): bool
+    {
+        return $this === self::AdminExtraordinaryRemedy;
+    }
+
+    /**
+     * Second-instance decisions record the court (or the Commercial Court's chamber) that decided.
+     */
+    public function recordsCourt(): bool
+    {
+        return in_array($this, [self::CivilAppealDecision, self::AdminAppealDecision], true);
     }
 
     /**

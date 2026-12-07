@@ -6,6 +6,7 @@ use App\Enums\CounselType;
 use App\Enums\EconomicCondition;
 use App\Enums\Gender;
 use App\Enums\PartyRole;
+use App\Enums\PartyType;
 use App\Models\Reference\DefendantPosition;
 use App\Models\Reference\EconomicStatus;
 use App\Models\Reference\Nationality;
@@ -29,6 +30,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property int $id
  * @property int $case_id
  * @property PartyRole $role
+ * @property PartyType|null $party_type civil, commercial and administrative parties
+ * @property list<string>|null $representation Representation values (civil, commercial and administrative parties)
  * @property string|null $name
  * @property string|null $name_index
  * @property string|null $name_tokens
@@ -64,6 +67,8 @@ class CaseParty extends Model
         return [
             'name' => 'encrypted',
             'role' => PartyRole::class,
+            'party_type' => PartyType::class,
+            'representation' => 'array',
             'gender' => Gender::class,
             'economic_condition' => EconomicCondition::class,
             'counsel_type' => CounselType::class,
@@ -74,6 +79,25 @@ class CaseParty extends Model
     protected static function booted(): void
     {
         static::saving(function (self $party): void {
+            // Criminal parties have no type or representation; the others have no criminal details, and a company,
+            // an organisation or an institution has no gender.
+            if ($party->role->isCriminal()) {
+                $party->party_type = null;
+                $party->representation = null;
+            } else {
+                $party->economic_status_id = null;
+                $party->economic_condition = null;
+                $party->defendant_position_id = null;
+                $party->counsel_type = null;
+                $party->counsel_at_police = null;
+
+                if (($party->party_type !== null && ! $party->party_type->isPerson()) || $party->gender === Gender::LegalPerson) {
+                    $party->gender = null;
+                }
+
+                $party->representation = array_values((array) $party->representation) ?: null;
+            }
+
             if ($party->isDirty('name')) {
                 $party->name_index = BlindIndex::fullName($party->name);
                 $party->name_tokens = BlindIndex::tokenString($party->name);

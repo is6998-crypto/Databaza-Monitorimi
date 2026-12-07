@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use App\Enums\Appellant;
+use App\Enums\DecisionForm;
+use App\Enums\DecisionKind;
+use App\Enums\ExtraordinaryRemedy;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Models\Reference\Applicant;
+use App\Models\Reference\Court;
+use App\Models\Reference\CourtBranch;
 use App\Models\Reference\Prosecutor;
 use App\Services\Deadlines\DeadlineTracker;
 use Illuminate\Database\Eloquent\Model;
@@ -15,13 +20,20 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * One milestone of a case (criminal report, indictment, judgment, appeal…).
+ * One milestone of a case (criminal report, indictment, judgment, appeal…). Each kind of case has its own
+ * stages (StageType::forCategory()); some stages ask for more: the form and kinds of a civil decision, the
+ * extraordinary remedy of an administrative case, the court that decided an appeal.
  *
  * @property int $id
  * @property int $case_id
  * @property StageType $stage
  * @property Carbon|null $date
  * @property StageOutcome|null $outcome
+ * @property DecisionForm|null $decision_form
+ * @property list<string>|null $decision_kinds DecisionKind values
+ * @property ExtraordinaryRemedy|null $remedy
+ * @property int|null $court_id
+ * @property int|null $court_branch_id
  * @property int|null $applicant_id
  * @property int|null $prosecutor_id
  * @property bool $is_direct_indictment
@@ -29,6 +41,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $notes
  * @property-read Applicant|null $applicant
  * @property-read Prosecutor|null $prosecutor
+ * @property-read Court|null $court
+ * @property-read CourtBranch|null $courtBranch
  */
 class CaseStage extends Model
 {
@@ -44,6 +58,9 @@ class CaseStage extends Model
         return [
             'stage' => StageType::class,
             'outcome' => StageOutcome::class,
+            'decision_form' => DecisionForm::class,
+            'decision_kinds' => 'array',
+            'remedy' => ExtraordinaryRemedy::class,
             'appellant' => Appellant::class,
             'date' => 'date',
             'is_direct_indictment' => 'boolean',
@@ -60,6 +77,29 @@ class CaseStage extends Model
                 app(DeadlineTracker::class)->refresh($case);
             }
         };
+
+        // Answers that do not belong to the stage are not kept (the stage may have been changed in the form).
+        static::saving(function (self $stage): void {
+            if (! $stage->stage->hasDecisionForm()) {
+                $stage->decision_form = null;
+            }
+
+            $kinds = array_map(fn (DecisionKind $kind): string => $kind->value, $stage->stage->decisionKinds());
+            $stage->decision_kinds = array_values(array_intersect((array) $stage->decision_kinds, $kinds)) ?: null;
+
+            if (! $stage->stage->hasRemedy()) {
+                $stage->remedy = null;
+            }
+
+            if (! $stage->stage->recordsCourt()) {
+                $stage->court_id = null;
+                $stage->court_branch_id = null;
+            }
+
+            if (! $stage->stage->needsAppellant()) {
+                $stage->appellant = null;
+            }
+        });
 
         static::saved($refresh);
         static::deleted($refresh);
@@ -96,5 +136,25 @@ class CaseStage extends Model
     public function prosecutor(): BelongsTo
     {
         return $this->belongsTo(Prosecutor::class);
+    }
+
+    /**
+     * The court that decided a second-instance stage.
+     *
+     * @return BelongsTo<Court, $this>
+     */
+    public function court(): BelongsTo
+    {
+        return $this->belongsTo(Court::class);
+    }
+
+    /**
+     * The chamber that decided, when the court has chambers (the Commercial Court's Second Instance Chamber).
+     *
+     * @return BelongsTo<CourtBranch, $this>
+     */
+    public function courtBranch(): BelongsTo
+    {
+        return $this->belongsTo(CourtBranch::class);
     }
 }

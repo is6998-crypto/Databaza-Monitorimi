@@ -1,9 +1,9 @@
 <?php
 
+use App\Enums\AdministrativeDecision;
+use App\Enums\AdministrativeRemedy;
 use App\Enums\CaseCategory;
 use App\Enums\CaseType;
-use App\Enums\ClaimType;
-use App\Enums\LegalRemedyType;
 use App\Enums\Role;
 use App\Filament\Admin\Resources\Cases\CourtCaseResource;
 use App\Filament\Admin\Resources\Cases\Pages\CreateCourtCase;
@@ -12,6 +12,8 @@ use App\Filament\Admin\Resources\Cases\Pages\ListCourtCases;
 use App\Models\CourtCase;
 use App\Models\FormDraft;
 use App\Models\Reference\Court;
+use App\Models\Reference\DisputeType;
+use App\Models\Reference\Institution;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Livewire\Features\SupportTesting\Testable;
@@ -87,6 +89,8 @@ it('offers only the criminal types on the criminal form, with the criminal field
 it('registers civil, administrative and commercial cases without asking for the type, each with its own details', function () {
     $court = basicCourt();
     $this->actingAs(monitorUser([$court->id]));
+    $dispute = fn (string $code): int => (int) DisputeType::query()->where('code', $code)->value('id');
+    $institution = Institution::query()->create(['name_sq' => 'Ministria Provë', 'is_active' => true]);
 
     createCase(CaseCategory::Civil)
         ->assertFormFieldHidden('type')
@@ -94,20 +98,24 @@ it('registers civil, administrative and commercial cases without asking for the 
         ->assertFormFieldHidden('indictment_number')
         ->assertSee(__('cases.sections.civil'))
         ->assertDontSee(__('cases.sections.administrative'))
-        ->fillForm(['court_id' => $court->id, 'court_case_number' => 'C.nr.10/2026', 'civilDetails' => ['claim_type' => ClaimType::Property->value]])
+        ->fillForm(['court_id' => $court->id, 'court_case_number' => 'C.nr.10/2026', 'civilDetails' => ['dispute_type_id' => $dispute('property')]])
         ->call('create')
         ->assertHasNoFormErrors();
 
     createCase(CaseCategory::Commercial)
         ->assertSee(__('cases.sections.commercial'))
-        ->fillForm(['court_id' => Court::query()->where('code', 'GJK')->value('id'), 'court_case_number' => 'C.EK.nr.11/2026', 'civilDetails' => ['claim_type' => ClaimType::Contract->value]])
+        ->fillForm(['court_id' => Court::query()->where('code', 'GJK')->value('id'), 'court_case_number' => 'C.EK.nr.11/2026', 'civilDetails' => ['dispute_type_id' => $dispute('contract')]])
         ->call('create')
         ->assertHasNoFormErrors();
 
     createCase(CaseCategory::Administrative)
         ->assertSee(__('cases.sections.administrative'))
         ->assertDontSee(__('cases.sections.civil'))
-        ->fillForm(['court_id' => Court::query()->where('code', 'GJAD')->value('id'), 'court_case_number' => 'A.nr.12/2026', 'administrativeDetails' => ['legal_remedy_type' => LegalRemedyType::None->value]])
+        ->fillForm(['court_id' => Court::query()->where('code', 'GJAD')->value('id'), 'court_case_number' => 'A.nr.12/2026', 'administrativeDetails' => [
+            'institution_id' => $institution->id,
+            'first_instance_decision' => AdministrativeDecision::Rejected->value,
+            'legal_remedy' => AdministrativeRemedy::None->value,
+        ]])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -116,11 +124,13 @@ it('registers civil, administrative and commercial cases without asking for the 
     $administrative = CourtCase::query()->where('court_case_number', 'A.nr.12/2026')->sole();
 
     expect($civil->type)->toBe(CaseType::Civil)
-        ->and($civil->civilDetails?->claim_type)->toBe(ClaimType::Property)
+        ->and($civil->civilDetails?->disputeType?->code)->toBe('property')
         ->and($commercial->type)->toBe(CaseType::Economic)
-        ->and($commercial->civilDetails?->claim_type)->toBe(ClaimType::Contract)
+        ->and($commercial->civilDetails?->disputeType?->code)->toBe('contract')
         ->and($administrative->type)->toBe(CaseType::Administrative)
-        ->and($administrative->administrativeDetails?->legal_remedy_type)->toBe(LegalRemedyType::None)
+        ->and($administrative->administrativeDetails?->institution_id)->toBe($institution->id)
+        ->and($administrative->administrativeDetails?->first_instance_decision)->toBe(AdministrativeDecision::Rejected)
+        ->and($administrative->administrativeDetails?->legal_remedy)->toBe(AdministrativeRemedy::None)
         ->and($civil->prosecutor_id)->toBeNull();
 });
 

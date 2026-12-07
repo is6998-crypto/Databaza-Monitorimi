@@ -66,6 +66,14 @@ return [
         'singular' => 'Lloj i masës së sigurisë',
         'plural' => 'Llojet e masave të sigurisë',
     ],
+    'institutions' => [
+        'singular' => 'Institucion',
+        'plural' => 'Institucionet',
+    ],
+    'dispute_types' => [
+        'singular' => 'Lloj kontesti',
+        'plural' => 'Llojet e kontestit',
+    ],
     'fields' => [
         'case_categories' => 'Llojet e lëndëve',
         'every_category' => 'Të gjitha',

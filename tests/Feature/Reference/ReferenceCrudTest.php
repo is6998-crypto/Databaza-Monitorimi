@@ -32,7 +32,7 @@ it('has a Filament resource for every reference table', function () {
         ->filter(fn ($file) => str_ends_with($file->getFilename(), 'Resource.php') && $file->getFilename() !== 'ReferenceResource.php')
         ->count();
 
-    expect($resources)->toBe(16);
+    expect($resources)->toBe(18);
 });
 
 it('lists reference data for editors and analysts', function (Role $role) {
