@@ -22,7 +22,13 @@ return [
         'criminal_special' => 'Criminal – Special Department',
         'administrative' => 'Administrative',
         'civil' => 'Civil',
-        'economic' => 'Economic',
+        'economic' => 'Commercial',
+    ],
+    'case_category' => [
+        'criminal' => 'Criminal',
+        'civil' => 'Civil',
+        'administrative' => 'Administrative',
+        'commercial' => 'Commercial',
     ],
     'case_priority' => [
         'high' => 'High',

@@ -87,7 +87,7 @@ it('filters the department on the case form and clears one the new court does no
     $special = Department::query()->where('code', 'SPE')->value('id');
     $general = Department::query()->where('code', 'GEN')->value('id');
 
-    Livewire::test(CreateCourtCase::class)
+    Livewire::withQueryParams(['category' => 'criminal'])->test(CreateCourtCase::class)
         ->fillForm(['type' => CaseType::CriminalSpecial->value, 'court_id' => $prishtina->id])
         ->assertFormFieldExists('department_id', fn (Select $field): bool => array_key_exists($special, collect($field->getOptions())->flatMap(fn ($group) => is_array($group) ? $group : [])->all() + $field->getOptions()))
         ->fillForm(['department_id' => $special])

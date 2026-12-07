@@ -22,7 +22,13 @@ return [
         'criminal_special' => 'Penale – Departamenti Special',
         'administrative' => 'Administrative',
         'civil' => 'Civile',
-        'economic' => 'Ekonomike',
+        'economic' => 'Komerciale',
+    ],
+    'case_category' => [
+        'criminal' => 'Penale',
+        'civil' => 'Civile',
+        'administrative' => 'Administrative',
+        'commercial' => 'Komerciale',
     ],
     'case_priority' => [
         'high' => 'E lartë',

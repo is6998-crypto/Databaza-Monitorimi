@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Cases\Schemas;
 
+use App\Enums\CaseCategory;
 use App\Enums\CasePriority;
 use App\Enums\CaseType;
 use App\Enums\CivilOutcome;
@@ -12,6 +13,7 @@ use App\Enums\Representation;
 use App\Enums\SecondInstanceOutcome;
 use App\Enums\TrialBench;
 use App\Filament\Admin\Resources\Cases\CourtCaseResource;
+use App\Filament\Admin\Resources\Cases\Pages\KnowsCaseCategory;
 use App\Filament\Admin\Support\RefSelect;
 use App\Models\CourtCase;
 use App\Models\Reference\Court;
@@ -53,12 +55,23 @@ class CourtCaseForm
             ]);
     }
 
-    public static function isCriminal(Get $get): bool
+    /**
+     * The kind of case the form is for: the one chosen when registering it (or of the case being edited),
+     * else the one its type belongs to.
+     */
+    public static function category(Get $get, mixed $livewire = null): ?CaseCategory
     {
-        $type = $get('type');
-        $type = $type instanceof CaseType ? $type : CaseType::tryFrom((string) $type);
+        return static::pageCategory($livewire) ?? CaseType::fromValue($get('type'))?->category();
+    }
 
-        return $type?->isCriminal() ?? false;
+    public static function pageCategory(mixed $livewire): ?CaseCategory
+    {
+        return $livewire instanceof KnowsCaseCategory ? $livewire->caseCategory() : null;
+    }
+
+    public static function isCriminal(Get $get, mixed $livewire = null): bool
+    {
+        return static::category($get, $livewire) === CaseCategory::Criminal;
     }
 
     protected static function classification(): Section
@@ -66,11 +79,13 @@ class CourtCaseForm
         return Section::make(__('cases.sections.classification'))
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
+                // Only the types of the chosen kind of case; hidden (and set on save) when the kind has just one.
                 Select::make('type')
-                    ->label(__('cases.fields.type'))
-                    ->options(CaseType::options())
+                    ->label(fn (mixed $livewire): string => static::pageCategory($livewire) === CaseCategory::Criminal ? __('cases.fields.criminal_type') : __('cases.fields.type'))
+                    ->options(fn (mixed $livewire): array => static::pageCategory($livewire)?->typeOptions() ?? CaseType::options())
                     ->required()
-                    ->live(),
+                    ->live()
+                    ->visible(fn (mixed $livewire): bool => static::pageCategory($livewire)?->onlyType() === null),
                 RefSelect::make('court_id', Court::class)
                     ->label(__('cases.fields.court'))
                     ->required()
@@ -97,10 +112,10 @@ class CourtCaseForm
                 RefSelect::make('prosecution_office_id', ProsecutionOffice::class)
                     ->label(__('cases.fields.prosecution_office'))
                     ->live()
-                    ->visible(fn (Get $get): bool => static::isCriminal($get)),
+                    ->visible(fn (Get $get, mixed $livewire): bool => static::isCriminal($get, $livewire)),
                 RefSelect::make('prosecutor_id', Prosecutor::class, fn (Builder $query, Get $get) => $query->when($get('prosecution_office_id'), fn (Builder $query, $id) => $query->where('prosecution_office_id', $id)))
                     ->label(__('cases.fields.prosecutor'))
-                    ->visible(fn (Get $get): bool => static::isCriminal($get)),
+                    ->visible(fn (Get $get, mixed $livewire): bool => static::isCriminal($get, $livewire)),
             ]);
     }
 
@@ -129,11 +144,11 @@ class CourtCaseForm
                 TextInput::make('indictment_number')
                     ->label(__('cases.fields.indictment_number'))
                     ->maxLength(64)
-                    ->visible(fn (Get $get): bool => static::isCriminal($get)),
+                    ->visible(fn (Get $get, mixed $livewire): bool => static::isCriminal($get, $livewire)),
                 TextInput::make('police_case_number')
                     ->label(__('cases.fields.police_case_number'))
                     ->maxLength(64)
-                    ->visible(fn (Get $get): bool => static::isCriminal($get)),
+                    ->visible(fn (Get $get, mixed $livewire): bool => static::isCriminal($get, $livewire)),
                 Callout::make(__('cases.duplicate.heading'))
                     ->description(__('cases.duplicate.description'))
                     ->warning()
@@ -177,7 +192,7 @@ class CourtCaseForm
     {
         return Section::make(__('cases.sections.procedure'))
             ->description(__('cases.help.procedure'))
-            ->visible(fn (Get $get): bool => static::isCriminal($get))
+            ->visible(fn (Get $get, mixed $livewire): bool => static::isCriminal($get, $livewire))
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
                 ToggleButtons::make('in_detention')
@@ -260,7 +275,7 @@ class CourtCaseForm
     {
         return Section::make(__('cases.sections.administrative'))
             ->relationship('administrativeDetails')
-            ->visible(fn (Get $get): bool => $get('type') === CaseType::Administrative->value || $get('type') === CaseType::Administrative)
+            ->visible(fn (Get $get, mixed $livewire): bool => static::category($get, $livewire) === CaseCategory::Administrative)
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
                 Textarea::make('first_instance_decision')->label(__('cases.admin.first_instance_decision'))->rows(2)->columnSpanFull(),
@@ -284,9 +299,10 @@ class CourtCaseForm
 
     protected static function civilDetails(): Section
     {
-        return Section::make(__('cases.sections.civil'))
+        // Civil and commercial cases share the civil details table.
+        return Section::make(fn (Get $get, mixed $livewire): string => static::category($get, $livewire) === CaseCategory::Commercial ? __('cases.sections.commercial') : __('cases.sections.civil'))
             ->relationship('civilDetails')
-            ->visible(fn (Get $get): bool => in_array($get('type'), [CaseType::Civil->value, CaseType::Economic->value, CaseType::Civil, CaseType::Economic], true))
+            ->visible(fn (Get $get, mixed $livewire): bool => in_array(static::category($get, $livewire), [CaseCategory::Civil, CaseCategory::Commercial], true))
             ->columns(['default' => 1, 'md' => 2])
             ->schema([
                 Select::make('claim_type')->label(__('cases.civil.claim_type'))->options(ClaimType::options()),

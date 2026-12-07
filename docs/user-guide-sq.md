@@ -61,19 +61,22 @@ shkruhen më kurrë përsëri.
 ### Krijimi i një lënde
 
 1. **Monitorimi → Lëndët → Krijo lëndë**.
-2. Zgjidhni llojin e lëndës (penale — korrupsion, krime të rënda, e përgjithshme, departamenti
-   special; administrative; civile; ekonomike), gjykatën, degën ose dhomën dhe departamentin,
-   gjyqtarin dhe prokurorin, si dhe numrat e lëndës. Te departamenti ofrohen vetëm ata që i ka
-   gjykata e zgjedhur: Departamenti Special vetëm në Prishtinë, kurse degët kanë vetëm
-   Departamentin e Përgjithshëm.
-3. Te lëndët penale, përgjigjuni katër pyetjeve te **Afatet procedurale**: a është i akuzuari në
+2. Zgjidhni llojin e lëndës: **Penale**, **Civile**, **Administrative** ose **Komerciale**. Secili
+   lloj hap formularin e vet; **Ndrysho llojin** ju kthen te zgjedhja. Lloji me një draft të
+   papërfunduar shënohet te zgjedhja.
+3. Plotësoni gjykatën, degën ose dhomën dhe departamentin, gjyqtarin dhe numrin e lëndës. Te
+   lëndët penale zgjidhni edhe llojin (korrupsion, krime të rënda, departamenti i përgjithshëm
+   ose special), prokurorinë dhe prokurorin, numrin e aktakuzës dhe të policisë. Te departamenti
+   ofrohen vetëm ata që i ka gjykata e zgjedhur: Departamenti Special vetëm në Prishtinë, kurse
+   degët kanë vetëm Departamentin e Përgjithshëm.
+4. Te lëndët penale, përgjigjuni katër pyetjeve te **Afatet procedurale**: a është i akuzuari në
    paraburgim, kush e gjykon lëndën (gjyqtar i vetëm apo trup gjykues), a është zgjatur hetimi
    dhe a është rast i ndërlikuar. Nga to varet cili afat ligjor zbatohet (shih *Afatet ligjore*).
-4. Nëse në atë gjykatë ekziston tashmë një lëndë me të njëjtin numër, një paralajmërim ju ofron
-   ta hapni atë: shmangni dublikatat.
-5. Lëndët administrative, civile dhe ekonomike kanë fusha shtesë (vendimi, mjeti juridik, kërkesa,
-   përfaqësimi…), që shfaqen vetëm për ato lloje.
-6. Shtypni **Krijo**. Lënda fillon si **Draft**.
+5. Nëse në atë gjykatë ekziston tashmë një lëndë me të njëjtin numër, një paralajmërim ju ofron
+   ta hapni atë: shmangni dublikatat. Lëndët civile, administrative dhe komerciale kanë detajet e
+   tyre (vendimi, mjeti juridik, kërkesa, përfaqësimi…).
+6. Shtypni **Krijo**. Lënda fillon si **Draft**. Lloji i saj nuk ndryshon më pas; një lëndë
+   penale mund të kalojë ende nga një lloj penal në tjetrin.
 
 Vlerat e përdorura së fundi (gjykatat, gjyqtarët…) shfaqen të parat në lista.
 

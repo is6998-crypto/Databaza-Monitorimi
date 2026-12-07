@@ -8,7 +8,8 @@ return [
         'numbers' => 'Brojevi predmeta',
         'assignment' => 'Monitoring',
         'administrative' => 'Podaci o upravnom predmetu',
-        'civil' => 'Podaci o građanskom / privrednom predmetu',
+        'civil' => 'Podaci o građanskom predmetu',
+        'commercial' => 'Podaci o privrednom predmetu',
         'case' => 'Predmet',
         'status' => 'Status',
         'progress' => 'Tok',
@@ -16,6 +17,7 @@ return [
     ],
     'fields' => [
         'type' => 'Vrsta predmeta',
+        'criminal_type' => 'Vrsta krivičnog predmeta',
         'court' => 'Sud',
         'court_branch' => 'Ogranak / veće',
         'department' => 'Odeljenje',
@@ -76,6 +78,7 @@ return [
         'measures' => 'Mere i kazne',
         'history' => 'Istorija',
         'changes' => 'Izmene',
+        'all' => 'Sve',
     ],
     'rail' => [
         'title' => 'Put predmeta',
@@ -95,6 +98,21 @@ return [
     ],
     'returned' => [
         'heading' => 'Vraćeno od strane recenzenta',
+    ],
+    'create' => [
+        'choose_title' => 'Registruj predmet',
+        'choose_help' => 'Izaberite vrstu predmeta. Svaka vrsta ima svoj obrazac.',
+        'title' => 'Novi :category predmet',
+        'change' => 'Promeni vrstu',
+        'open' => 'Otvori obrazac',
+        'draft' => 'Nedovršen nacrt od :time',
+        'type_mismatch' => 'Ovaj tip ne pripada izabranoj vrsti predmeta.',
+    ],
+    'categories' => [
+        'criminal' => 'Korupcija, teška krivična dela, opšte ili specijalno odeljenje. Sa optuženima, optužbama, merama i kaznama.',
+        'civil' => 'Sporovi između fizičkih ili pravnih lica: tužba, stranke i odluka.',
+        'administrative' => 'Sporovi protiv odluka javnih organa: odluka, pravni lek i razmatranje.',
+        'commercial' => 'Privredni sporovi između preduzeća, pred Privrednim sudom.',
     ],
     'drafts' => [
         'restored' => 'Vaš nesačuvani nacrt od :time je vraćen.',

@@ -1,5 +1,13 @@
 # Changelog
 
+### Four kinds of case
+
+- **New case** first asks which kind of case is being registered: **criminal**, **civil**, **administrative** or **commercial**. Each opens its own form: the criminal form is the one used until now (with its four types); the other three ask only for what belongs to them, and their type is set automatically.
+- Each kind keeps its own autosaved draft; the choice shows which kind has an unfinished one.
+- The case list has a tab for each kind, with the number of cases.
+- "Economic" cases are now called **commercial** (Komerciale), as at the Commercial Court. Stored data, exports and the API are unchanged.
+- A case's kind is fixed once it is registered; a criminal case can still move between the criminal types.
+
 ### Profiles of judges, prosecutors and monitors
 
 - Clicking a judge, prosecutor or monitor in the reference data, or their name on a case or hearing page, opens a profile with their cases and hearings.

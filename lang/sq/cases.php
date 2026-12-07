@@ -8,7 +8,8 @@ return [
         'numbers' => 'Numrat e lëndës',
         'assignment' => 'Monitorimi',
         'administrative' => 'Detajet e lëndës administrative',
-        'civil' => 'Detajet e lëndës civile / ekonomike',
+        'civil' => 'Detajet e lëndës civile',
+        'commercial' => 'Detajet e lëndës komerciale',
         'case' => 'Lënda',
         'status' => 'Statusi',
         'progress' => 'Ecuria',
@@ -16,6 +17,7 @@ return [
     ],
     'fields' => [
         'type' => 'Lloji i lëndës',
+        'criminal_type' => 'Lloji i lëndës penale',
         'court' => 'Gjykata',
         'court_branch' => 'Dega / dhoma',
         'department' => 'Departamenti',
@@ -76,6 +78,7 @@ return [
         'measures' => 'Masat dhe dënimet',
         'history' => 'Historiku',
         'changes' => 'Ndryshimet',
+        'all' => 'Të gjitha',
     ],
     'rail' => [
         'title' => 'Rrjedha e lëndës',
@@ -95,6 +98,21 @@ return [
     ],
     'returned' => [
         'heading' => 'E kthyer nga shqyrtuesi',
+    ],
+    'create' => [
+        'choose_title' => 'Regjistro lëndë',
+        'choose_help' => 'Zgjidhni llojin e lëndës. Secili lloj ka formularin e vet.',
+        'title' => 'Lëndë e re :category',
+        'change' => 'Ndrysho llojin',
+        'open' => 'Hap formularin',
+        'draft' => 'Draft i papërfunduar nga :time',
+        'type_mismatch' => 'Ky lloj nuk i përket llojit të zgjedhur të lëndës.',
+    ],
+    'categories' => [
+        'criminal' => 'Korrupsion, krime të rënda, departamenti i përgjithshëm ose special. Me të akuzuarit, akuzat, masat dhe dënimet.',
+        'civil' => 'Kontestet ndërmjet personave fizikë ose juridikë: padia, palët dhe vendimi.',
+        'administrative' => 'Kontestet kundër vendimeve të organeve publike: vendimi, mjeti juridik dhe shqyrtimi.',
+        'commercial' => 'Kontestet tregtare ndërmjet bizneseve, para Gjykatës Komerciale.',
     ],
     'drafts' => [
         'restored' => 'Drafti juaj i paruajtur nga :time u rikthye.',

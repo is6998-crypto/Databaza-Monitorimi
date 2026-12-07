@@ -88,6 +88,12 @@ added at the bottom of each section. Format: **decision** — reason.
 - **The calendar is staff-only planning data: not reviewed, never on the public portal, to researchers or in the API.**
 
 
+- **Registering a case starts with choosing one of the four kinds the courts register — criminal, civil, administrative, commercial (`App\Enums\CaseCategory`) — and each kind opens its own form at `/admin/cases/create?category=…`.** — The courts register cases in these four kinds. The kind follows from the case type (`CaseType::category()`), so no column was added: criminal has four types (corruption, serious crimes, general and special department), the other three have one each, set without asking.
+- **Economic cases are the commercial ones: labelled Komerciale / Commercial / Privredni, still stored as `economic`.** — The Commercial Court took over the economic department's cases; keeping the value leaves imported data, exports and the API unchanged.
+- **A case's kind cannot be changed once registered; its type can change only within the kind.** — Each kind has its own details, parties and stages, which the form of another kind does not show. A case registered under the wrong kind is registered again and the wrong one deleted by an admin.
+- **Each kind keeps its own autosaved draft (`case:create:<kind>`), and the chooser marks a kind with an unfinished draft.** — Switching kind must not mix the fields of two forms.
+- **Until the supervisor describes them, the civil, administrative and commercial forms are those of the proposal** (civil details for civil and commercial cases, administrative details for administrative ones).
+
 ## Review workflow
 
 - **All transitions go through `App\Services\WorkflowService`, which checks the state machine (`WorkflowStatus::allowedTransitions()`), the policy ability (`submit`, `review`, `publish`, `unpublish`), records a `workflow_transitions` row, audits it and sends notifications.** — One place to enforce the rules, whatever the entry point (panel, review queue, monitor app).

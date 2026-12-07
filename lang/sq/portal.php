@@ -29,7 +29,7 @@ return [
     ],
     'home' => [
         'kicker' => 'Monitorimi i gjykatave në Kosovë',
-        'title' => 'Si i trajtojnë gjykatat e Kosovës lëndët penale, civile, administrative dhe ekonomike?',
+        'title' => 'Si i trajtojnë gjykatat e Kosovës lëndët penale, civile, administrative dhe komerciale?',
         'intro' => 'Monitoruesit tanë ndjekin seancat gjyqësore në të gjithë Kosovën dhe regjistrojnë si zhvillohen ato. Shfletoni rezultatet e verifikuara sipas vitit, gjykatës dhe llojit të lëndës.',
         'cta_cases' => 'Kërko lëndët e monitoruara',
         'cta_data' => 'Shkarko të dhënat e hapura',
@@ -142,7 +142,7 @@ return [
                 [
                     'heading' => 'Çfarë bëjmë',
                     'paragraphs' => [
-                        'Ne vëzhgojmë lëndë penale, civile, administrative dhe ekonomike, me fokus te korrupsioni dhe krimi i organizuar, dhe publikojmë gjetje të verifikuara, raporte dhe rekomandime.',
+                        'Ne vëzhgojmë lëndë penale, civile, administrative dhe komerciale, me fokus te korrupsioni dhe krimi i organizuar, dhe publikojmë gjetje të verifikuara, raporte dhe rekomandime.',
                     ],
                 ],
                 [

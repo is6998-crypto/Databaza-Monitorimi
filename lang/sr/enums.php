@@ -24,6 +24,12 @@ return [
         'civil' => 'Građanski',
         'economic' => 'Privredni',
     ],
+    'case_category' => [
+        'criminal' => 'Krivični',
+        'civil' => 'Građanski',
+        'administrative' => 'Upravni',
+        'commercial' => 'Privredni',
+    ],
     'case_priority' => [
         'high' => 'Visok',
         'normal' => 'Normalan',

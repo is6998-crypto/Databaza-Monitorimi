@@ -58,19 +58,23 @@ A case is entered **once**; every hearing is attached to it, so case data is nev
 ### Creating a case
 
 1. **Monitoring → Cases → New case**.
-2. Choose the case type (criminal — corruption, serious crimes, general, special department;
-   administrative; civil; economic), the court, branch or chamber and department, the judge and
-   prosecutor, and the case numbers. Only the departments of the chosen court are offered: the
-   Special Department in Prishtina only, and branches have the General Department only.
-3. On a criminal case, answer the four questions under **Procedural time limits**: is the
+2. Choose the kind of case: **Criminal**, **Civil**, **Administrative** or **Commercial**. Each
+   kind opens its own form; **Change kind** takes you back to the choice. A kind with an
+   unfinished draft is marked on the choice.
+3. Fill in the court, branch or chamber and department, the judge and the case number. On a
+   criminal case also choose the type (corruption, serious crimes, general or special department),
+   the prosecution office and prosecutor, and the indictment and police numbers. Only the
+   departments of the chosen court are offered: the Special Department in Prishtina only, and
+   branches have the General Department only.
+4. On a criminal case, answer the four questions under **Procedural time limits**: is the
    accused in detention, who tries the case (a single judge or a panel), was the investigation
    extended, and is it a complex case. They decide which legal time limit applies (see *Legal
    time limits*).
-4. If a case with the same number already exists in that court, a warning offers to open it
-   instead: avoid duplicates.
-5. Administrative, civil and economic cases have extra fields (decision, legal remedy, claim,
-   representation…), shown only for those types.
-6. Press **Create**. The case starts as a **Draft**.
+5. If a case with the same number already exists in that court, a warning offers to open it
+   instead: avoid duplicates. Civil, administrative and commercial cases have their own details
+   (decision, legal remedy, claim, representation…).
+6. Press **Create**. The case starts as a **Draft**. Its kind cannot be changed afterwards; a
+   criminal case can still move between the criminal types.
 
 The most recently used values (courts, judges…) appear first in the lists.
 

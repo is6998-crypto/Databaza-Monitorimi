@@ -8,7 +8,8 @@ return [
         'numbers' => 'Case numbers',
         'assignment' => 'Monitoring',
         'administrative' => 'Administrative case details',
-        'civil' => 'Civil / economic case details',
+        'civil' => 'Civil case details',
+        'commercial' => 'Commercial case details',
         'case' => 'Case',
         'status' => 'Status',
         'progress' => 'Progress',
@@ -16,6 +17,7 @@ return [
     ],
     'fields' => [
         'type' => 'Case type',
+        'criminal_type' => 'Kind of criminal case',
         'court' => 'Court',
         'court_branch' => 'Branch / chamber',
         'department' => 'Department',
@@ -76,6 +78,7 @@ return [
         'measures' => 'Measures & sentences',
         'history' => 'History',
         'changes' => 'Changes',
+        'all' => 'All',
     ],
     'rail' => [
         'title' => 'Path of the case',
@@ -95,6 +98,21 @@ return [
     ],
     'returned' => [
         'heading' => 'Returned by the reviewer',
+    ],
+    'create' => [
+        'choose_title' => 'Register a case',
+        'choose_help' => 'Choose the kind of case. Each kind has its own form.',
+        'title' => 'New :category case',
+        'change' => 'Change kind',
+        'open' => 'Open the form',
+        'draft' => 'Unfinished draft from :time',
+        'type_mismatch' => 'This type does not belong to the chosen kind of case.',
+    ],
+    'categories' => [
+        'criminal' => 'Corruption, serious crimes, general or special department. With the accused, charges, measures and sentences.',
+        'civil' => 'Disputes between people or legal entities: the claim, the parties and the decision.',
+        'administrative' => 'Challenges to decisions of public bodies: the decision, the legal remedy and the review.',
+        'commercial' => 'Commercial disputes between businesses, before the Commercial Court.',
     ],
     'drafts' => [
         'restored' => 'Your unsaved draft from :time was restored.',

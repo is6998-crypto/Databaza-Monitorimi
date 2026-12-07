@@ -36,7 +36,7 @@ it('lets a monitor create a case that is assigned to them', function () {
     $user = monitorUser([$court->id]);
     $this->actingAs($user);
 
-    Livewire::test(CreateCourtCase::class)
+    Livewire::withQueryParams(['category' => 'criminal'])->test(CreateCourtCase::class)
         ->fillForm([
             'type' => CaseType::CriminalCorruption->value,
             'court_id' => $court->id,
@@ -59,7 +59,7 @@ it('warns about a duplicate case number in the same court without blocking', fun
     $this->actingAs(userWithRole(Role::Editor));
     CourtCase::factory()->create(['court_id' => $court->id, 'court_case_number' => 'PKR.nr.5/2025']);
 
-    Livewire::test(CreateCourtCase::class)
+    Livewire::withQueryParams(['category' => 'criminal'])->test(CreateCourtCase::class)
         ->fillForm(['type' => CaseType::CriminalGeneral->value, 'court_id' => $court->id, 'court_case_number' => ' pkr.nr.5/2025 '])
         ->assertSee(__('cases.duplicate.heading'))
         ->call('create')
