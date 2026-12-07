@@ -5,6 +5,7 @@ return [
     'plural' => 'Regjistri i auditimit',
     'navigation' => 'Regjistri i auditimit',
     'system' => 'Sistemi',
+    'empty' => 'Ende nuk ka ndryshime të regjistruara',
     'fields' => [
         'created_at' => 'Data',
         'log_name' => 'Fusha',

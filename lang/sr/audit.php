@@ -5,6 +5,7 @@ return [
     'plural' => 'Revizijski zapis',
     'navigation' => 'Revizijski zapis',
     'system' => 'Sistem',
+    'empty' => 'Još nema zabeleženih izmena',
     'fields' => [
         'created_at' => 'Datum',
         'log_name' => 'Oblast',

@@ -3,6 +3,7 @@
 ### Translated headings on the case page
 
 - The windows for adding or editing a party, a charge, a stage, a measure, a sentence or a document now carry a heading in the user's language (*Shto palë*, *Add party*, *Dodaj stranku*…) instead of the internal name ("Krijo Case Party").
+- A case with no recorded changes says so under **History** in the user's language, instead of "S'ka activities".
 
 ### Legal time limits for civil, commercial and administrative cases
 

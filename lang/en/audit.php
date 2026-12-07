@@ -5,6 +5,7 @@ return [
     'plural' => 'Audit log',
     'navigation' => 'Audit log',
     'system' => 'System',
+    'empty' => 'No changes recorded yet',
     'fields' => [
         'created_at' => 'Date',
         'log_name' => 'Area',

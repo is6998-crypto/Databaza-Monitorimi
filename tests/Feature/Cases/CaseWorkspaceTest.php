@@ -8,6 +8,7 @@ use App\Enums\StageType;
 use App\Enums\WorkflowStatus;
 use App\Filament\Admin\Resources\Cases\Pages\CreateCourtCase;
 use App\Filament\Admin\Resources\Cases\Pages\ViewCourtCase;
+use App\Filament\Admin\Resources\Cases\RelationManagers\ActivitiesRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\AttachmentsRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\ChargesRelationManager;
 use App\Filament\Admin\Resources\Cases\RelationManagers\MeasuresRelationManager;
@@ -23,6 +24,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     Filament::setCurrentPanel('admin');
@@ -227,3 +229,14 @@ it('names every sub-record of a case in the user\'s language, not by its class',
     'sentences' => [SentencesRelationManager::class, 'cases.sentences.add', 'cases.sentences.record'],
     'documents' => [AttachmentsRelationManager::class, 'attachments.add', 'attachments.record'],
 ]);
+
+it('says in the user\'s language when a case has no recorded changes', function () {
+    app()->setLocale('sq');
+    $this->actingAs(userWithRole(Role::Editor));
+    $case = CourtCase::factory()->create(['type' => CaseType::CriminalCorruption]);
+    Activity::query()->delete();
+
+    workspace(ActivitiesRelationManager::class, $case)
+        ->assertSee(__('audit.empty'))
+        ->assertDontSee('activities');
+});
