@@ -23,6 +23,8 @@ return [
         'researchers' => 'Researchers',
         'researchers_hint' => 'Anonymized datasets and the API',
     ],
+    // Beside the text of the content pages: the other pages.
+    'read_also' => 'Read also',
     'footer' => [
         'about' => 'Court-monitoring programme: trained monitors attend hearings and record structured, verified observations.',
         'privacy' => 'No personal names are ever published. Numbers under :threshold are suppressed.',

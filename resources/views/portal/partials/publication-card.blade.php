@@ -1,6 +1,7 @@
+{{-- The cover is a band on a phone: at full height, three empty navy blocks filled the screen. --}}
 <article class="card portal-card portal-card-link group flex flex-col overflow-hidden">
-    <div class="relative flex h-56 items-end overflow-hidden bg-navy-900 p-5" data-visual role="img" aria-label="{{ $publication->type->getLabel() }}">
-        @include('portal.partials.frame-mark', ['class' => 'absolute -top-10 -right-8 size-44 text-white/[.07] transition-transform duration-500 ease-out group-hover:scale-[1.03]'])
+    <div class="relative flex h-28 items-end sm:h-40 md:h-56 overflow-hidden bg-navy-900 p-5" data-visual role="img" aria-label="{{ $publication->type->getLabel() }}">
+        @include('portal.partials.frame-mark', ['class' => 'absolute -top-12 -right-8 size-32 text-white/[.07] sm:-top-10 sm:size-44 transition-transform duration-500 ease-out group-hover:scale-[1.03]'])
         <span class="absolute inset-x-0 bottom-0 h-1 bg-gold-400"></span>
         <span class="relative text-[15px] font-bold text-gold-400" aria-hidden="true">{{ $publication->type->getLabel() }}</span>
     </div>

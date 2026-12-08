@@ -7,6 +7,8 @@ return [
     'recently_used' => 'Recently used',
     'all_options' => 'All',
     'monitor_app' => 'Monitor app (mobile)',
+    // The menu that holds a page's less frequent actions.
+    'more_actions' => 'More',
     'yes' => 'Yes',
     'no' => 'No',
     'unknown' => 'Unknown',

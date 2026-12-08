@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -67,7 +68,8 @@ abstract class ReferenceResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('reference.'.static::key().'.singular');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('reference.'.static::key().'.singular'));
     }
 
     public static function getPluralModelLabel(): string
@@ -197,7 +199,8 @@ abstract class ReferenceResource extends Resource
 
         if (! $model::isTranslatable()) {
             return [
-                TextColumn::make('name')->label(__('reference.fields.name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('reference.fields.name'))->searchable()->sortable()->wrap()
+                    ->extraHeaderAttributes(['class' => 'cw-col-name']),
             ];
         }
 
@@ -212,7 +215,10 @@ abstract class ReferenceResource extends Resource
             TextColumn::make("{$prefix}_{$current}")
                 ->label(__('reference.fields.name'))
                 ->getStateUsing(fn (ReferenceModel $record): string => $record->label($current))
-                ->searchable()->sortable()->wrap(),
+                ->searchable()->sortable()->wrap()
+                // A wrapping column gives way to every other one: without a minimum width the name broke one or
+                // two words per line ("Gjykata / Themelore e / Ferizajt").
+                ->extraHeaderAttributes(['class' => 'cw-col-name']),
             ...array_map(fn (string $locale): TextColumn => TextColumn::make("{$prefix}_{$locale}")
                 ->label(__("reference.fields.{$prefix}_{$locale}"))
                 ->searchable()->sortable()->wrap()

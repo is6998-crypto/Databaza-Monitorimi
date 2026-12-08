@@ -24,6 +24,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -46,7 +47,8 @@ class ResearcherProfileResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('research.admin.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('research.admin.model'));
     }
 
     public static function getPluralModelLabel(): string
@@ -84,14 +86,15 @@ class ResearcherProfileResource extends Resource
             ->columns([
                 TextColumn::make('user.name')->label(__('research.admin.fields.name'))->searchable(),
                 TextColumn::make('user.email')->label(__('research.admin.fields.email'))->searchable()->copyable(),
-                TextColumn::make('institution')->label(__('research.register.institution'))->searchable()->wrap(),
+                TextColumn::make('institution')->label(__('research.register.institution'))->searchable()->wrap()
+                    ->extraHeaderAttributes(['class' => 'cw-col-name']),
                 TextColumn::make('status')->label(__('research.admin.fields.status'))->badge()->color(fn (ResearcherStatus $state): string => self::statusColor($state)),
                 IconColumn::make('agreement')
                     ->label(__('research.admin.fields.agreement'))
                     ->state(fn (ResearcherProfile $record): bool => $record->hasAcceptedCurrentAgreement())
                     ->boolean(),
-                TextColumn::make('created_at')->label(__('research.admin.fields.registered_at'))->dateTime()->sortable(),
-                TextColumn::make('reviewed_at')->label(__('research.admin.fields.reviewed_at'))->dateTime()->placeholder('—')->sortable()->toggleable(),
+                TextColumn::make('created_at')->label(__('research.admin.fields.registered_at'))->date()->sortable(),
+                TextColumn::make('reviewed_at')->label(__('research.admin.fields.reviewed_at'))->date()->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('research.admin.fields.status'))->options(ResearcherStatus::options()),

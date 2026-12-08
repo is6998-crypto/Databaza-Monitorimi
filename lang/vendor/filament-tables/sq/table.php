@@ -97,4 +97,10 @@ return [
     ],
     'result_count' => '{0} Asnjë rezultat|{1} :count rezultat|[2,*] :count rezultate',
     'default_model_label' => 'regjistrim',
+    // Filament puts the list's name into "S'ka :model" ("S'ka Regjistri i eksporteve", "S'ka Lëndët"), which is
+    // ungrammatical for most of our names; a neutral sentence fits every list.
+    'empty' => [
+        'heading' => 'Nuk ka asgjë për të shfaqur',
+        'description' => 'Kur të shtohet diçka, do ta gjeni këtu.',
+    ],
 ];

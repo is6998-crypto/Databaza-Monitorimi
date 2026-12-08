@@ -2085,7 +2085,8 @@
 
 .cw-cal-grid {
     display: none;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    /* Courts seldom sit at the weekend: Saturday and Sunday give their width to the weekdays. */
+    grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 0.6fr));
     overflow: hidden;
     border-radius: 1.25rem;
     background-color: rgb(12 42 66 / 0.08);
@@ -2272,9 +2273,6 @@
 
 .cw-cal-meta {
     display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     opacity: 0.75;
 }
 
@@ -2437,6 +2435,26 @@
     background-color: var(--color-gold-100);
     color: var(--color-navy-900);
     white-space: nowrap;
+}
+
+/* In a narrow panel (a phone, or a narrow dashboard column) the monitor goes under the case instead of beside it:
+   beside it, "Askush nuk e ndjek" ran over the case number. */
+.cw-upcoming-list {
+    container-type: inline-size;
+}
+
+@container (max-width: 26rem) {
+    .cw-upcoming-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0.25rem;
+        padding-inline: 1.25rem;
+    }
+
+    .cw-upcoming-who {
+        grid-column: 2;
+        justify-self: start;
+        text-align: start;
+    }
 }
 
 .cw-upcoming-empty {
@@ -3097,4 +3115,45 @@ button.cw-panel-more {
     margin-top: 0.25rem;
     font-size: 0.875rem;
     font-weight: 700;
+}
+
+/* The filters button's bubble counts the active filters; with none on it is grey (AppServiceProvider::configureLists)
+   and hidden, instead of a yellow "0" on every list. A grey badge carries no fi-color class. */
+[data-filters-trigger] .fi-icon-btn-badge-ctn:has(> .fi-badge:not(.fi-color)),
+[data-filters-trigger] .fi-btn-badge-ctn:has(> .fi-badge:not(.fi-color)) {
+    display: none;
+}
+
+/* Name columns that wrap (reference lists, researchers' institutions) keep room for two or three words a line;
+   without it every other column took the width first. */
+.fi-ta-header-cell.cw-col-name {
+    min-width: 15rem;
+}
+
+/* Research datasets: the cards share one height and the download buttons one line. */
+.cw-dataset,
+.cw-dataset .fi-section-content-ctn,
+.cw-dataset .fi-section-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* A segmented choice too wide for a phone (period reports: quarter, half-year, year, other dates) turns into a
+   two-by-two grid there, the lines between the cells drawn by a 1px gap over a grey ground. */
+@media (width < 40rem) {
+    .cw-choice-grid .fi-fo-toggle-buttons.fi-btn-group {
+        width: 100%;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1px;
+        overflow: hidden;
+        background-color: var(--gray-200);
+
+        & > .fi-btn {
+            margin: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+    }
 }

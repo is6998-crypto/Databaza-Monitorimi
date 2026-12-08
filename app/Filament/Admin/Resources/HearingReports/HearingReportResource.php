@@ -40,6 +40,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -62,7 +63,8 @@ class HearingReportResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('reports.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('reports.model'));
     }
 
     public static function getPluralModelLabel(): string

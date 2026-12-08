@@ -15,12 +15,14 @@
     data-calendar-item="{{ $item['id'] }}"
     title="{{ collect([$item['case'], $item['court'], $item['courtroom'], $item['monitor'] ?? __('calendar.nobody'), $status->getLabel()])->filter()->implode(' · ') }}"
 >
+    {{-- The case number has the first line to itself (beside the time it was cut to "PKR.nr.414/…"); the time
+         leads the second. --}}
     <span class="cw-cal-item-line">
-        @if ($item['time'])<span class="cw-cal-time">{{ $item['time'] }}</span>@endif
         <span class="cw-cal-case">{{ $item['case'] }}</span>
         @if ($item['high'])<x-filament::icon icon="heroicon-m-flag" class="cw-cal-flag" />@endif
     </span>
     <span class="cw-cal-meta">
+        @if ($item['time'])<span class="cw-cal-time">{{ $item['time'] }}</span> ·@endif
         @if ($item['needs_monitor'])
             {{ __('calendar.nobody') }}
         @elseif ($status === \App\Enums\ScheduledHearingStatus::Upcoming)

@@ -12,9 +12,10 @@
 @section('content')
     {{-- Hero (dealt: split). The words at the left; at the right the real product: the latest verified cases as the case search shows them. --}}
     {{-- It starts under the sticky header (pulled up by the header's height) and fills the first screen. --}}
-    <section class="hero relative -mt-16 flex min-h-svh flex-col overflow-hidden bg-navy-900 pt-16 text-white lg:-mt-[72px] lg:pt-[72px]" data-enter aria-labelledby="home-title">
+    {{-- On a phone the hero is the words alone: the product window, a few rows high there, showed only its search field. --}}
+    <section class="hero relative -mt-16 flex flex-col md:min-h-svh overflow-hidden bg-navy-900 pt-16 text-white lg:-mt-[72px] lg:pt-[72px]" data-enter aria-labelledby="home-title">
         <div class="wrap portal-wrap flex flex-1 flex-col">
-        <div class="hero-text flex flex-1 flex-col gap-8 pt-8 pb-6 sm:pt-12 sm:pb-12 lg:grid lg:grid-cols-12 lg:gap-6 lg:pt-12 lg:pb-16">
+        <div class="hero-text flex flex-1 flex-col gap-8 pt-8 pb-14 sm:pt-12 sm:pb-12 lg:grid lg:grid-cols-12 lg:gap-6 lg:pt-12 lg:pb-16">
             <div class="flex flex-col lg:col-span-6 lg:pr-6">
                 <p class="portal-kicker" data-rise>{{ __('portal.home.kicker') }}</p>
                 <h1 id="home-title" class="mt-5 text-[2.125rem] leading-[1.06] font-extrabold tracking-tight text-balance sm:text-5xl xl:text-[3.5rem]" data-rise style="--d: 60ms">{{ __('portal.home.title') }}</h1>
@@ -28,7 +29,7 @@
                 </div>
             </div>
 
-            <div class="hero__media frame relative min-h-[12rem] flex-1 overflow-hidden rounded-2xl bg-navy-200 lg:col-span-6 lg:col-start-7 lg:h-[calc(100svh-72px-7rem)] lg:max-h-[44.75rem] lg:min-h-0" data-visual data-rise="media">
+            <div class="hero__media frame relative hidden min-h-[12rem] flex-1 overflow-hidden md:block rounded-2xl bg-navy-200 lg:col-span-6 lg:col-start-7 lg:h-[calc(100svh-72px-7rem)] lg:max-h-[44.75rem] lg:min-h-0" data-visual data-rise="media">
                 {{-- The window runs off the frame's right and lower edges: a glimpse of the case search, at true size. --}}
                 <div class="ui absolute top-8 bottom-0 left-8 w-[34rem] max-w-none overflow-hidden rounded-t-xl bg-white text-slate-700 shadow-[0_32px_64px_-24px_rgb(0_0_0_/_0.5)] sm:top-10 sm:left-10" data-ui="case-search">
                     <div class="flex items-center gap-3 border-b border-navy-900/10 px-5 py-3.5">

@@ -53,15 +53,19 @@ class CourtResource extends ReferenceResource
         return [
             TextColumn::make('code')->label(__('reference.fields.code'))->searchable()->sortable(),
             TextColumn::make('level')->label(__('reference.fields.level'))->badge()->sortable(),
-            // Which kinds of case the court hears follows from its level (CaseCategory::courtLevels()).
-            CaseCategoryFields::column(fn (Court $record): array => array_map(fn (CaseCategory $category): string => $category->value, CaseCategory::heardAt($record->level))),
+            // Which kinds of case the court hears follows from its level (CaseCategory::courtLevels()); hidden at
+            // first, since the level says it already and the four badges pushed the departments off the screen.
+            CaseCategoryFields::column(fn (Court $record): array => array_map(fn (CaseCategory $category): string => $category->value, CaseCategory::heardAt($record->level)))
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('city')->label(__('reference.fields.city'))->searchable()->toggleable(),
             TextColumn::make('departments_list')
                 ->label(__('reference.fields.departments'))
                 ->state(fn (Court $record): array => $record->departments->map(fn (ReferenceModel $department): string => $department->label())->all())
                 ->badge()
                 ->color('gray')
-                ->wrap()
+                ->listWithLineBreaks()
+                ->limitList(1)
+                ->expandableLimitedList()
                 ->toggleable(),
         ];
     }

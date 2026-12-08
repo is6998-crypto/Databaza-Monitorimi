@@ -19,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class HearingResource extends Resource
@@ -38,7 +39,8 @@ class HearingResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('hearings.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('hearings.model'));
     }
 
     public static function getPluralModelLabel(): string

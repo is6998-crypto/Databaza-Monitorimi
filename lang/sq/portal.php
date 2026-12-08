@@ -23,6 +23,8 @@ return [
         'researchers' => 'Hulumtuesit',
         'researchers_hint' => 'Të dhënat e anonimizuara dhe API',
     ],
+    // Beside the text of the content pages: the other pages.
+    'read_also' => 'Lexoni edhe',
     'footer' => [
         'about' => 'Program i monitorimit të gjykatave: monitorues të trajnuar ndjekin seancat dhe regjistrojnë vëzhgime të strukturuara e të verifikuara.',
         'privacy' => 'Asnjë emër personal nuk publikohet. Numrat nën :threshold fshihen.',

@@ -127,6 +127,8 @@ class MonitorAppController extends Controller
                 'month' => mb_substr((string) $scheduled->scheduled_on->copy()->locale(app()->getLocale())->translatedFormat('M'), 0, 3),
                 'time' => $scheduled->scheduled_time,
                 'case' => $scheduled->case->display_label,
+                // The list shows the number alone: the court already stands on the line under it.
+                'case_number' => $scheduled->case->court_case_number ?: '#'.$scheduled->case->id,
                 'court' => $scheduled->case->court?->label(),
                 'courtroom' => $scheduled->courtroom,
                 'mine' => $monitor !== null && $scheduled->monitor_id === $monitor->id,

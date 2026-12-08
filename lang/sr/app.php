@@ -7,6 +7,8 @@ return [
     'recently_used' => 'Nedavno korišćeno',
     'all_options' => 'Sve',
     'monitor_app' => 'Aplikacija za monitore (mobilna)',
+    // The menu that holds a page's less frequent actions.
+    'more_actions' => 'Više',
     'yes' => 'Da',
     'no' => 'Ne',
     'unknown' => 'Nepoznato',
