@@ -97,6 +97,8 @@ class PeriodReports extends Page
                     ->options((array) __('period_reports.form.periods'))
                     ->inline()
                     ->grouped()
+                    // Two by two on a phone (theme.css): in one row "Data të tjera" broke over three lines.
+                    ->extraFieldWrapperAttributes(['class' => 'cw-choice-grid'])
                     ->live()
                     ->required(),
                 Grid::make(['default' => 1, 'md' => 3])->schema([

@@ -192,6 +192,28 @@ it('approves and returns from the case page', function () {
     expect($case->fresh()->status)->toBe(WorkflowStatus::Approved);
 });
 
+it('shows a Super Admin only the steps the status allows', function () {
+    // A Super Admin passes every gate (Gate::before): the buttons must still follow the record's status.
+    $this->actingAs(userWithRole(Role::SuperAdmin));
+    $case = CourtCase::factory()->create();
+    $case->forceFill(['status' => WorkflowStatus::Approved])->save();
+
+    Livewire::test(ViewCourtCase::class, ['record' => $case->getRouteKey()])
+        ->assertActionVisible('publish')
+        ->assertActionVisible('returnForCorrection')
+        ->assertActionHidden('submitForReview')
+        ->assertActionHidden('approve')
+        ->assertActionHidden('unpublish');
+
+    $case->forceFill(['status' => WorkflowStatus::Published])->save();
+
+    Livewire::test(ViewCourtCase::class, ['record' => $case->getRouteKey()])
+        ->assertActionVisible('unpublish')
+        ->assertActionHidden('publish')
+        ->assertActionHidden('submitForReview')
+        ->assertActionHidden('returnForCorrection');
+});
+
 it('shows the changes to the reviewer', function () {
     $editor = userWithRole(Role::Editor);
     $case = CourtCase::factory()->create(['created_by' => $editor->id]);

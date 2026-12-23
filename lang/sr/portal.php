@@ -23,6 +23,8 @@ return [
         'researchers' => 'Istraživači',
         'researchers_hint' => 'Anonimizovani skupovi podataka i API',
     ],
+    // Beside the text of the content pages: the other pages.
+    'read_also' => 'Pročitajte i',
     'footer' => [
         'about' => 'Program monitoringa sudova: obučeni monitori prisustvuju ročištima i beleže strukturisana, proverena zapažanja.',
         'privacy' => 'Lična imena se nikada ne objavljuju. Brojevi manji od :threshold su sakriveni.',

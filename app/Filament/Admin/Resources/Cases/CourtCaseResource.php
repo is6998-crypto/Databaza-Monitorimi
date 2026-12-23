@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class CourtCaseResource extends Resource
@@ -54,7 +55,8 @@ class CourtCaseResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('cases.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('cases.model'));
     }
 
     public static function getPluralModelLabel(): string

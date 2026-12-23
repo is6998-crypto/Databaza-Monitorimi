@@ -41,6 +41,16 @@ it('serves every page in Albanian, English and Serbian with SEO tags', function 
     ['sr', '/data-protection', '06/L-082'],
 ]);
 
+it('lists the other pages beside the text of a content page', function () {
+    $this->get('/sq/about')
+        ->assertOk()
+        ->assertSee('Lexoni edhe')
+        ->assertSee('href="'.route('portal.methodology', ['locale' => 'sq']).'"', false)
+        ->assertSee('href="'.route('portal.open-data', ['locale' => 'sq']).'"', false);
+
+    $this->get('/en/open-data')->assertOk()->assertSee('Read also');
+});
+
 it('rejects unknown languages', function () {
     $this->get('/de')->assertNotFound();
 });

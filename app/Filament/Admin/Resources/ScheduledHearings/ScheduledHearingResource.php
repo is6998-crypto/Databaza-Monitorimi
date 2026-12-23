@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -38,7 +39,8 @@ class ScheduledHearingResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('calendar.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('calendar.model'));
     }
 
     public static function getPluralModelLabel(): string

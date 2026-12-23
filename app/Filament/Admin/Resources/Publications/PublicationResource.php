@@ -45,7 +45,8 @@ class PublicationResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('publications.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('publications.model'));
     }
 
     public static function getPluralModelLabel(): string

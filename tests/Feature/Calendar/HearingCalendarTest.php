@@ -131,6 +131,8 @@ it('takes the next hearing from the monitor app and lists the coming hearings th
         ->and($upcoming->first()['mine'])->toBeFalse()
         ->and($upcoming->last()['time'])->toBe('11:00')
         ->and($upcoming->last()['mine'])->toBeTrue()
+        // The list shows the number alone; the court stands on the line under it.
+        ->and($upcoming->last()['case_number'])->toBe($case->court_case_number)
         ->and($upcoming->pluck('id'))->not->toContain($colleague->id)->not->toContain($elsewhere->id)->not->toContain($later->id);
 });
 

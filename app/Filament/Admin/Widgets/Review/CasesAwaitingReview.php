@@ -8,6 +8,8 @@ use App\Filament\Admin\Resources\Cases\CourtCaseResource;
 use App\Filament\Admin\Support\CaseColumn;
 use App\Models\CourtCase;
 use Filament\Actions\ActionGroup;
+use Filament\Support\Enums\IconPosition;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -47,7 +49,9 @@ class CasesAwaitingReview extends TableWidget
                     WorkflowActions::startReview(),
                     WorkflowActions::approve(),
                     WorkflowActions::returnForCorrection(),
-                ])->label(__('workflow.queue.review'))->button()->size('sm'),
+                ])->label(__('workflow.queue.review'))->button()->size('sm')
+                    // A menu opens under it: a chevron, not the "⋮" Filament puts in front of the label.
+                    ->icon(Heroicon::ChevronDown)->iconPosition(IconPosition::After),
             ])
             ->emptyStateHeading(__('workflow.queue.empty'));
     }

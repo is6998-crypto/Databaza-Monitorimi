@@ -19,6 +19,7 @@ use App\Policies\CaseChildPolicy;
 use App\Policies\RolePolicy;
 use App\Support\PublicUrl;
 use App\Support\Translation\LocaleAliasLoader;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\CheckboxList;
@@ -29,9 +30,12 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource as FilamentResource;
 use Filament\Schemas\Schema;
 use Filament\Support\Contracts\HasColor;
+use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Facades\FilamentTimezone;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Tables\View\TablesIconAlias;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -82,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureDates();
+        $this->configureLists();
         $this->configureAuditing();
         $this->configureRateLimiting();
 
@@ -148,6 +153,28 @@ class AppServiceProvider extends ServiceProvider
 
         TextEntry::configureUsing(fn (TextEntry $entry) => $entry
             ->color(fn (mixed $state): ?string => $state instanceof HasColor ? $state->getColor() : ($entry->isBadge() ? 'gray' : null)));
+    }
+
+    /**
+     * Small design rules for every list in the panels.
+     */
+    private function configureLists(): void
+    {
+        // The filters button counts the active filters in a yellow bubble, and showed a yellow "0" on every list,
+        // like an unread count. With no filter on, the bubble turns grey and the theme hides it
+        // (`[data-filters-trigger]` in resources/css/filament/admin/theme.css).
+        Action::configureUsing(function (Action $action): void {
+            if ($action->getName() !== 'openFilters') {
+                return;
+            }
+
+            $action
+                ->badgeColor(fn (?string $badge): string => in_array($badge, [null, '', '0'], true) ? 'gray' : 'primary')
+                ->extraAttributes(['data-filters-trigger' => 'true'], merge: true);
+        });
+
+        // An empty list showed a cross, which reads as an error; it is simply empty.
+        FilamentIcon::register([TablesIconAlias::EMPTY_STATE => Heroicon::OutlinedInbox]);
     }
 
     /**

@@ -11,6 +11,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -33,7 +34,8 @@ class ExportLogResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('exports.log.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('exports.log.model'));
     }
 
     public static function getPluralModelLabel(): string

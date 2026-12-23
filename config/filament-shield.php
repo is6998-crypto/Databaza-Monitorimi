@@ -22,7 +22,7 @@ return [
 
     'shield_resource' => [
         'slug' => 'shield/roles',
-        'show_model_path' => true,
+        'show_model_path' => false,
         'cluster' => null,
         'tabs' => [
             'pages' => true,
@@ -169,9 +169,11 @@ return [
     |
     */
 
+    // On, so the custom permissions read in the user's language (lang/*/users.php). The keys are the permission
+    // names in snake case ("Review:Workflow" → review_workflow); anything without one there keeps Shield's labels.
     'localization' => [
-        'enabled' => false,
-        'key' => 'filament-shield::filament-shield.resource_permission_prefixes_labels',
+        'enabled' => true,
+        'key' => 'users.permissions',
     ],
 
     /*
@@ -266,6 +268,15 @@ return [
         'View:Analytics' => 'View analytics dashboards',
         'Approve:Researcher' => 'Approve researcher accounts',
         'Manage:Settings' => 'Manage system settings',
+        // Documents have no Filament page of their own, so Shield would not list them, and saving a role in the
+        // editor would silently drop them (monitors could no longer upload).
+        'ViewAny:Attachment' => 'Documents: view the list',
+        'View:Attachment' => 'Documents: view',
+        'Create:Attachment' => 'Documents: upload',
+        'Update:Attachment' => 'Documents: update',
+        'Delete:Attachment' => 'Documents: delete',
+        'Restore:Attachment' => 'Documents: restore',
+        'ForceDelete:Attachment' => 'Documents: delete permanently',
     ],
 
     /*
