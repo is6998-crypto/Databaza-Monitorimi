@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\HearingReports\Pages\EditHearingReport;
 use App\Filament\Admin\Resources\HearingReports\Pages\ListHearingReports;
 use App\Filament\Admin\Resources\HearingReports\Pages\ViewHearingReport;
 use App\Filament\Admin\Resources\Hearings\HearingResource;
+use App\Filament\Admin\Support\AlbanianLetters;
 use App\Filament\Admin\Support\CaseColumn;
 use App\Livewire\Admin\ReportComments;
 use App\Models\CourtCase;
@@ -175,8 +176,10 @@ class HearingReportResource extends Resource
                             ->maxLength(200),
                         RichEditor::make('body')
                             ->label(__('reports.fields.body'))
+                            ->tools(AlbanianLetters::tools())
                             ->toolbarButtons([
                                 ['bold', 'italic', 'underline'],
+                                AlbanianLetters::toolbarGroup(),
                                 ['h2', 'h3'],
                                 ['bulletList', 'orderedList', 'blockquote'],
                                 ['link'],

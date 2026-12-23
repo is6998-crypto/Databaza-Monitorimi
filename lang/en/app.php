@@ -9,6 +9,9 @@ return [
     'monitor_app' => 'Monitor app (mobile)',
     // The menu that holds a page's less frequent actions.
     'more_actions' => 'More',
+    'editor' => [
+        'letter' => 'Type :letter (with Shift: :capital)',
+    ],
     'yes' => 'Yes',
     'no' => 'No',
     'unknown' => 'Unknown',

@@ -3157,3 +3157,11 @@ button.cw-panel-more {
         }
     }
 }
+
+/* The ë and ç buttons on the report editor's toolbar: letters, not icons, sized to sit with the icons beside them. */
+.fi-fo-rich-editor .fi-fo-rich-editor-tool.cw-letter-tool {
+    min-width: 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+}

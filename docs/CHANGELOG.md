@@ -1,5 +1,9 @@
 # Changelog
 
+### Hearing reports
+
+- The report editor has **ë** and **ç** buttons beside bold, italic and underline, for monitors writing a report and editors correcting it. Hold Shift for **Ë** and **Ç**.
+
 ### Design fixes across the platform
 
 - Lists no longer show a yellow "0" on the filters button; it shows a number only when filters are on.
