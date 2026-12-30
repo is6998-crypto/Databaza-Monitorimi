@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CaseType;
 use App\Enums\ChargeStage;
 use App\Enums\PostponementReason;
 use App\Enums\ResearcherStatus;
@@ -30,7 +31,8 @@ function chartFixture(): array
     $dr = Category::query()->where('code', 'DR')->firstOrFail();
 
     $case = function ($court, array $categories, WorkflowStatus $status = WorkflowStatus::Approved): CourtCase {
-        $case = CourtCase::factory()->status($status)->create(['court_id' => $court->id]);
+        // Charged cases are criminal; the one without charges is civil (a lawsuit, not an offence).
+        $case = CourtCase::factory()->status($status)->create(['court_id' => $court->id, 'type' => $categories === [] ? CaseType::Civil : CaseType::CriminalGeneral]);
         $party = CaseParty::factory()->create(['case_id' => $case->id]);
         foreach ($categories as $category) {
             Charge::query()->create(['case_party_id' => $party->id, 'criminal_offence_id' => $category->offences()->value('id'), 'stage' => ChargeStage::Indictment]);
@@ -93,7 +95,7 @@ it('counts postponed hearings across the categories for all courts and years', f
 
     $result = ChartBuilder::fromArray(['measure' => 'postponed', 'dimension' => 'category'])->build();
 
-    expect(chartValues($result))->toBe([$korr->label() => 3, $dr->label() => 2, __('research.charts.none.category') => 1])
+    expect(chartValues($result))->toBe([$korr->label() => 3, $dr->label() => 2, __('research.charts.lawsuit') => 1])
         ->and($result['total'])->toBe(8);
 });
 
@@ -107,6 +109,15 @@ it('compares along a second dimension and computes shares', function () {
         ->and($byCourt[(string) $courtA->id]['values'])->toBe([0.0, 75.0])
         ->and($byCourt[(string) $courtB->id]['values'])->toBe([0.0, 100.0])
         ->and($byCourt[(string) $courtA->id]['bases'])->toBe([1, 4]);
+});
+
+it('names the months right on the last days of a month', function () {
+    // Parsing "2026-02" used to borrow today's day: on the 31st February became March.
+    $this->travelTo(Carbon\Carbon::parse('2026-12-31 12:00', 'UTC'));
+    chartFixture();
+
+    expect(ChartBuilder::fromArray(['measure' => 'hearings', 'dimension' => 'month', 'year_from' => 2026])->build()['labels'])
+        ->toBe(['01.2026', '02.2026', '03.2026', '04.2026', '05.2026', '06.2026']);
 });
 
 it('fills the gaps between months and splits postponements by reason', function () {

@@ -135,7 +135,6 @@ it('rejects negative sentence values', function () {
     workspace(SentencesRelationManager::class, $case)
         ->callAction(TestAction::make('create')->table(), data: [
             'case_party_id' => $party->id,
-            'kind' => 'imposed',
             'instance' => 'first_instance',
             'prison_months' => -3,
             'fine_eur' => -10,

@@ -88,12 +88,11 @@
 
             {{-- Sentences --}}
             <section class="cw-panel cw-profile-panel" data-profile-panel="sentences">
-                <header class="cw-panel-head"><h3 class="cw-panel-title">{{ $kind === 'judge' ? __('profiles.panels.sentences_imposed') : __('profiles.panels.sentences_compared') }}</h3></header>
+                <header class="cw-panel-head"><h3 class="cw-panel-title">{{ __('profiles.panels.sentences_imposed') }}</h3></header>
                 <table class="cw-profile-table">
                     <thead>
                         <tr>
                             <th></th>
-                            @if ($kind === 'prosecutor')<th>{{ __('profiles.sentences.requested') }}</th>@endif
                             <th>{{ __('profiles.sentences.imposed') }}</th>
                         </tr>
                     </thead>
@@ -101,7 +100,6 @@
                         @foreach (['persons' => 0, 'prison' => 0, 'avg_prison' => 1, 'suspended' => 0, 'fines' => 0, 'avg_fine' => 0] as $field => $decimals)
                             <tr>
                                 <th scope="row">{{ __('profiles.sentences.'.$field) }}</th>
-                                @if ($kind === 'prosecutor')<td>{{ $field === 'avg_prison' || $field === 'avg_fine' ? ($s['requested'][$field] === null ? '<5' : $num($s['requested'][$field], $decimals)) : $num($s['requested'][$field]) }}</td>@endif
                                 <td>{{ $field === 'avg_prison' || $field === 'avg_fine' ? ($s['sentences'][$field] === null ? '<5' : $num($s['sentences'][$field], $decimals)) : $num($s['sentences'][$field]) }}</td>
                             </tr>
                         @endforeach

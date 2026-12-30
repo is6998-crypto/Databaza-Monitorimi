@@ -597,7 +597,8 @@ paths:
                       role: accused
                       gender: male
                       nationality: Albanian
-                      economic_status: Employed
+                      employment_status: Employed
+                      economic_condition: average
                       position_held: Mayor
                       counsel_type: retained
                       counsel_at_police: true
@@ -609,7 +610,6 @@ paths:
                           category: 'Official corruption and criminal offences against official duty'
                       sentences:
                         -
-                          kind: imposed
                           instance: first_instance
                           prison_months: 24
                           suspended_months: 0
@@ -630,7 +630,8 @@ paths:
                         role: accused
                         gender: male
                         nationality: Albanian
-                        economic_status: Employed
+                        employment_status: Employed
+                        economic_condition: average
                         position_held: Mayor
                         counsel_type: retained
                         counsel_at_police: true
@@ -642,7 +643,6 @@ paths:
                             category: 'Official corruption and criminal offences against official duty'
                         sentences:
                           -
-                            kind: imposed
                             instance: first_instance
                             prison_months: 24
                             suspended_months: 0
@@ -668,9 +668,12 @@ paths:
                         nationality:
                           type: string
                           example: Albanian
-                        economic_status:
+                        employment_status:
                           type: string
                           example: Employed
+                        economic_condition:
+                          type: string
+                          example: average
                         position_held:
                           type: string
                           example: Mayor
@@ -707,7 +710,6 @@ paths:
                           type: array
                           example:
                             -
-                              kind: imposed
                               instance: first_instance
                               prison_months: 24
                               suspended_months: 0
@@ -715,9 +717,6 @@ paths:
                           items:
                             type: object
                             properties:
-                              kind:
-                                type: string
-                                example: imposed
                               instance:
                                 type: string
                                 example: first_instance
@@ -845,10 +844,12 @@ paths:
                       is_public: true
                       started_late: true
                       delay_minutes: 25
-                      delay_cause: panel
+                      delay_causes:
+                        - panel
                       was_postponed: true
                       postponement_reasons:
                         - defence_lawyer
+                      plea_agreement: false
                       recording: audio
                       interpretation_needed: false
                       interpretation_provided: null
@@ -881,10 +882,12 @@ paths:
                         is_public: true
                         started_late: true
                         delay_minutes: 25
-                        delay_cause: panel
+                        delay_causes:
+                          - panel
                         was_postponed: true
                         postponement_reasons:
                           - defence_lawyer
+                        plea_agreement: false
                         recording: audio
                         interpretation_needed: false
                         interpretation_provided: null
@@ -934,9 +937,12 @@ paths:
                         delay_minutes:
                           type: integer
                           example: 25
-                        delay_cause:
-                          type: string
-                          example: panel
+                        delay_causes:
+                          type: array
+                          example:
+                            - panel
+                          items:
+                            type: string
                         was_postponed:
                           type: boolean
                           example: true
@@ -946,6 +952,9 @@ paths:
                             - defence_lawyer
                           items:
                             type: string
+                        plea_agreement:
+                          type: boolean
+                          example: false
                         recording:
                           type: string
                           example: audio

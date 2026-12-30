@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources\Cases\RelationManagers;
 
 use App\Enums\Instance;
 use App\Enums\PartyRole;
-use App\Enums\SentenceKind;
 use App\Models\CaseParty;
 use App\Models\CourtCase;
 use App\Models\Sentence;
@@ -25,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Requested and imposed sentences per party (values must be ≥ 0).
+ * The sentences the court imposed, per party and instance (values must be ≥ 0).
  */
 class SentencesRelationManager extends RelationManager
 {
@@ -61,7 +60,6 @@ class SentencesRelationManager extends RelationManager
                         ->mapWithKeys(fn (CaseParty $party): array => [$party->id => $party->display_label])
                         ->all())
                     ->required(),
-                Select::make('kind')->label(__('cases.sentences.kind'))->options(SentenceKind::options())->required(),
                 Select::make('instance')
                     ->label(__('cases.sentences.instance'))
                     ->options(Instance::options())
@@ -71,7 +69,6 @@ class SentencesRelationManager extends RelationManager
                         fn (Get $get, ?Sentence $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
                             $exists = Sentence::query()
                                 ->where('case_party_id', $get('case_party_id'))
-                                ->where('kind', $get('kind'))
                                 ->where('instance', $value)
                                 ->when($record, fn (Builder $query) => $query->whereKeyNot($record->getKey()))
                                 ->exists();
@@ -96,7 +93,6 @@ class SentencesRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('case_party_id')->label(__('cases.sentences.party'))
                     ->formatStateUsing(fn (Sentence $record): string => $record->party->display_label),
-                TextColumn::make('kind')->label(__('cases.sentences.kind'))->badge(),
                 TextColumn::make('instance')->label(__('cases.sentences.instance'))->toggleable(),
                 TextColumn::make('prison_months')->label(__('cases.sentences.prison_months'))->numeric()->placeholder('—'),
                 TextColumn::make('suspended_months')->label(__('cases.sentences.suspended_months'))->numeric()->placeholder('—'),

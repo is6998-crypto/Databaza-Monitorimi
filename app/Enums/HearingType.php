@@ -25,10 +25,19 @@ enum HearingType: string implements HasLabel
     case FirstReview = 'first_review';
     case FurtherReview = 'further_review';
 
+    public function isRetired(): bool
+    {
+        return $this === self::Second;
+    }
+
+    /**
+     * The answers offered for a kind of case. The second hearing (`second`) is retired: no longer offered, but hearings
+     * that had one keep it, and it still shows on them and in filters.
+     */
     public static function forCategory(CaseCategory $category): array
     {
         return match ($category) {
-            CaseCategory::Criminal => [self::Initial, self::Second, self::MainTrial, self::ClosingArguments, self::JudgmentAnnouncement, self::AppealSession, self::Preparatory, self::Other],
+            CaseCategory::Criminal => [self::Initial, self::MainTrial, self::ClosingArguments, self::JudgmentAnnouncement, self::AppealSession, self::Preparatory, self::Other],
             CaseCategory::Civil, CaseCategory::Commercial => [self::Preparatory, self::MainHearing, self::DecisionAnnouncement, self::SecondInstance, self::Other],
             CaseCategory::Administrative => [self::FirstReview, self::FurtherReview, self::JudgmentAnnouncement, self::Other],
         };

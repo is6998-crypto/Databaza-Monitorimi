@@ -15,6 +15,7 @@ use App\Filament\Admin\Resources\Cases\Schemas\CourtCaseForm;
 use App\Filament\Admin\Support\RefSelect;
 use App\Models\CaseParty;
 use App\Models\CourtCase;
+use App\Models\Hearing;
 use App\Models\Reference\Court;
 use App\Models\Reference\Judge;
 use App\Models\Reference\Monitor;
@@ -181,7 +182,16 @@ class HearingForm
                     ->maxDate(fn (): string => Carbon::now((string) config('courtwatch.display_timezone'))->toDateString()),
                 Select::make('hearing_type')
                     ->label(__('hearings.fields.hearing_type'))
-                    ->options(fn (Get $get): array => HearingType::optionsFor(static::caseCategory($get))),
+                    ->options(function (Get $get, ?Hearing $record): array {
+                        $options = HearingType::optionsFor(static::caseCategory($get));
+
+                        // An older second hearing keeps its type.
+                        if ($record?->hearing_type?->isRetired()) {
+                            $options[$record->hearing_type->value] = $record->hearing_type->getLabel();
+                        }
+
+                        return $options;
+                    }),
                 Select::make('monitor_id')
                     ->label(__('hearings.fields.monitor'))
                     ->options(fn (): array => Monitor::selectOptions())

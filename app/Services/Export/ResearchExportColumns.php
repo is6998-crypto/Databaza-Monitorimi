@@ -58,8 +58,8 @@ final class ResearchExportColumns
      */
     public static function parties(): array
     {
-        $sentence = fn (string $kind, string $field): Closure => fn (CaseParty $party) => $party->sentences
-            ->first(fn (Sentence $sentence): bool => $sentence->kind->value === $kind && $sentence->instance->value === 'first_instance')?->{$field};
+        $sentence = fn (string $field): Closure => fn (CaseParty $party) => $party->sentences
+            ->first(fn (Sentence $sentence): bool => $sentence->instance->value === 'first_instance')?->{$field};
 
         return [
             'party_id' => fn (CaseParty $party) => Pseudonym::for('party', $party->id),
@@ -74,10 +74,9 @@ final class ResearchExportColumns
             'counsel_type' => fn (CaseParty $party) => $party->counsel_type?->value,
             'counsel_at_police' => fn (CaseParty $party) => $party->counsel_at_police,
             'charged_articles' => fn (CaseParty $party) => $party->charges->map(fn (Charge $charge): string => $charge->stage->value.':'.trim(($charge->offence->criminalCode->code ?? '').' '.$charge->offence->article_number))->implode('; '),
-            'requested_prison_months' => $sentence('requested', 'prison_months'),
-            'imposed_prison_months' => $sentence('imposed', 'prison_months'),
-            'imposed_suspended_months' => $sentence('imposed', 'suspended_months'),
-            'imposed_fine_eur' => $sentence('imposed', 'fine_eur'),
+            'imposed_prison_months' => $sentence('prison_months'),
+            'imposed_suspended_months' => $sentence('suspended_months'),
+            'imposed_fine_eur' => $sentence('fine_eur'),
         ];
     }
 

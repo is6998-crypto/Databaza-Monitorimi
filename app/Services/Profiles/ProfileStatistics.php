@@ -11,7 +11,6 @@ use App\Enums\Instance;
 use App\Enums\PartyRole;
 use App\Enums\PostponementReason;
 use App\Enums\ReportStatus;
-use App\Enums\SentenceKind;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\WorkflowStatus;
@@ -59,7 +58,7 @@ class ProfileStatistics
             'verdicts' => $this->outcomes($cases(), StageType::JudgmentAnnounced),
             'indictments' => $this->outcomes($cases(), StageType::IndictmentDecision),
             'appeals' => $this->outcomes($cases(), StageType::AppealDecision),
-            'sentences' => $this->sentences($cases(), SentenceKind::Imposed),
+            'sentences' => $this->sentences($cases()),
             'conduct' => $this->conduct($hearings()),
             'deadlines' => $this->deadlines($cases()),
             'accused' => $this->accused($cases()),
@@ -90,8 +89,7 @@ class ProfileStatistics
             'indictments_filed' => $filed,
             'indictments' => $this->outcomes($cases(), StageType::IndictmentDecision),
             'verdicts' => $this->outcomes($cases(), StageType::JudgmentAnnounced),
-            'requested' => $this->sentences($cases(), SentenceKind::Requested),
-            'sentences' => $this->sentences($cases(), SentenceKind::Imposed),
+            'sentences' => $this->sentences($cases()),
             'conduct' => $conduct,
             'caused' => [
                 'postponed' => (int) ($caused->postponed ?? 0),
@@ -242,14 +240,13 @@ class ProfileStatistics
     }
 
     /**
-     * First-instance sentences of one kind (requested by the prosecutor, or imposed by the court).
+     * The sentences the court imposed at first instance.
      *
      * @return array{persons: int, prison: int, avg_prison: float|null, suspended: int, fines: int, avg_fine: float|null}
      */
-    private function sentences(Builder $cases, SentenceKind $kind): array
+    private function sentences(Builder $cases): array
     {
         $row = $cases->join('sentences as sn', 'sn.case_id', '=', 'c.id')
-            ->where('sn.kind', $kind->value)
             ->where('sn.instance', Instance::FirstInstance->value)
             ->selectRaw('count(distinct sn.case_party_id) as persons')
             ->selectRaw('count(*) filter (where sn.prison_months > 0) as prison')

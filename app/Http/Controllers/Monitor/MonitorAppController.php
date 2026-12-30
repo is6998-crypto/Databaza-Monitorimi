@@ -143,7 +143,7 @@ class MonitorAppController extends Controller
             'recent' => $recent,
             'upcoming' => $upcoming,
             'options' => [
-                'hearing_types' => HearingType::options(),
+                'hearing_types' => collect(HearingType::cases())->reject(fn (HearingType $type): bool => $type->isRetired())->mapWithKeys(fn (HearingType $type): array => [$type->value => $type->getLabel()])->all(),
                 'venues' => Venue::options(),
                 'delay_causes' => DelayCause::options(),
                 'postponement_reasons' => PostponementReason::options(),

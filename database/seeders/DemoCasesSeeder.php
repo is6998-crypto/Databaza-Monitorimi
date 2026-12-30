@@ -27,7 +27,6 @@ use App\Enums\PostponementReason;
 use App\Enums\Recording;
 use App\Enums\Representation;
 use App\Enums\Role;
-use App\Enums\SentenceKind;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\TrialBench;
@@ -489,10 +488,6 @@ class DemoCasesSeeder extends Seeder
             return $timeline;
         }
 
-        if (! $add(StageType::SecondHearing, 20, 90)) {
-            return $timeline;
-        }
-
         $decision = $this->faker->randomElement([StageOutcome::Approved, StageOutcome::Approved, StageOutcome::Approved, StageOutcome::Approved, StageOutcome::Rejected, StageOutcome::Dismissed]);
 
         if (! $add(StageType::IndictmentDecision, 5, 40, ['outcome' => $decision])) {
@@ -702,23 +697,12 @@ class DemoCasesSeeder extends Seeder
         }
 
         foreach ($accused as $party) {
-            $requestedPrison = $this->faker->randomElement([0, 6, 12, 24, 36, 48, 60, 84]);
-            $imposedPrison = (int) round($requestedPrison * $this->faker->randomFloat(2, 0.3, 1.0));
+            $imposedPrison = (int) round($this->faker->randomElement([0, 6, 12, 24, 36, 48, 60, 84]) * $this->faker->randomFloat(2, 0.3, 1.0));
             $suspended = $imposedPrison === 0 ? $this->faker->randomElement([6, 12, 18, 24]) : 0;
 
             Sentence::query()->create([
                 'case_id' => $case->id,
                 'case_party_id' => $party->id,
-                'kind' => SentenceKind::Requested,
-                'instance' => Instance::FirstInstance,
-                'prison_months' => $requestedPrison,
-                'fine_eur' => $this->faker->randomElement([0, 1000, 2500, 5000, 10000]),
-            ]);
-
-            Sentence::query()->create([
-                'case_id' => $case->id,
-                'case_party_id' => $party->id,
-                'kind' => SentenceKind::Imposed,
                 'instance' => Instance::FirstInstance,
                 'prison_months' => $imposedPrison,
                 'suspended_months' => $suspended,
@@ -768,7 +752,7 @@ class DemoCasesSeeder extends Seeder
                 'monitor_id' => $monitor?->id,
                 'hearing_date' => $date->toDateString(),
                 'hearing_type' => $criminal
-                    ? $this->faker->randomElement([HearingType::Initial, HearingType::Second, HearingType::MainTrial, HearingType::MainTrial, HearingType::MainTrial, HearingType::ClosingArguments])
+                    ? $this->faker->randomElement([HearingType::Initial, HearingType::MainTrial, HearingType::MainTrial, HearingType::MainTrial, HearingType::ClosingArguments])
                     : $this->faker->randomElement($category === CaseCategory::Administrative
                         ? [HearingType::FirstReview, HearingType::FirstReview, HearingType::FurtherReview, HearingType::JudgmentAnnouncement]
                         : [HearingType::Preparatory, HearingType::MainHearing, HearingType::MainHearing, HearingType::MainHearing, HearingType::DecisionAnnouncement]),

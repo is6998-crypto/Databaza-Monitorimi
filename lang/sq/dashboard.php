@@ -41,7 +41,7 @@ return [
         'verdicts' => 'Dënim apo lirim',
         'sentences' => 'Dënimet me burg të shqiptuara',
         'sentenced_persons' => 'Persona',
-        'sentences_description' => 'Mesatarja e kërkuar :requested muaj · e shqiptuar :imposed muaj · :suspended me kusht',
+        'sentences_description' => 'Mesatarja e shqiptuar :imposed muaj · :suspended me kusht',
         'appeals' => 'Rezultatet e ankesave',
         'plea_description' => ':accepted marrëveshje për pranimin e fajësisë në :judgments aktgjykime',
         'seizure' => 'Sekuestrimi dhe konfiskimi',

@@ -121,6 +121,11 @@ added at the bottom of each section. Format: **decision** — reason.
   - *The administrative limits count only for phases that started on or after 10 January 2025*, when Law 08/L-182 began to apply (art. 112); older phases followed Law 03/L-202 and are not judged.
   - *Not tracked*: the administrative lawsuit (30 days from the notice of the final act, doubled when the act names no remedy) and the lawsuit for administrative silence (10–40 days), because the day of notice, whether the remedies were named and the administration's own deadline are not recorded; the 7-day civil appeal for bills of exchange and cheques, because the subject is not recorded, so the general 15 days apply. Commercial cases follow the civil rules.
 - **The importer keeps the fake legacy column names** (`paditesi`, `lloji_kerkeses`…) until `php artisan legacy:inspect` is run against the real database, as the document advises; only the value maps and the destinations changed (docs/MIGRATION.md).
+- **Changes asked for by the monitoring team (December 2026):**
+  - *The second hearing is retired* (`StageType::SecondHearing`, `HearingType::Second`): no longer offered when a stage or a hearing is entered, in the staff panel or the monitor app. Cases and hearings that had one keep it, it still shows on them, filters still find it and the importer still brings it in, because those hearings took place.
+  - *"Vendimi për aktakuzën (KHAKP)"*: the decision on the indictment carries the acronym the team uses (KHAKP, the requests to dismiss the indictment and the objections to the evidence). Only the label changed; the stage, its outcomes and its time limits are the same.
+  - *The accused's position is the one held at the time of the charge* ("Pozita e mbajtur në kohën kur është akuzuar"); the table column and the profiles use the short form "Pozita në kohën e akuzimit".
+  - *The sentence the prosecutor asked for is no longer recorded* — a deviation from the proposal, which asked for both the requested and the imposed sentence. The team asked for it to go entirely and chose deletion over hiding: a migration deletes the requested sentences and writes one audit entry with their number (log `data`), the `kind` column goes, and a sentence is the one the court imposed (one per party and instance). The form, the dashboard's average, the prosecutor profile's comparison, the researcher export column `requested_prison_months`, the API field `kind` and the importer's `requested_prison_months` went with it. The deleted rows cannot be restored by rolling the migration back.
 
 ## Review workflow
 
@@ -171,6 +176,7 @@ added at the bottom of each section. Format: **decision** — reason.
 - **Serbian names of the court structure follow the Serbian text of the Law on Courts: "Osnovni sud u Prištini", branch = "ogranak", department = "odeljenje", division = "odsek".** — Set by `CourtStructure` (and a migration for existing databases). Other reference data without a Serbian name shows its Albanian name, as before.
 - **`APP_SUPPORTED_LOCALES` now defaults to `sq,en,sr`.** — An existing `.env` that lists `sq,en` keeps Serbian switched off until `,sr` is added.
 
+- **Only a criminal case is described by "vepra" (its offences); a civil, commercial or administrative case is described by its lawsuit, "padia".** — Asked for by the monitoring team. The public case page and the case cards show *Padia* with the type of dispute (civil, commercial) or the administrative body sued, and the search also finds those. The body sued is a public institution from the reference list, never a person. In the researcher charts by offence or offence category, these cases form their own *Padi* bucket instead of "No offence recorded", which is left for criminal cases without a recorded charge.
 
 ## Researcher area and API
 

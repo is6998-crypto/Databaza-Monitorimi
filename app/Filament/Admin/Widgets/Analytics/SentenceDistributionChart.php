@@ -14,7 +14,6 @@ class SentenceDistributionChart extends AnalyticsChart
         $averages = $this->analytics()->sentenceAverages();
 
         return __('dashboard.charts.sentences_description', [
-            'requested' => $averages['requested'] ?? '—',
             'imposed' => $averages['imposed'] ?? '—',
             'suspended' => $averages['suspended'],
         ]);

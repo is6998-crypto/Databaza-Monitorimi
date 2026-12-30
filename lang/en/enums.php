@@ -95,7 +95,7 @@ return [
         'indictment_filed' => 'Indictment filed',
         'initial_hearing' => 'Initial hearing',
         'second_hearing' => 'Second hearing',
-        'indictment_decision' => 'Decision on the indictment',
+        'indictment_decision' => 'Decision on the indictment (KHAKP)',
         'plea_agreement' => 'Plea agreement',
         'main_hearing' => 'Main trial',
         'main_hearing_concluded' => 'Main trial concluded',
@@ -288,10 +288,6 @@ return [
         'security_measure' => 'Security measure',
         'seizure' => 'Seizure',
         'confiscation' => 'Confiscation',
-    ],
-    'sentence_kind' => [
-        'requested' => 'Requested by the prosecutor',
-        'imposed' => 'Imposed by the court',
     ],
     'instance' => [
         'first_instance' => 'First instance',

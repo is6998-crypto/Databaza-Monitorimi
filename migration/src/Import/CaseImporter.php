@@ -375,32 +375,30 @@ final class CaseImporter
     {
         $years = $row->int('sentence_prison_years', 0, 100);
         $months = $row->int('sentence_prison_months', 0, 1200);
+        // The sentence the court imposed; the one the prosecutor asked for is no longer recorded.
         $imposed = [
             'prison_months' => $years === null && $months === null ? null : ($years ?? 0) * 12 + ($months ?? 0),
             'suspended_months' => $row->int('sentence_suspended_months', 0, 1200),
             'fine_eur' => $row->amount('sentence_fine'),
         ];
-        $requested = ['prison_months' => $row->int('requested_prison_months', 0, 1200)];
 
-        foreach (['imposed' => $imposed, 'requested' => $requested] as $kind => $values) {
-            if (array_filter($values, fn (mixed $value): bool => $value !== null) === []) {
-                continue;
-            }
+        if (array_filter($imposed, fn (mixed $value): bool => $value !== null) === []) {
+            return;
+        }
 
-            $party ??= $this->party($module, $case, $row, 'party_name', PartyRole::Accused, $stats, details: true);
+        $party ??= $this->party($module, $case, $row, 'party_name', PartyRole::Accused, $stats, details: true);
 
-            if ($party === null) {
-                return;
-            }
+        if ($party === null) {
+            return;
+        }
 
-            $sentence = Sentence::query()->firstOrCreate(
-                ['case_party_id' => $party->id, 'kind' => $kind, 'instance' => 'first_instance'],
-                ['case_id' => $case->id, ...$values],
-            );
+        $sentence = Sentence::query()->firstOrCreate(
+            ['case_party_id' => $party->id, 'instance' => 'first_instance'],
+            ['case_id' => $case->id, ...$imposed],
+        );
 
-            if ($sentence->wasRecentlyCreated) {
-                $stats->created('sentences');
-            }
+        if ($sentence->wasRecentlyCreated) {
+            $stats->created('sentences');
         }
     }
 

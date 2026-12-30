@@ -107,7 +107,7 @@ return [
             'nationality' => 'I akuzuari: kombësia',
             'employment_status' => 'I akuzuari: statusi i punësimit',
             'economic_condition' => 'I akuzuari: gjendja ekonomike',
-            'position' => 'I akuzuari: pozita',
+            'position' => 'I akuzuari: pozita në kohën e akuzimit',
             'counsel' => 'I akuzuari: mbrojtja',
         ],
         'none' => [
@@ -151,7 +151,7 @@ return [
         'truncated' => 'Shfaqen vetëm :count seritë më të mëdha; ngushtoni filtrat për të parë të tjerat.',
         'small_cell' => 'më pak se 5',
         'small_note' => 'Bazuar në më pak se :threshold lëndë ose seanca. Marrëveshja për përdorimin e të dhënave ndalon publikimin e këtyre shifrave.',
-        'category_note' => 'Një lëndë me vepra në disa kategori numërohet në secilën prej tyre; lëndët pa vepër të regjistruar (civile, administrative) shfaqen si "Pa vepër të regjistruar".',
+        'category_note' => 'Një lëndë me vepra në disa kategori numërohet në secilën prej tyre; lëndët civile, komerciale dhe administrative kanë padi, jo vepër, dhe shfaqen si "Padi"; lëndët penale pa vepër të regjistruar si "Pa vepër të regjistruar".',
         'verified_note' => 'Numërohen vetëm regjistrat e aprovuar dhe të publikuar. Shkarkimet regjistrohen në regjistrin e eksporteve.',
         'groups' => [
             'time_place' => 'Koha dhe vendi',
@@ -162,6 +162,7 @@ return [
         'yes' => 'Po',
         'no' => 'Jo',
         'not_recorded' => 'Nuk është regjistruar',
+        'lawsuit' => 'Padi (lëndë civile, komerciale ose administrative)',
         'accused_none' => 'Pa të akuzuar',
         'accused_more' => ':count ose më shumë',
         'no_filters' => 'Të gjitha gjykatat, të gjitha vitet',

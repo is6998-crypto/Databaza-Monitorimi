@@ -30,14 +30,12 @@ return [
         'appeals' => 'Appeals against their judgments',
         'verdicts_in_cases' => 'Judgments in their cases',
         'sentences_imposed' => 'Sentences imposed (first instance)',
-        'sentences_compared' => 'Sentences: requested and imposed',
         'conduct' => 'How the hearings went',
         'by_type' => 'Cases by type',
         'accused' => 'By the accused',
     ],
     'indictments_filed' => '{0} No indictments filed|{1} 1 indictment filed|[2,*] :count indictments filed',
     'sentences' => [
-        'requested' => 'Requested',
         'imposed' => 'Imposed',
         'persons' => 'Persons',
         'prison' => 'With prison',
@@ -60,7 +58,7 @@ return [
         'nationality' => 'Nationality',
         'economic_status' => 'Employment status',
         'economic_condition' => 'Economic condition',
-        'position' => 'Position',
+        'position' => 'Position when charged',
         'counsel' => 'Defence',
     ],
     'accused' => [

@@ -95,7 +95,7 @@ return [
         'indictment_filed' => 'Aktakuza e ngritur',
         'initial_hearing' => 'Seanca fillestare',
         'second_hearing' => 'Seanca e dytë',
-        'indictment_decision' => 'Vendimi për aktakuzën',
+        'indictment_decision' => 'Vendimi për aktakuzën (KHAKP)',
         'plea_agreement' => 'Marrëveshja për pranimin e fajësisë',
         'main_hearing' => 'Shqyrtimi gjyqësor',
         'main_hearing_concluded' => 'Shqyrtimi gjyqësor i përfunduar',
@@ -288,10 +288,6 @@ return [
         'security_measure' => 'Masë sigurie',
         'seizure' => 'Sekuestrim',
         'confiscation' => 'Konfiskim',
-    ],
-    'sentence_kind' => [
-        'requested' => 'E kërkuar nga prokurori',
-        'imposed' => 'E shqiptuar nga gjykata',
     ],
     'instance' => [
         'first_instance' => 'Shkalla e parë',

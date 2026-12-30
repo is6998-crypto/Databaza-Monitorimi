@@ -139,7 +139,8 @@ return [
         'nationality' => 'Nacionalnost',
         'economic_status' => 'Radni status',
         'economic_condition' => 'Imovinsko stanje',
-        'position' => 'Funkcija',
+        'position' => 'Funkcija koju je obavljao u vreme kada je optužen',
+        'position_short' => 'Funkcija u vreme optuženja',
         'counsel_type' => 'Branilac',
         'counsel_at_police' => 'Branilac prisutan na saslušanju u policiji',
         'counsel_at_police_short' => 'Branilac u policiji',
@@ -198,7 +199,6 @@ return [
     'sentences' => [
         'title' => 'Kazne',
         'party' => 'Stranka',
-        'kind' => 'Tražena / izrečena',
         'instance' => 'Stepen',
         'prison_months' => 'Efektivni zatvor',
         'suspended_months' => 'Uslovna kazna',
@@ -208,7 +208,7 @@ return [
         'add' => 'Dodaj kaznu',
         'record' => 'kaznu',
         'empty' => 'Nema unetih kazni',
-        'duplicate' => 'Ova stranka već ima kaznu ove vrste u ovom stepenu.',
+        'duplicate' => 'Ova stranka već ima kaznu u ovom stepenu.',
     ],
     'admin' => [
         'institution' => 'Tuženi upravni organ',

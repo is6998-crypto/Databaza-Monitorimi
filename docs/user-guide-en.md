@@ -90,7 +90,7 @@ Opening a case shows tabs:
 | **Overview** | The case data and its workflow status. It opens with the **Path of the case**: the steps of its kind of case (eight for criminal cases, from the criminal report to the execution; for civil and commercial cases from the lawsuit to enforcement; for administrative cases from the lawsuit to execution), the step the case stands on, and the exceeded time limit if there is one |
 | **Parties & charges** | Criminal cases: accused persons and legal entities and injured parties, with gender, nationality, position, economic status, counsel, and the charges (criminal code article) at each stage. Civil and commercial cases: plaintiffs and respondents; administrative cases: plaintiffs and requesters — each with a type (natural person, legal person, NGO, institution…), how they were represented, and gender for persons |
 | **Stages timeline** | The stages of the kind of case, with dates and outcomes. Criminal: criminal report → investigation → indictment → initial hearing → main trial → judgment → appeal → Supreme Court. Civil and commercial: lawsuit → preparatory hearing → main hearing → decision (judgment or ruling, and its kind) → appeal → revision or protection of legality → enforcement. Administrative: lawsuit → judgment → appeal → extraordinary remedy → execution. An appeal decision records the second-instance court. Dates out of order are refused with an explanation. The **Legal time limits** sub-tab shows the limit of each phase |
-| **Measures & sentences** | Security measures, seizure and confiscation (requested / granted), requested and imposed sentences |
+| **Measures & sentences** | Security measures, seizure and confiscation (requested / granted), sentences imposed by the court |
 | **Hearings** | All monitored hearings of the case; add a new one here |
 | **Documents** | Attachments (PDF, JPG, PNG up to 20 MB). Files are private: downloads use links that expire after a few minutes |
 | **History** | Every status change, with the comments of the reviewers |
@@ -341,8 +341,8 @@ their profile opens.
   the hearings went (postponements, delays, openness, recording), legal time limits, cases by type,
   and the conviction rate by the accused's gender, nationality, employment status, economic
   condition, position and defence.
-- **Prosecutor:** the same, with indictments filed, sentences requested compared with those
-  imposed, and postponements and delays caused by the prosecutor.
+- **Prosecutor:** the same, with indictments filed, the sentences imposed in their cases, and
+  postponements and delays caused by the prosecutor.
 - **Monitor:** courts, cases, hearings monitored per month, reports written and missing, what came
   back to complete and the hearings of the next 30 days. Monitors find it under **My profile** in
   the menu top right.

@@ -324,7 +324,9 @@ final class ChartBuilder
             'department' => 'c.department_id',
             'prosecution_office' => 'c.prosecution_office_id',
             'case_type' => 'c.type',
-            'category', 'offence', 'security_measure' => "{$alias}.v",
+            // A civil, commercial or administrative case has a lawsuit ("padia"), not an offence: its own bucket.
+            'category', 'offence' => "coalesce({$alias}.v::text, case when c.type in (".self::nonCriminalTypes().") then 'lawsuit' end)",
+            'security_measure' => "{$alias}.v",
             'accused_count' => "case when {$alias}.n is null then '0' when {$alias}.n >= 5 then '5+' else {$alias}.n::text end",
             'hearing_type' => 'h.hearing_type',
             'venue' => 'h.venue',
@@ -378,6 +380,17 @@ final class ChartBuilder
         return in_array($this->measure, ['hearings', 'postponed', 'late', 'cases', 'accused', 'parties'], true);
     }
 
+    /**
+     * The non-criminal case types, quoted for SQL (enum values, not input).
+     */
+    private static function nonCriminalTypes(): string
+    {
+        return collect(CaseType::cases())
+            ->reject(fn (CaseType $type): bool => $type->isCriminal())
+            ->map(fn (CaseType $type): string => "'{$type->value}'")
+            ->implode(', ');
+    }
+
     // ------------------------------------------------------------------ keys and labels
 
     private function key(mixed $value): string
@@ -406,8 +419,8 @@ final class ChartBuilder
 
         if ($dimension === 'month') {
             sort($keys);
-            $cursor = Carbon::createFromFormat('Y-m', $keys[0])->startOfMonth();
-            $last = Carbon::createFromFormat('Y-m', $keys[count($keys) - 1])->startOfMonth();
+            $cursor = Carbon::createFromFormat('!Y-m', $keys[0])->startOfMonth();
+            $last = Carbon::createFromFormat('!Y-m', $keys[count($keys) - 1])->startOfMonth();
             $months = [];
 
             while ($cursor->lte($last)) {
@@ -489,7 +502,8 @@ final class ChartBuilder
         foreach ($keys as $key) {
             $labels[$key] = match (true) {
                 $key === 'none' => __('research.charts.none.'.$dimension) === 'research.charts.none.'.$dimension ? __('research.charts.not_recorded') : __('research.charts.none.'.$dimension),
-                $dimension === 'month' => Carbon::createFromFormat('Y-m', $key)->format('m.Y'),
+                $key === 'lawsuit' && in_array($dimension, ['category', 'offence'], true) => __('research.charts.lawsuit'),
+                $dimension === 'month' => Carbon::createFromFormat('!Y-m', $key)->format('m.Y'),
                 default => (string) ($names[$key] ?? $key),
             };
         }

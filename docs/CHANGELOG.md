@@ -1,5 +1,14 @@
 # Changelog
 
+### Changes asked for by the monitoring team
+
+- **Seanca e dytë** is no longer offered as a case stage or a hearing type, in the staff panel and the monitor app. Cases and hearings that already have one keep it.
+- The stage **Vendimi për aktakuzën** is now **Vendimi për aktakuzën (KHAKP)**.
+- The accused's position reads **Pozita e mbajtur në kohën kur është akuzuar**.
+- The sentence **requested by the prosecutor** is gone: it can no longer be entered, the ones already recorded are deleted (the deletion is in the audit log), and the dashboard, the prosecutor profile, the researcher export, the API and the importer show only the sentence the court imposed.
+- Public portal: civil, commercial and administrative cases are described by their **lawsuit** (*Padia*: the type of dispute or the administrative body sued) instead of "Veprat penale – Vepra nuk është regjistruar"; the search also finds them by it. In the researcher charts by offence, these cases are counted as *Padi*.
+- Charts by month no longer call February "March" on the 29th–31st of a month.
+
 ### Hearing reports
 
 - The report editor has **ë** and **ç** buttons beside bold, italic and underline, for monitors writing a report and editors correcting it. Hold Shift for **Ë** and **Ç**.

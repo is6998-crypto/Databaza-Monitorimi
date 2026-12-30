@@ -15,8 +15,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * Anonymized public case search: verified cases only, searchable by offence, court, type,
- * offence category and year — never by name or case number, and not by judgment outcome (the
+ * Anonymized public case search: verified cases only, searchable by offence (criminal cases) or by the type of
+ * dispute or body sued (the lawsuit of the others), court, type, offence category and year — never by name or case number, and not by judgment outcome (the
  * portal publishes no findings of the monitoring).
  */
 class CaseSearch extends Component
@@ -63,10 +63,18 @@ class CaseSearch extends Component
             ->when(is_numeric($this->court), fn (Builder $query) => $query->where('court_id', (int) $this->court))
             ->when(is_numeric($this->year), fn (Builder $query) => $query->whereHas('stages', fn (Builder $stages) => $stages->whereYear('date', (int) $this->year)))
             ->when(is_numeric($this->category), fn (Builder $query) => $query->whereHas('charges.offence', fn (Builder $offence) => $offence->where('category_id', (int) $this->category)))
-            ->when($term !== '', fn (Builder $query) => $query->whereHas('charges.offence', fn (Builder $offence) => $offence
-                ->where('title_sq', 'ilike', '%'.str_replace(['%', '_'], ['\\%', '\\_'], $term).'%')
-                ->orWhere('title_en', 'ilike', '%'.str_replace(['%', '_'], ['\\%', '\\_'], $term).'%')
-                ->orWhere('article_number', $term)))
+            ->when($term !== '', function (Builder $query) use ($term): void {
+                $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $term).'%';
+                $named = fn (Builder $reference) => $reference->where('name_sq', 'ilike', $like)->orWhere('name_en', 'ilike', $like)->orWhere('name_sr', 'ilike', $like);
+
+                $query->where(fn (Builder $either) => $either
+                    ->whereHas('charges.offence', fn (Builder $offence) => $offence
+                        ->where('title_sq', 'ilike', $like)
+                        ->orWhere('title_en', 'ilike', $like)
+                        ->orWhere('article_number', $term))
+                    ->orWhereHas('civilDetails.disputeType', $named)
+                    ->orWhereHas('administrativeDetails.institution', $named));
+            })
             ->latest('updated_at');
 
         $cases = $query->paginate(12);
