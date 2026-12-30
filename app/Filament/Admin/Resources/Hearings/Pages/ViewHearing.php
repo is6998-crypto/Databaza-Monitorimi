@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Hearings\Pages;
 
 use App\Filament\Admin\Actions\WorkflowActions;
+use App\Filament\Admin\Resources\Cases\Pages\ViewCourtCase;
 use App\Filament\Admin\Resources\HearingReports\HearingReportResource;
 use App\Filament\Admin\Resources\Hearings\HearingResource;
 use App\Models\Hearing;
@@ -48,7 +49,15 @@ class ViewHearing extends ViewRecord
                     ? Gate::allows('view', $record->report)
                     : Gate::allows('create', HearingReport::class) && HearingReportResource::reportableHearings()->whereKey($record->getKey())->exists()),
             EditAction::make(),
-            ...WorkflowActions::all(),
+            WorkflowActions::submit(),
+            WorkflowActions::startReview(),
+            WorkflowActions::approve(),
+            WorkflowActions::returnForCorrection(),
+            WorkflowActions::publish(),
+            ViewCourtCase::moreActions([
+                WorkflowActions::changes(),
+                WorkflowActions::unpublish(),
+            ]),
         ];
     }
 }

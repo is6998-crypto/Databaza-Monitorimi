@@ -1,5 +1,31 @@
 # Changelog
 
+### Changes asked for by the monitoring team
+
+- **Seanca e dytë** is no longer offered as a case stage or a hearing type, in the staff panel and the monitor app. Cases and hearings that already have one keep it.
+- The stage **Vendimi për aktakuzën** is now **Vendimi për aktakuzën (KHAKP)**.
+- The accused's position reads **Pozita e mbajtur në kohën kur është akuzuar**.
+- The sentence **requested by the prosecutor** is gone: it can no longer be entered, the ones already recorded are deleted (the deletion is in the audit log), and the dashboard, the prosecutor profile, the researcher export, the API and the importer show only the sentence the court imposed.
+- Public portal: civil, commercial and administrative cases are described by their **lawsuit** (*Padia*: the type of dispute or the administrative body sued) instead of "Veprat penale – Vepra nuk është regjistruar"; the search also finds them by it. In the researcher charts by offence, these cases are counted as *Padi*.
+- Charts by month no longer call February "March" on the 29th–31st of a month.
+
+### Hearing reports
+
+- The report editor has **ë** and **ç** buttons beside bold, italic and underline, for monitors writing a report and editors correcting it. Hold Shift for **Ë** and **Ç**.
+
+### Design fixes across the platform
+
+- Lists no longer show a yellow "0" on the filters button; it shows a number only when filters are on.
+- Empty lists say *Nuk ka asgjë për të shfaqur* with an inbox icon, instead of "S'ka Regjistri i eksporteve" under a cross. Buttons and titles read *Krijo lëndë*, *Modifiko seancë* (no capital mid-sentence).
+- **Roles** lists the roles under their names in the user's language (*Super administrator*, *Monitorues*…), without the "web" column. The five built-in roles can no longer be renamed or deleted there.
+- Saving a role in the role editor no longer removes its document permissions (monitors could no longer upload afterwards). The editor lists them, and its custom permissions are in Albanian, English and Serbian.
+- The case and hearing pages show only the workflow steps the record's status allows, also to a Super Admin, and keep the less frequent actions under **More**.
+- Courts, criminal offences and researchers fit their tables: names on two lines instead of one word per line, departments one per line with *show more*.
+- On a phone: the dashboard's upcoming hearings no longer run the case number into *Askush nuk e ndjek*, the dashboard filters and the period choice in **Period reports** fit the screen, and the monitor app lists upcoming hearings by case number without repeating the court.
+- The calendar shows whole case numbers.
+- Public portal: on a phone the first screen is the text and its two buttons, and report covers are shorter; the content pages and **Open data** list the other pages beside the text.
+- Researchers: the dataset download buttons line up.
+
 ### Reference data for monitors
 
 - Monitors now see **Reference data** in the menu: courts, branches, departments, divisions, prosecution offices, judges, prosecutors, criminal codes and offences, institutions, dispute types and the other lists. They can search and filter them and open a judge's or prosecutor's profile (its cases limited to their courts, without the statistics), but cannot change them. The list of monitors stays with editors and administrators; each monitor keeps **My profile**.

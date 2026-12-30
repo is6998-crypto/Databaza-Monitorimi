@@ -96,6 +96,8 @@ enum StageType: string implements HasLabel
     }
 
     /**
+     * The stages offered when a stage is added: those of the case's kind, without the retired ones.
+     *
      * @return array<string, string>
      */
     public static function optionsFor(?CaseCategory $category): array
@@ -103,10 +105,21 @@ enum StageType: string implements HasLabel
         $options = [];
 
         foreach (self::forCategory($category) as $stage) {
-            $options[$stage->value] = $stage->getLabel();
+            if (! $stage->isRetired()) {
+                $options[$stage->value] = $stage->getLabel();
+            }
         }
 
         return $options;
+    }
+
+    /**
+     * No longer offered for new entries (the monitoring team retired the second hearing). Cases that had one keep it,
+     * and it still shows on them.
+     */
+    public function isRetired(): bool
+    {
+        return $this === self::SecondHearing;
     }
 
     /**

@@ -23,6 +23,8 @@ return [
         'researchers' => 'Istraživači',
         'researchers_hint' => 'Anonimizovani skupovi podataka i API',
     ],
+    // Beside the text of the content pages: the other pages.
+    'read_also' => 'Pročitajte i',
     'footer' => [
         'about' => 'Program monitoringa sudova: obučeni monitori prisustvuju ročištima i beleže strukturisana, proverena zapažanja.',
         'privacy' => 'Lična imena se nikada ne objavljuju. Brojevi manji od :threshold su sakriveni.',
@@ -64,10 +66,14 @@ return [
     'cases' => [
         'title' => 'Pretraga praćenih predmeta',
         'intro' => 'Anonimizovani podaci o proverenim praćenim predmetima. Ne prikazuju se imena stranaka, sudija ili tužilaca ni brojevi predmeta; datumi su svedeni na mesec i godinu.',
-        'search' => 'Delo ili član',
+        'search' => 'Delo, član ili tužba',
         'search_placeholder' => 'npr. mito ili 414',
         'found' => '{0} Nije pronađen nijedan predmet|{1} Pronađen je :count predmet|[2,4] Pronađena su :count predmeta|[5,*] Pronađeno je :count predmeta',
         'no_offence' => 'Delo nije uneto',
+        'claim' => 'Tužba',
+        'no_claim' => 'Podaci o tužbi nisu uneti',
+        'dispute_type' => 'Vrsta spora: :type',
+        'respondent_body' => 'Tuženi organ: :name',
         'stage' => 'Poslednja faza',
         'hearings' => 'Praćena ročišta',
         'back' => 'Nazad na pretragu predmeta',

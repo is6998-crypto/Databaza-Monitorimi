@@ -30,14 +30,12 @@ return [
         'appeals' => 'Žalbe na njihove presude',
         'verdicts_in_cases' => 'Presude u njihovim predmetima',
         'sentences_imposed' => 'Izrečene kazne (prvi stepen)',
-        'sentences_compared' => 'Kazne: tražene i izrečene',
         'conduct' => 'Kako su ročišta protekla',
         'by_type' => 'Predmeti po vrsti',
         'accused' => 'Po optuženima',
     ],
     'indictments_filed' => '{0} Nijedna podneta optužnica|{1} 1 podneta optužnica|[2,4] :count podnete optužnice|[5,*] :count podnetih optužnica',
     'sentences' => [
-        'requested' => 'Tražene',
         'imposed' => 'Izrečene',
         'persons' => 'Lica',
         'prison' => 'Sa zatvorom',
@@ -60,7 +58,7 @@ return [
         'nationality' => 'Nacionalnost',
         'economic_status' => 'Radni status',
         'economic_condition' => 'Imovinsko stanje',
-        'position' => 'Funkcija',
+        'position' => 'Funkcija u vreme optuženja',
         'counsel' => 'Odbrana',
     ],
     'accused' => [

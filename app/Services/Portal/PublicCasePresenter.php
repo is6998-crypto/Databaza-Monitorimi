@@ -2,6 +2,7 @@
 
 namespace App\Services\Portal;
 
+use App\Enums\CaseCategory;
 use App\Enums\ChargeStage;
 use App\Models\CaseStage;
 use App\Models\Charge;
@@ -14,6 +15,9 @@ use App\Models\Hearing;
  *
  * Like the rest of the portal it describes the case, not the findings of the monitoring: no
  * judgment outcomes and no postponed, late or closed hearings (staff panel and researchers only).
+ *
+ * A criminal case is described by its offences ("vepra"); a civil, commercial or administrative one by its lawsuit
+ * ("padia"): the type of dispute, or the administrative body sued.
  */
 final class PublicCasePresenter
 {
@@ -27,6 +31,8 @@ final class PublicCasePresenter
         return [
             'court', 'department', 'stages',
             'charges.offence.criminalCode',
+            'civilDetails.disputeType',
+            'administrativeDetails.institution',
             'hearings' => fn ($query) => $query->verified(),
         ];
     }
@@ -47,7 +53,9 @@ final class PublicCasePresenter
             'court' => $case->court?->label(),
             'department' => $case->department?->label(),
             'year' => (int) ($first?->date?->format('Y') ?? $case->created_at?->format('Y')),
-            'offences' => self::offences($case),
+            'criminal' => $case->type->isCriminal(),
+            'offences' => $case->type->isCriminal() ? self::offences($case) : [],
+            'claims' => self::claims($case),
             'stage' => $latest?->stage->getLabel(),
             'hearings' => $case->hearings->count(),
         ];
@@ -74,6 +82,27 @@ final class PublicCasePresenter
                 'last' => $case->hearings->max(fn (Hearing $hearing) => $hearing->hearing_date)?->format('m.Y'),
             ],
         ];
+    }
+
+    /**
+     * What the lawsuit of a civil, commercial or administrative case is about: the type of dispute, or the
+     * administrative body sued (a public body, never a person). Empty for a criminal case.
+     *
+     * @return list<string>
+     */
+    public static function claims(CourtCase $case): array
+    {
+        $claim = match ($case->type->category()) {
+            CaseCategory::Criminal => null,
+            CaseCategory::Administrative => ($institution = $case->administrativeDetails?->institution)
+                ? __('portal.cases.respondent_body', ['name' => $institution->label()])
+                : null,
+            CaseCategory::Civil, CaseCategory::Commercial => ($type = $case->civilDetails?->disputeType)
+                ? __('portal.cases.dispute_type', ['type' => $type->label()])
+                : null,
+        };
+
+        return $claim === null ? [] : [$claim];
     }
 
     /**

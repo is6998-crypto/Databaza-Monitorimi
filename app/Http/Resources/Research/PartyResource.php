@@ -43,7 +43,6 @@ class PartyResource extends JsonResource
                 'category' => $charge->offence->category?->label(),
             ])->values(),
             'sentences' => $party->sentences->map(fn (Sentence $sentence): array => [
-                'kind' => $sentence->kind->value,
                 'instance' => $sentence->instance->value,
                 'prison_months' => $sentence->prison_months,
                 'suspended_months' => $sentence->suspended_months,

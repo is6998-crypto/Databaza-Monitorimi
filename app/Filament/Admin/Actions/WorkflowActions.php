@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Services\WorkflowService;
 use Closure;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
@@ -18,26 +17,12 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Review-workflow actions shared by the case and hearing pages, the review queue and tables.
- * Visibility mirrors the policies; the WorkflowService checks them again on the server.
+ * Visibility mirrors the policies; the WorkflowService checks them again on the server. Each step also checks
+ * the record's status itself: a Super Admin passes every gate (Gate::before), and would otherwise see every
+ * step at once ("Submit", "Publish" and "Unpublish" on an approved case).
  */
 final class WorkflowActions
 {
-    /**
-     * @return list<Action|ActionGroup>
-     */
-    public static function all(): array
-    {
-        return [
-            self::submit(),
-            self::startReview(),
-            self::approve(),
-            self::returnForCorrection(),
-            self::publish(),
-            self::unpublish(),
-            self::changes(),
-        ];
-    }
-
     public static function submit(): Action
     {
         return Action::make('submitForReview')
@@ -46,7 +31,7 @@ final class WorkflowActions
             ->color('info')
             ->requiresConfirmation()
             ->modalDescription(__('workflow.actions.submit_help'))
-            ->visible(fn (CourtCase|Hearing $record): bool => Gate::allows('submit', $record))
+            ->visible(fn (CourtCase|Hearing $record): bool => $record->status->canTransitionTo(WorkflowStatus::Submitted) && Gate::allows('submit', $record))
             ->action(self::run(fn (WorkflowService $workflow, CourtCase|Hearing $record, User $user) => $workflow->submit($record, $user), 'workflow.done.submitted'));
     }
 
@@ -101,7 +86,7 @@ final class WorkflowActions
             ->color('success')
             ->requiresConfirmation()
             ->modalDescription(__('workflow.actions.publish_help'))
-            ->visible(fn (CourtCase|Hearing $record): bool => Gate::allows('publish', $record))
+            ->visible(fn (CourtCase|Hearing $record): bool => $record->status === WorkflowStatus::Approved && Gate::allows('publish', $record))
             ->action(self::run(fn (WorkflowService $workflow, CourtCase|Hearing $record, User $user) => $workflow->publish($record, $user), 'workflow.done.published'));
     }
 
@@ -112,7 +97,7 @@ final class WorkflowActions
             ->icon(Heroicon::OutlinedEyeSlash)
             ->color('gray')
             ->requiresConfirmation()
-            ->visible(fn (CourtCase|Hearing $record): bool => Gate::allows('unpublish', $record))
+            ->visible(fn (CourtCase|Hearing $record): bool => $record->status === WorkflowStatus::Published && Gate::allows('unpublish', $record))
             ->action(self::run(fn (WorkflowService $workflow, CourtCase|Hearing $record, User $user) => $workflow->unpublish($record, $user), 'workflow.done.unpublished'));
     }
 

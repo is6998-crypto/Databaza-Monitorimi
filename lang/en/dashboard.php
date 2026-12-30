@@ -41,7 +41,7 @@ return [
         'verdicts' => 'Conviction vs acquittal',
         'sentences' => 'Imposed prison sentences',
         'sentenced_persons' => 'Persons',
-        'sentences_description' => 'Average requested :requested months · imposed :imposed months · :suspended suspended',
+        'sentences_description' => 'Average imposed :imposed months · :suspended suspended',
         'appeals' => 'Appeal outcomes',
         'plea_description' => ':accepted plea agreements in :judgments judgments',
         'seizure' => 'Seizure and confiscation',

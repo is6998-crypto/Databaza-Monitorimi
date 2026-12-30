@@ -74,7 +74,6 @@ $criminal = [
         'sentence_prison_months' => 'denimi_burg_muaj',
         'sentence_suspended_months' => 'denimi_kusht_muaj',
         'sentence_fine' => 'gjoba',
-        'requested_prison_months' => null,
         'seizure_requested' => 'sekuestrimi_kerkuar',
         'seizure_granted' => 'sekuestrimi_aprovuar',
         'confiscation_requested' => 'konfiskimi_kerkuar',

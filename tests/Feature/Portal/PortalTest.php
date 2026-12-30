@@ -1,12 +1,17 @@
 <?php
 
+use App\Enums\CaseType;
 use App\Enums\WorkflowStatus;
 use App\Livewire\Portal\CaseSearch;
 use App\Livewire\Portal\Statistics;
+use App\Models\AdministrativeCaseDetail;
+use App\Models\CivilCaseDetail;
 use App\Models\CourtCase;
 use App\Models\ExportLog;
 use App\Models\Hearing;
 use App\Models\Publication;
+use App\Models\Reference\DisputeType;
+use App\Models\Reference\Institution;
 use App\Services\Anonymizer;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -41,6 +46,16 @@ it('serves every page in Albanian, English and Serbian with SEO tags', function 
     ['sr', '/data-protection', '06/L-082'],
 ]);
 
+it('lists the other pages beside the text of a content page', function () {
+    $this->get('/sq/about')
+        ->assertOk()
+        ->assertSee('Lexoni edhe')
+        ->assertSee('href="'.route('portal.methodology', ['locale' => 'sq']).'"', false)
+        ->assertSee('href="'.route('portal.open-data', ['locale' => 'sq']).'"', false);
+
+    $this->get('/en/open-data')->assertOk()->assertSee('Read also');
+});
+
 it('rejects unknown languages', function () {
     $this->get('/de')->assertNotFound();
 });
@@ -66,6 +81,37 @@ it('shows only verified cases in the public case search and detail', function ()
 
     $this->get('/sq/cases/'.$approved->public_ref)->assertOk()->assertSee($approved->public_code);
     $this->get('/sq/cases/'.$draft->public_ref)->assertNotFound();
+});
+
+it('describes a criminal case by its offences and the other kinds by their lawsuit', function () {
+    $dispute = DisputeType::query()->create(['name_sq' => 'Kontest prove', 'name_en' => 'Test dispute', 'name_sr' => 'Probni spor', 'is_active' => true]);
+    $body = Institution::query()->create(['name_sq' => 'Ministria e Provave', 'name_en' => 'Ministry of Tests', 'is_active' => true]);
+
+    $criminal = CourtCase::factory()->approved()->create(['type' => CaseType::CriminalGeneral]);
+    $civil = CourtCase::factory()->approved()->create(['type' => CaseType::Civil]);
+    CivilCaseDetail::query()->create(['case_id' => $civil->id, 'dispute_type_id' => $dispute->id]);
+    $administrative = CourtCase::factory()->approved()->create(['type' => CaseType::Administrative]);
+    AdministrativeCaseDetail::query()->create(['case_id' => $administrative->id, 'institution_id' => $body->id]);
+    $commercial = CourtCase::factory()->approved()->create(['type' => CaseType::Economic]);
+
+    $this->get('/sq/cases/'.$criminal->public_ref)->assertOk()->assertSee('Veprat penale')->assertDontSee('Padia');
+    $this->get('/sq/cases/'.$civil->public_ref)->assertOk()
+        ->assertSee('Padia')->assertSee('Lloji i kontestit: Kontest prove')
+        ->assertDontSee('Veprat penale')->assertDontSee('Vepra nuk është regjistruar');
+    $this->get('/sq/cases/'.$administrative->public_ref)->assertOk()->assertSee('Organi i paditur: Ministria e Provave')->assertDontSee('Veprat penale');
+    $this->get('/sq/cases/'.$commercial->public_ref)->assertOk()->assertSee('Të dhënat e padisë nuk janë regjistruar')->assertDontSee('Vepra nuk');
+    $this->get('/en/cases/'.$civil->public_ref)->assertOk()->assertSee('Lawsuit')->assertSee('Type of dispute: Test dispute');
+
+    app()->setLocale('sq');
+    Livewire::test(CaseSearch::class)
+        ->assertSee('Lloji i kontestit: Kontest prove')
+        ->assertSee('Organi i paditur: Ministria e Provave')
+        ->set('q', 'kontest prove')
+        ->assertSee($civil->public_code)
+        ->assertDontSee($administrative->public_code)
+        ->set('q', 'Ministry of Tests')
+        ->assertSee($administrative->public_code)
+        ->assertDontSee($civil->public_code);
 });
 
 it('suppresses aggregate cells under five', function () {
@@ -120,5 +166,5 @@ it('keeps the language of Livewire updates', function () {
     Livewire::test(CaseSearch::class)
         ->assertSet('locale', 'en')
         ->set('type', 'civil')
-        ->assertSee('Offence or article');
+        ->assertSee('Offence, article or lawsuit');
 });

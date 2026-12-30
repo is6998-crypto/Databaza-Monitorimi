@@ -20,6 +20,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 use UnitEnum;
 
@@ -43,7 +44,8 @@ class ActivityResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('audit.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('audit.model'));
     }
 
     public static function getPluralModelLabel(): string

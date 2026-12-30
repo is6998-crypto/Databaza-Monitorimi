@@ -7,6 +7,11 @@ return [
     'recently_used' => 'Të përdorura së fundmi',
     'all_options' => 'Të gjitha',
     'monitor_app' => 'Aplikacioni i monitoruesit (celular)',
+    // The menu that holds a page's less frequent actions.
+    'more_actions' => 'Më shumë',
+    'editor' => [
+        'letter' => 'Shkruaj :letter (me Shift: :capital)',
+    ],
     'yes' => 'Po',
     'no' => 'Jo',
     'unknown' => 'E panjohur',

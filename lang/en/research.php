@@ -107,7 +107,7 @@ return [
             'nationality' => 'Accused: nationality',
             'employment_status' => 'Accused: employment status',
             'economic_condition' => 'Accused: economic condition',
-            'position' => 'Accused: position',
+            'position' => 'Accused: position when charged',
             'counsel' => 'Accused: defence counsel',
         ],
         'none' => [
@@ -151,7 +151,7 @@ return [
         'truncated' => 'Only the :count largest series are shown; narrow the filters to see the others.',
         'small_cell' => 'fewer than 5',
         'small_note' => 'Based on fewer than :threshold cases or hearings. The data-use agreement forbids publishing these figures.',
-        'category_note' => 'A case charged with offences in several categories counts in each of them; cases without a recorded offence (civil, administrative) are shown as "No offence recorded".',
+        'category_note' => 'A case charged with offences in several categories counts in each of them; civil, commercial and administrative cases have a lawsuit, not an offence, and are shown as "Lawsuit"; criminal cases without a recorded offence as "No offence recorded".',
         'verified_note' => 'Only approved and published records are counted. Downloads are recorded in the export log.',
         'groups' => [
             'time_place' => 'Time and place',
@@ -162,6 +162,7 @@ return [
         'yes' => 'Yes',
         'no' => 'No',
         'not_recorded' => 'Not recorded',
+        'lawsuit' => 'Lawsuit (civil, commercial or administrative case)',
         'accused_none' => 'No accused',
         'accused_more' => ':count or more',
         'no_filters' => 'All courts, all years',

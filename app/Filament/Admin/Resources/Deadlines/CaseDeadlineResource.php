@@ -11,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -33,7 +34,8 @@ class CaseDeadlineResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('deadlines.model');
+        // Mid-sentence in buttons and titles ("Krijo lëndë", "Modifiko seancë"): no capital.
+        return Str::lcfirst(__('deadlines.model'));
     }
 
     public static function getPluralModelLabel(): string

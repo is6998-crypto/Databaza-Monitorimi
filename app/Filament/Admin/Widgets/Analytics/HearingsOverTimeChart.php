@@ -36,7 +36,7 @@ class HearingsOverTimeChart extends AnalyticsChart
                 'fill' => true,
                 'tension' => 0.3,
             ]],
-            'labels' => array_map(fn (string $month): string => Carbon::createFromFormat('Y-m', $month)->format('m.Y'), array_keys($series)),
+            'labels' => array_map(fn (string $month): string => Carbon::createFromFormat('!Y-m', $month)->format('m.Y'), array_keys($series)),
         ];
     }
 

@@ -93,7 +93,7 @@ Kur hapni një lëndë shihni këto skeda:
 | **Përmbledhje** | Të dhënat e lëndës dhe statusi i saj. Në krye qëndron **Rrjedha e lëndës**: hapat e llojit të lëndës (tetë te lëndët penale, nga kallëzimi penal deri te ekzekutimi; te lëndët civile dhe komerciale nga padia deri te zbatimi; te lëndët administrative nga padia deri te ekzekutimi), me hapin ku ndodhet lënda dhe me afatin e tejkaluar, nëse ka |
 | **Palët dhe akuzat** | Lëndët penale: të akuzuarit dhe personat juridikë dhe palët e dëmtuara, me gjininë, kombësinë, pozitën, statusin ekonomik, mbrojtjen, dhe akuzat (neni i kodit penal) në secilën fazë. Lëndët civile dhe komerciale: paditësit dhe të paditurit; lëndët administrative: paditësit dhe parashtruesit e kërkesës — secili me llojin (person fizik, person juridik, OJQ, institucion…), përfaqësimin dhe gjininë kur është person |
 | **Rrjedha e fazave** | Fazat e llojit të lëndës, me data dhe rezultate. Penale: kallëzimi penal → hetimi → aktakuza → shqyrtimi fillestar → shqyrtimi gjyqësor → aktgjykimi → ankesa → Gjykata Supreme. Civile dhe komerciale: padia → seanca përgatitore → shqyrtimi kryesor → vendimi (aktgjykim ose aktvendim, dhe lloji i tij) → ankesa → revizioni ose mbrojtja e ligjshmërisë → zbatimi. Administrative: padia → aktgjykimi → ankesa → mjeti i jashtëzakonshëm juridik → ekzekutimi. Vendimi për ankesën shënon gjykatën e shkallës së dytë. Datat jashtë radhës refuzohen me shpjegim. Nën-skeda **Afatet ligjore** tregon afatin e secilës fazë |
-| **Masat dhe dënimet** | Masat e sigurisë, sekuestrimi dhe konfiskimi (të kërkuara / të aprovuara), dënimet e kërkuara dhe të shqiptuara |
+| **Masat dhe dënimet** | Masat e sigurisë, sekuestrimi dhe konfiskimi (të kërkuara / të aprovuara), dënimet e shqiptuara nga gjykata |
 | **Seancat** | Të gjitha seancat e monitoruara të lëndës; këtu shtoni një të re (**Krijo seancë**) |
 | **Dokumentet** | Shtojcat (PDF, JPG, PNG deri në 20 MB). Skedarët janë privatë: shkarkimi bëhet me lidhje që skadojnë pas pak minutash |
 | **Historiku** | Çdo ndryshim statusi, me komentet e shqyrtuesve |
@@ -346,8 +346,8 @@ seance) dhe hapet profili.
   aktakuzat, ankesat ndaj aktgjykimeve, dënimet e shqiptuara, si rrodhën seancat (shtyrje, vonesa,
   publicitet, incizim), afatet ligjore, lëndët sipas llojit, dhe shkalla e dënimit sipas gjinisë,
   kombësisë, statusit të punësimit, gjendjes ekonomike, pozitës dhe mbrojtjes së të akuzuarve.
-- **Prokurori:** po ashtu, me aktakuzat e ngritura, dënimet e kërkuara krahasuar me ato të
-  shqiptuara, dhe shtyrjet e vonesat për shkak të prokurorit.
+- **Prokurori:** po ashtu, me aktakuzat e ngritura, dënimet e shqiptuara në lëndët e tij, dhe
+  shtyrjet e vonesat për shkak të prokurorit.
 - **Monitoruesi:** gjykatat, lëndët, seancat e monitoruara sipas muajve, raportet e shkruara dhe ato
   që mungojnë, çka u kthye për plotësim dhe seancat e 30 ditëve të ardhshme. Monitoruesi e gjen te
   **Profili im** në menynë lart djathtas.

@@ -1,4 +1,4 @@
-@extends('portal.layout', ['title' => $case['ref'].' · '.$case['court'], 'description' => $case['type'].' — '.implode('; ', $case['offences'])])
+@extends('portal.layout', ['title' => $case['ref'].' · '.$case['court'], 'description' => $case['type'].' — '.implode('; ', $case['criminal'] ? $case['offences'] : $case['claims'])])
 
 @section('content')
     <div data-public-case-detail>
@@ -23,12 +23,13 @@
         <div class="wrap portal-wrap mt-10 grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
             <div class="space-y-6 lg:col-span-2">
                 <section class="card portal-card p-6 sm:p-8" aria-labelledby="case-offences">
-                    <h2 id="case-offences" class="text-xl font-bold text-navy-900">{{ __('portal.cases.offences') }}</h2>
+                    {{-- Criminal cases are described by their offences ("vepra"), the others by their lawsuit ("padia"). --}}
+                    <h2 id="case-offences" class="text-xl font-bold text-navy-900">{{ $case['criminal'] ? __('portal.cases.offences') : __('portal.cases.claim') }}</h2>
                     <ul class="mt-4 divide-y divide-navy-900/10 text-base text-slate-700">
-                        @forelse ($case['offences'] as $offence)
-                            <li class="flex gap-3 py-3 first:pt-0 last:pb-0"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true"></span>{{ $offence }}</li>
+                        @forelse ($case['criminal'] ? $case['offences'] : $case['claims'] as $line)
+                            <li class="flex gap-3 py-3 first:pt-0 last:pb-0"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true"></span>{{ $line }}</li>
                         @empty
-                            <li>{{ __('portal.cases.no_offence') }}</li>
+                            <li>{{ $case['criminal'] ? __('portal.cases.no_offence') : __('portal.cases.no_claim') }}</li>
                         @endforelse
                     </ul>
                 </section>

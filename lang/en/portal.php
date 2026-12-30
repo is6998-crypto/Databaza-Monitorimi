@@ -23,6 +23,8 @@ return [
         'researchers' => 'Researchers',
         'researchers_hint' => 'Anonymized datasets and the API',
     ],
+    // Beside the text of the content pages: the other pages.
+    'read_also' => 'Read also',
     'footer' => [
         'about' => 'Court-monitoring programme: trained monitors attend hearings and record structured, verified observations.',
         'privacy' => 'No personal names are ever published. Numbers under :threshold are suppressed.',
@@ -64,10 +66,14 @@ return [
     'cases' => [
         'title' => 'Search monitored cases',
         'intro' => 'Anonymized information on verified monitored cases. No names of parties, judges or prosecutors and no case numbers are shown; dates are reduced to month and year.',
-        'search' => 'Offence or article',
+        'search' => 'Offence, article or lawsuit',
         'search_placeholder' => 'e.g. bribe or 414',
         'found' => '{0} No cases found|{1} :count case found|[2,*] :count cases found',
         'no_offence' => 'Offence not recorded',
+        'claim' => 'Lawsuit',
+        'no_claim' => 'Lawsuit details not recorded',
+        'dispute_type' => 'Type of dispute: :type',
+        'respondent_body' => 'Body sued: :name',
         'stage' => 'Latest stage',
         'hearings' => 'Hearings monitored',
         'back' => 'Back to case search',

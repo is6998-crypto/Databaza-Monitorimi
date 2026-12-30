@@ -44,8 +44,8 @@ class CriminalOffenceResource extends ReferenceResource
         return [
             TextColumn::make('criminalCode.code')->label(__('reference.fields.criminal_code'))->sortable()->badge(),
             TextColumn::make('article_number')->label(__('reference.fields.article_number'))->searchable()->sortable(),
-            TextColumn::make('category.code')->label(__('reference.fields.category_code'))->badge()->sortable()->toggleable(),
-            TextColumn::make('category.name_sq')->getStateUsing(fn ($record): ?string => $record->category?->label())->label(__('reference.fields.category'))->toggleable(),
+            TextColumn::make('category.code')->label(__('reference.fields.category_code'))->badge()->sortable()->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('category.name_sq')->getStateUsing(fn ($record): ?string => $record->category?->label())->label(__('reference.fields.category'))->wrap()->toggleable(),
         ];
     }
 

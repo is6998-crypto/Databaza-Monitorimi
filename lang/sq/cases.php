@@ -139,7 +139,8 @@ return [
         'nationality' => 'Kombësia',
         'economic_status' => 'Statusi i punësimit',
         'economic_condition' => 'Gjendja ekonomike',
-        'position' => 'Pozita e mbajtur',
+        'position' => 'Pozita e mbajtur në kohën kur është akuzuar',
+        'position_short' => 'Pozita në kohën e akuzimit',
         'counsel_type' => 'Mbrojtësi',
         'counsel_at_police' => 'Mbrojtësi i pranishëm në intervistimin në polici',
         'counsel_at_police_short' => 'Mbrojtës në polici',
@@ -198,7 +199,6 @@ return [
     'sentences' => [
         'title' => 'Dënimet',
         'party' => 'Pala',
-        'kind' => 'E kërkuar / e shqiptuar',
         'instance' => 'Instanca',
         'prison_months' => 'Burgim efektiv',
         'suspended_months' => 'Dënim me kusht',
@@ -208,7 +208,7 @@ return [
         'add' => 'Shto dënim',
         'record' => 'dënimin',
         'empty' => 'Nuk ka dënime të regjistruara',
-        'duplicate' => 'Kjo palë ka tashmë dënim të këtij lloji në këtë instancë.',
+        'duplicate' => 'Kjo palë ka tashmë dënim në këtë instancë.',
     ],
     'admin' => [
         'institution' => 'Organi administrativ i paditur',

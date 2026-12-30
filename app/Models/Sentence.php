@@ -3,19 +3,18 @@
 namespace App\Models;
 
 use App\Enums\Instance;
-use App\Enums\SentenceKind;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Requested (by the prosecutor) or imposed (by the court) sentence for one party.
+ * The sentence the court imposed on one party, per instance. (The sentence the prosecutor asked for is no longer
+ * recorded.)
  *
  * @property int $id
  * @property int $case_id
  * @property int $case_party_id
- * @property SentenceKind $kind
  * @property Instance $instance
  * @property int|null $prison_months
  * @property int|null $suspended_months
@@ -39,7 +38,6 @@ class Sentence extends Model
     protected function casts(): array
     {
         return [
-            'kind' => SentenceKind::class,
             'instance' => Instance::class,
             'prison_months' => 'integer',
             'suspended_months' => 'integer',

@@ -4,7 +4,6 @@ use App\Enums\CaseType;
 use App\Enums\Gender;
 use App\Enums\Instance;
 use App\Enums\Role;
-use App\Enums\SentenceKind;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\WorkflowStatus;
@@ -95,21 +94,20 @@ it('counts a judge\'s approved cases, judgments and the accused by trait', funct
         ->and($gender[Gender::Female->getLabel()])->toMatchArray(['accused' => 1, 'judged' => 1, 'convicted' => 0, 'acquitted' => 1, 'rate' => null]);
 });
 
-it('compares the sentences a prosecutor asked for with the ones imposed, and counts postponements they caused', function () {
+it('shows the sentences imposed in a prosecutor\'s cases, and counts postponements they caused', function () {
     $prosecutor = Prosecutor::query()->create(['name' => 'Prokurori Testi']);
 
     foreach ([24, 36, 12, 48, 30] as $index => $months) {
         $case = judgedCase(['prosecutor_id' => $prosecutor->id], StageOutcome::Convicting);
         $party = CaseParty::query()->where('case_id', $case->id)->firstOrFail();
-        Sentence::query()->create(['case_id' => $case->id, 'case_party_id' => $party->id, 'kind' => SentenceKind::Requested, 'instance' => Instance::FirstInstance, 'prison_months' => $months]);
-        Sentence::query()->create(['case_id' => $case->id, 'case_party_id' => $party->id, 'kind' => SentenceKind::Imposed, 'instance' => Instance::FirstInstance, 'prison_months' => intdiv($months, 2)]);
+        Sentence::query()->create(['case_id' => $case->id, 'case_party_id' => $party->id, 'instance' => Instance::FirstInstance, 'prison_months' => intdiv($months, 2)]);
 
         approvedHearing($case, ['prosecutor_id' => $prosecutor->id, 'was_postponed' => $index < 2, 'postponement_reasons' => $index < 2 ? ['prosecutor'] : null]);
     }
 
     $stats = app(ProfileStatistics::class)->prosecutor($prosecutor);
 
-    expect($stats['requested']['avg_prison'])->toBe(30.0)
+    expect($stats)->not->toHaveKey('requested')
         ->and($stats['sentences']['avg_prison'])->toBe(15.0)
         ->and($stats['caused']['postponed'])->toBe(2)
         ->and($stats['caused']['postponed_rate'])->toBe(40.0);

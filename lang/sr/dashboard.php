@@ -41,7 +41,7 @@ return [
         'verdicts' => 'Osuda ili oslobađanje',
         'sentences' => 'Izrečene kazne zatvora',
         'sentenced_persons' => 'Lica',
-        'sentences_description' => 'Prosečno traženo :requested meseci · izrečeno :imposed meseci · :suspended uslovno',
+        'sentences_description' => 'Prosečno izrečeno :imposed meseci · :suspended uslovno',
         'appeals' => 'Ishodi žalbi',
         'plea_description' => ':accepted sporazuma o priznanju krivice u :judgments presuda',
         'seizure' => 'Zaplena i konfiskacija',

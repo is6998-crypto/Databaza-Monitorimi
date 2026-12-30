@@ -107,7 +107,7 @@ return [
             'nationality' => 'Optuženi: nacionalnost',
             'employment_status' => 'Optuženi: radni status',
             'economic_condition' => 'Optuženi: imovinsko stanje',
-            'position' => 'Optuženi: funkcija',
+            'position' => 'Optuženi: funkcija u vreme optuženja',
             'counsel' => 'Optuženi: branilac',
         ],
         'none' => [
@@ -151,7 +151,7 @@ return [
         'truncated' => 'Prikazano je samo :count najvećih serija; suzite filtere da biste videli ostale.',
         'small_cell' => 'manje od 5',
         'small_note' => 'Zasnovano na manje od :threshold predmeta ili ročišta. Sporazum o korišćenju podataka zabranjuje objavljivanje ovih brojki.',
-        'category_note' => 'Predmet sa delima u više kategorija računa se u svakoj od njih; predmeti bez unetog dela (građanski, upravni) prikazani su kao „Delo nije uneto”.',
+        'category_note' => 'Predmet sa delima u više kategorija računa se u svakoj od njih; građanski, privredni i upravni predmeti imaju tužbu, a ne delo, i prikazani su kao „Tužba”; krivični predmeti bez unetog dela kao „Delo nije uneto”.',
         'verified_note' => 'Broje se samo odobreni i objavljeni zapisi. Preuzimanja se beleže u evidenciji izvoza.',
         'groups' => [
             'time_place' => 'Vreme i mesto',
@@ -162,6 +162,7 @@ return [
         'yes' => 'Da',
         'no' => 'Ne',
         'not_recorded' => 'Nije uneto',
+        'lawsuit' => 'Tužba (građanski, privredni ili upravni predmet)',
         'accused_none' => 'Bez optuženih',
         'accused_more' => ':count ili više',
         'no_filters' => 'Svi sudovi, sve godine',

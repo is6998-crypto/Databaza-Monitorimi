@@ -6,7 +6,6 @@ use App\Enums\CaseType;
 use App\Enums\DelayCause;
 use App\Enums\MeasureKind;
 use App\Enums\PostponementReason;
-use App\Enums\SentenceKind;
 use App\Enums\StageOutcome;
 use App\Enums\StageType;
 use App\Enums\WorkflowStatus;
@@ -145,8 +144,8 @@ class AnalyticsService
         }
 
         $series = [];
-        $cursor = Carbon::createFromFormat('Y-m', (string) $rows->keys()->first())->startOfMonth();
-        $last = Carbon::createFromFormat('Y-m', (string) $rows->keys()->last())->startOfMonth();
+        $cursor = Carbon::createFromFormat('!Y-m', (string) $rows->keys()->first())->startOfMonth();
+        $last = Carbon::createFromFormat('!Y-m', (string) $rows->keys()->last())->startOfMonth();
 
         while ($cursor->lte($last)) {
             $key = $cursor->format('Y-m');
@@ -390,7 +389,6 @@ class AnalyticsService
 
         $rows = $this->stages(StageType::JudgmentAnnounced)
             ->join('sentences as sn', 'sn.case_id', '=', 'c.id')
-            ->where('sn.kind', SentenceKind::Imposed->value)
             ->where('sn.instance', 'first_instance')
             ->selectRaw("case
                 when coalesce(sn.prison_months, 0) = 0 then 'none'
@@ -410,22 +408,20 @@ class AnalyticsService
     }
 
     /**
-     * Requested vs imposed average prison months (first instance).
+     * Average prison months imposed at first instance, and how many sentences were suspended.
      *
-     * @return array{requested: float|null, imposed: float|null, suspended: int}
+     * @return array{imposed: float|null, suspended: int}
      */
     public function sentenceAverages(): array
     {
         $row = $this->cases()
             ->join('sentences as sn', 'sn.case_id', '=', 'c.id')
             ->where('sn.instance', 'first_instance')
-            ->selectRaw("avg(sn.prison_months) filter (where sn.kind = 'requested') as requested")
-            ->selectRaw("avg(sn.prison_months) filter (where sn.kind = 'imposed') as imposed")
-            ->selectRaw("count(*) filter (where sn.kind = 'imposed' and coalesce(sn.suspended_months, 0) > 0) as suspended")
+            ->selectRaw('avg(sn.prison_months) as imposed')
+            ->selectRaw('count(*) filter (where coalesce(sn.suspended_months, 0) > 0) as suspended')
             ->first();
 
         return [
-            'requested' => isset($row->requested) ? round((float) $row->requested, 1) : null,
             'imposed' => isset($row->imposed) ? round((float) $row->imposed, 1) : null,
             'suspended' => (int) ($row->suspended ?? 0),
         ];

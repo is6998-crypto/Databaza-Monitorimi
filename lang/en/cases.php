@@ -139,7 +139,8 @@ return [
         'nationality' => 'Nationality',
         'economic_status' => 'Employment status',
         'economic_condition' => 'Economic condition',
-        'position' => 'Position held',
+        'position' => 'Position held at the time of the charge',
+        'position_short' => 'Position when charged',
         'counsel_type' => 'Defence counsel',
         'counsel_at_police' => 'Counsel present at police questioning',
         'counsel_at_police_short' => 'Counsel at police',
@@ -198,7 +199,6 @@ return [
     'sentences' => [
         'title' => 'Sentences',
         'party' => 'Party',
-        'kind' => 'Requested / imposed',
         'instance' => 'Instance',
         'prison_months' => 'Effective prison',
         'suspended_months' => 'Suspended sentence',
@@ -208,7 +208,7 @@ return [
         'add' => 'Add sentence',
         'record' => 'sentence',
         'empty' => 'No sentences recorded',
-        'duplicate' => 'This party already has a sentence of this kind at this instance.',
+        'duplicate' => 'This party already has a sentence at this instance.',
     ],
     'admin' => [
         'institution' => 'Respondent administrative body',

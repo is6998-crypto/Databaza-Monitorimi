@@ -23,6 +23,8 @@ return [
         'researchers' => 'Hulumtuesit',
         'researchers_hint' => 'Të dhënat e anonimizuara dhe API',
     ],
+    // Beside the text of the content pages: the other pages.
+    'read_also' => 'Lexoni edhe',
     'footer' => [
         'about' => 'Program i monitorimit të gjykatave: monitorues të trajnuar ndjekin seancat dhe regjistrojnë vëzhgime të strukturuara e të verifikuara.',
         'privacy' => 'Asnjë emër personal nuk publikohet. Numrat nën :threshold fshihen.',
@@ -64,10 +66,14 @@ return [
     'cases' => [
         'title' => 'Kërko lëndët e monitoruara',
         'intro' => 'Informata anonime për lëndët e monitoruara dhe të verifikuara. Nuk shfaqen emrat e palëve, gjyqtarëve ose prokurorëve, as numrat e lëndëve; datat jepen vetëm me muaj dhe vit.',
-        'search' => 'Vepra ose neni',
+        'search' => 'Vepra, neni ose padia',
         'search_placeholder' => 'p.sh. ryshfet ose 414',
         'found' => '{0} Nuk u gjet asnjë lëndë|{1} U gjet :count lëndë|[2,*] U gjetën :count lëndë',
         'no_offence' => 'Vepra nuk është regjistruar',
+        'claim' => 'Padia',
+        'no_claim' => 'Të dhënat e padisë nuk janë regjistruar',
+        'dispute_type' => 'Lloji i kontestit: :type',
+        'respondent_body' => 'Organi i paditur: :name',
         'stage' => 'Faza e fundit',
         'hearings' => 'Seanca të monitoruara',
         'back' => 'Kthehu te kërkimi',

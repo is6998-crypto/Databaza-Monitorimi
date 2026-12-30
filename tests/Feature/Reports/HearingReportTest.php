@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\HearingReports\Pages\EditHearingReport;
 use App\Filament\Admin\Resources\HearingReports\Pages\ListHearingReports;
 use App\Filament\Admin\Resources\HearingReports\Pages\ViewHearingReport;
 use App\Filament\Admin\Resources\Hearings\HearingResource;
+use App\Filament\Admin\Support\AlbanianLetters;
 use App\Filament\Admin\Widgets\Review\ReportsAwaitingReview;
 use App\Livewire\Admin\ReportComments;
 use App\Models\CourtCase;
@@ -18,9 +19,11 @@ use App\Models\User;
 use App\Notifications\HearingReportNotification;
 use App\Services\HearingReportService;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\RichEditor\RichEditorTool;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Js;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -176,6 +179,31 @@ it('sends the report to the editors, who can edit it, comment and approve it', f
     expect($monitor->can('view', $report->fresh()))->toBeTrue()
         ->and($monitor->can('update', $report->fresh()))->toBeFalse()
         ->and($editor->can('update', $report->fresh()))->toBeTrue();
+});
+
+it('puts ë and ç buttons on the editor toolbar of the monitor and of the editor', function () {
+    $monitor = monitorUser([basicCourt()->id]);
+    $editor = userWithRole(Role::Editor);
+    $hearing = hearingOf($monitor);
+
+    $this->actingAs($monitor);
+    Livewire::withQueryParams(['hearing' => $hearing->id])
+        ->test(CreateHearingReport::class)
+        ->assertSeeHtml('data-rich-editor-tool="letterE"')
+        ->assertSeeHtml('data-rich-editor-tool="letterC"')
+        ->assertSeeHtml('aria-label="Shkruaj ë (me Shift: Ë)"')
+        ->assertSeeHtml('aria-label="Shkruaj ç (me Shift: Ç)"');
+
+    $report = reportOn($hearing, $monitor, ReportStatus::Submitted);
+    $this->actingAs($editor);
+    Livewire::test(EditHearingReport::class, ['record' => $report->getRouteKey()])
+        ->assertSeeHtml('data-letter="ë"')
+        ->assertSeeHtml('data-letter="ç"');
+
+    // A click types the small letter, a click with Shift the capital.
+    $handlers = collect(AlbanianLetters::tools())->mapWithKeys(fn (RichEditorTool $tool): array => [$tool->getName() => $tool->getJsHandler()]);
+    expect($handlers['letterE'])->toContain('insertContent($event.shiftKey ? '.Js::from('Ë').' : '.Js::from('ë').')')
+        ->and($handlers['letterC'])->toContain('insertContent($event.shiftKey ? '.Js::from('Ç').' : '.Js::from('ç').')');
 });
 
 it('sends a report back only with a comment, and the monitor can answer and send it again', function () {

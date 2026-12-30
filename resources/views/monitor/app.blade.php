@@ -68,7 +68,7 @@
                             <span class="text-[11px] font-bold uppercase tracking-wider" x-text="item.month"></span>
                         </span>
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate font-bold text-navy-900" x-text="item.case"></span>
+                            <span class="block truncate font-bold text-navy-900" x-text="item.case_number || item.case"></span>
                             <span class="block truncate text-sm text-slate-500" x-text="[item.time, item.court, item.courtroom].filter(Boolean).join(' · ')"></span>
                             <span x-show="!item.mine" class="mt-0.5 block text-[13px] font-semibold text-navy-900">{{ __('calendar.nobody') }}</span>
                         </span>

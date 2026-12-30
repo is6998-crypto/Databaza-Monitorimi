@@ -204,7 +204,7 @@ class PartiesRelationManager extends RelationManager
                 TextColumn::make('gender')->label(__('cases.parties.gender'))->placeholder('—')->toggleable(),
                 TextColumn::make('nationality_id')->label(__('cases.parties.nationality'))
                     ->formatStateUsing(fn (CaseParty $record): string => $record->nationality?->label() ?? '—')->toggleable(),
-                TextColumn::make('defendant_position_id')->label(__('cases.parties.position'))
+                TextColumn::make('defendant_position_id')->label(__('cases.parties.position_short'))
                     ->formatStateUsing(fn (CaseParty $record): string => $record->defendantPosition?->label() ?? '—')->toggleable()->visible($criminal),
                 TextColumn::make('counsel_type')->label(__('cases.parties.counsel_type'))->toggleable()->visible($criminal),
                 IconColumn::make('counsel_at_police')->label(__('cases.parties.counsel_at_police_short'))->boolean()->toggleable()->visible($criminal),

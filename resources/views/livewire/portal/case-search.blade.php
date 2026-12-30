@@ -33,7 +33,7 @@
                     <h2 class="mt-4 text-lg leading-snug font-bold text-navy-900">
                         <a href="{{ route('portal.cases.show', ['publicRef' => $item['public_ref']]) }}" class="portal-stretched"><span class="block text-[13px] font-semibold tracking-wide text-slate-600 tabular-nums">{{ $item['ref'] }}<span class="sr-only"> · </span></span><span class="decoration-gold-400 decoration-2 underline-offset-4 group-hover:underline">{{ $item['court'] }}</span></a>
                     </h2>
-                    <p class="mt-2 mb-5 line-clamp-2 text-[15px] leading-relaxed text-slate-700">{{ implode('; ', $item['offences']) ?: __('portal.cases.no_offence') }}</p>
+                    <p class="mt-2 mb-5 line-clamp-2 text-[15px] leading-relaxed text-slate-700">{{ $item['criminal'] ? (implode('; ', $item['offences']) ?: __('portal.cases.no_offence')) : (implode('; ', $item['claims']) ?: __('portal.cases.no_claim')) }}</p>
                     <dl class="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 border-t border-navy-900/10 pt-4 text-[15px]">
                         <div><dt class="portal-meta">{{ __('portal.cases.stage') }}</dt><dd class="mt-0.5 font-semibold text-navy-900">{{ $item['stage'] ?? '—' }}</dd></div>
                         <div><dt class="portal-meta">{{ __('portal.cases.hearings') }}</dt><dd class="mt-0.5 font-semibold text-navy-900 tabular-nums">{{ $item['hearings'] }}</dd></div>

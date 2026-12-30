@@ -95,7 +95,7 @@ return [
         'indictment_filed' => 'Podneta optužnica',
         'initial_hearing' => 'Početno ročište',
         'second_hearing' => 'Drugo ročište',
-        'indictment_decision' => 'Odluka o optužnici',
+        'indictment_decision' => 'Odluka o optužnici (KHAKP)',
         'plea_agreement' => 'Sporazum o priznanju krivice',
         'main_hearing' => 'Glavni pretres',
         'main_hearing_concluded' => 'Glavni pretres završen',
@@ -288,10 +288,6 @@ return [
         'security_measure' => 'Mera obezbeđenja',
         'seizure' => 'Zaplena',
         'confiscation' => 'Konfiskacija',
-    ],
-    'sentence_kind' => [
-        'requested' => 'Tražio tužilac',
-        'imposed' => 'Izrekao sud',
     ],
     'instance' => [
         'first_instance' => 'Prvi stepen',

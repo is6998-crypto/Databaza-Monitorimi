@@ -164,8 +164,7 @@ it('groups flat rows into cases and removes duplicate reference values', functio
         ->toBe(['KPRK-2019 414', 'KPRK-2019 415']);
 
     $sentence = $agim->sentences()->first();
-    expect($sentence?->kind->value)->toBe('imposed')
-        ->and($sentence?->prison_months)->toBe(24)
+    expect($sentence?->prison_months)->toBe(24)
         ->and((float) $sentence?->fine_eur)->toBe(1500.0);
 
     $seizure = $case->measures()->first();

@@ -30,14 +30,12 @@ return [
         'appeals' => 'Ankesat ndaj aktgjykimeve',
         'verdicts_in_cases' => 'Aktgjykimet në lëndët e tyre',
         'sentences_imposed' => 'Dënimet e shqiptuara (shkalla e parë)',
-        'sentences_compared' => 'Dënimet: të kërkuara dhe të shqiptuara',
         'conduct' => 'Si rrodhën seancat',
         'by_type' => 'Lëndët sipas llojit',
         'accused' => 'Sipas të akuzuarve',
     ],
     'indictments_filed' => '{0} Asnjë aktakuzë e ngritur|{1} 1 aktakuzë e ngritur|[2,*] :count aktakuza të ngritura',
     'sentences' => [
-        'requested' => 'Të kërkuara',
         'imposed' => 'Të shqiptuara',
         'persons' => 'Persona',
         'prison' => 'Me burgim',
@@ -60,7 +58,7 @@ return [
         'nationality' => 'Kombësia',
         'economic_status' => 'Statusi i punësimit',
         'economic_condition' => 'Gjendja ekonomike',
-        'position' => 'Pozita',
+        'position' => 'Pozita në kohën e akuzimit',
         'counsel' => 'Mbrojtja',
     ],
     'accused' => [

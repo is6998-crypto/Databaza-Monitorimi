@@ -136,7 +136,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: 08.11.2026</li>
+        <li>Last updated: 30.12.2026</li>
     </ul>
 </div>
 
@@ -793,7 +793,8 @@ response.json()</code></pre></div>
             &quot;role&quot;: &quot;accused&quot;,
             &quot;gender&quot;: &quot;male&quot;,
             &quot;nationality&quot;: &quot;Albanian&quot;,
-            &quot;economic_status&quot;: &quot;Employed&quot;,
+            &quot;employment_status&quot;: &quot;Employed&quot;,
+            &quot;economic_condition&quot;: &quot;average&quot;,
             &quot;position_held&quot;: &quot;Mayor&quot;,
             &quot;counsel_type&quot;: &quot;retained&quot;,
             &quot;counsel_at_police&quot;: true,
@@ -807,7 +808,6 @@ response.json()</code></pre></div>
             ],
             &quot;sentences&quot;: [
                 {
-                    &quot;kind&quot;: &quot;imposed&quot;,
                     &quot;instance&quot;: &quot;first_instance&quot;,
                     &quot;prison_months&quot;: 24,
                     &quot;suspended_months&quot;: 0,
@@ -1072,11 +1072,14 @@ response.json()</code></pre></div>
             &quot;is_public&quot;: true,
             &quot;started_late&quot;: true,
             &quot;delay_minutes&quot;: 25,
-            &quot;delay_cause&quot;: &quot;panel&quot;,
+            &quot;delay_causes&quot;: [
+                &quot;panel&quot;
+            ],
             &quot;was_postponed&quot;: true,
             &quot;postponement_reasons&quot;: [
                 &quot;defence_lawyer&quot;
             ],
+            &quot;plea_agreement&quot;: false,
             &quot;recording&quot;: &quot;audio&quot;,
             &quot;interpretation_needed&quot;: false,
             &quot;interpretation_provided&quot;: null,

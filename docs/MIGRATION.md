@@ -191,7 +191,7 @@ the reconciliation reports only as long as you need them (they hold counts, not 
 | Case | `court`, `court_branch`, `department`, `division`, `judge`, `prosecutor`, `prosecution_office`, `court_case_number`, `indictment_number`, `police_case_number`, `summary`, `monitor` |
 | Criminal party (the row's defendant) | `party_name`, `party_gender`, `party_nationality`, `party_position`, `party_economic_status`, `party_counsel`, `party_counsel_at_police`, `injured_party_name` |
 | Charge | `criminal_code`, `article`, `offence` (title, used when there is no article number) |
-| Sentence (first instance) | `sentence_prison_years`, `sentence_prison_months`, `sentence_suspended_months`, `sentence_fine`, `requested_prison_months` |
+| Sentence (first instance) | `sentence_prison_years`, `sentence_prison_months`, `sentence_suspended_months`, `sentence_fine` (the sentence the court imposed; the one the prosecutor asked for is no longer imported) |
 | Measures | `seizure_requested`, `seizure_granted`, `confiscation_requested`, `confiscation_granted`, `security_measure`, `security_measure_date` |
 | Hearing | `hearing_date`, `hearing_type`, `venue`, `is_public`, `started_late`, `delay_minutes`, `delay_cause`, `was_postponed`, `postponement_reasons`, `recording`, `interpretation_needed`, `interpretation_provided`, `phone_used`, `phone_users`, `security_adequate`, `security_comment`, `participants`, `notes`, `monitor` |
 | Civil / economic | `plaintiff_name`, `respondent_name`, `claim_type`, `claim_value`, `filed_date`, `plaintiff_type`, `respondent_type`, `representation`, `legal_aid`, `mediation_attempted`, `civil_outcome`, `decision_date` |
